@@ -14,6 +14,7 @@ maplibre = "11.5.1"
 compose-ui = "1.5.1"
 compose-material = "1.5.1"
 
+
 [libraries]
 # MapLibre
 maplibre-sdk = { module = "org.maplibre.gl:android-sdk", version.ref = "maplibre" }
