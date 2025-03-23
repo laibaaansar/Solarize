@@ -13,44 +13,34 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.tooling.preview.Preview
 import no.uio.ifi.in2000.team39.R
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
-
+import androidx.compose.foundation.lazy.LazyColumn
 
 
 @Composable
 fun UserProfileScreen() {
-    Scaffold(
-        bottomBar = { BottomNavigationBar() } // Navigation Bar ALLTID nederst
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues) // Sørger for at UI ikke går bak navbar
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            TopBar()
-            Spacer(modifier = Modifier.height(24.dp))
-            UserProfileCard()
-            Spacer(modifier = Modifier.height(24.dp))
-            AddressCard()
-            Spacer(modifier = Modifier.height(24.dp))
-            InsightsCard()
-            Spacer(modifier = Modifier.height(24.dp))
-            ProductionAndSavingsCards()
-        }
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        item { TopBar() }
+        item { Spacer(modifier = Modifier.height(24.dp)) }
+        item { UserProfileCard() }
+        item { Spacer(modifier = Modifier.height(24.dp)) }
+        item { AddressCard() }
+        item { Spacer(modifier = Modifier.height(24.dp)) }
+        item { InsightsCard() }
+        item { Spacer(modifier = Modifier.height(24.dp)) }
+        item { ProductionAndSavingsCards() }
     }
-
 }
+
 
 @Composable
 fun TopBar() {
@@ -172,8 +162,9 @@ fun  InsightsCard() {
     ) {
         Column (modifier = Modifier.padding(16.dp)) { // displaye værdata fra Frosts API
             Text ("Været nå",fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF047857) )
-            Text ("🌞 Sol • 18°C" ,fontSize = 16.sp, color = Color(0xFF059669)) // senere bruke enum klasser bytte melom sol, regn og snø emoji eller bilde basert på API'en
-            Text("38%", fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = Color(0xFF059669) )
+            Text ("🌞 Sol • 18°C                           + 38%" ,fontSize = 16.sp, color = Color(0xFF059669),fontWeight = androidx.compose.ui.text.font.FontWeight.Bold )
+        // senere bruke enum klasser bytte melom sol, regn og snø emoji eller bilde basert på API'en
+
         }
     }
 }
@@ -197,34 +188,14 @@ fun ProductionAndSavingsCards(){ // hvor mye sol prodosert + hvor mye bruker har
             shape = RoundedCornerShape(12.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("Spart hittil", fontSize = 18.sp,fontWeight =  androidx.compose.ui.text.font.FontWeight.Bold)
+                Text("💰 Spart hittil", fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Text ("12 000 kr spart", fontSize = 16.sp, fontWeight =  androidx.compose.ui.text.font.FontWeight.Bold)
             }
         }
     }
 }
 
-@Composable
-fun BottomNavigationBar() { // tenker denne skal være standard i de fleste screen
-    BottomAppBar(
-        containerColor = Color.White
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            IconButton(onClick = {}) { // skal lede tilbake til homescreen
-                Icon(Icons.Default.Place, contentDescription = "Kart")
-            }
-            IconButton(onClick = {  }) { // skal lede til lønnsomhet, finne bedre default ikon...
-                Icon(Icons.Default.Star, contentDescription = "Analysis")
-            }
-            IconButton(onClick = {}) { // skal lede til hvor vi er nå, og hvis vi allerwde er der så skjer det ingenting
-                Icon(Icons.Default.Person, contentDescription = "Min side", tint = Color(0xFF059669))
-            }
-        }
-    }
-}
+
 
 
 
