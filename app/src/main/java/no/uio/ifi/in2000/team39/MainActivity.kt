@@ -137,7 +137,14 @@ fun MapScreen(navController: NavHostController) {
 
 
 @Composable
-fun BottomNavigationBar(navController: NavHostController) { // skla være felles i hele appen
+fun BottomNavigationBar(navController: NavHostController) { // skal være felles i appen, ikon endrer farge aktiv/inaktiv
+
+    val backStackEntry = navController.currentBackStackEntryAsState() // Får nåværende rute dynamisk
+    val currentRoute = backStackEntry.value?.destination?.route
+
+    val activeColor = Color(0xFF888C89) // Blå når aktiv
+    val inactiveColor = Color.Black // Svart når inaktiv
+
     BottomAppBar(
         containerColor = Color.White
     ) {
@@ -145,15 +152,42 @@ fun BottomNavigationBar(navController: NavHostController) { // skla være felles
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            IconButton(onClick = { navController.navigate("mapScreen") }) {
-                Icon(Icons.Default.Place, contentDescription = "Kart")
+            IconButton(
+                onClick = {
+                    if (currentRoute != "mapScreen") {
+                        navController.navigate("mapScreen")
+                    }
+                }
+            ) {
+                Icon(
+                    Icons.Default.Place,
+                    contentDescription = "Kart",
+                    tint = if (currentRoute == "mapScreen") activeColor else inactiveColor
+                )
             }
-            IconButton(onClick = {  }) { // lede til lønnsomhet eller noe annet... Burde bytte ikon fra stjerne
-                Icon(Icons.Default.Star, contentDescription = "Lønnsomhet")
+
+            IconButton(onClick = { }) {
+                Icon(
+                    Icons.Default.Star,
+                    contentDescription = "Lønnsomhet",
+                    tint = if (currentRoute == "profitScreen") activeColor else inactiveColor  // Bytt "profitScreen" til riktig rute
+                )
             }
-            IconButton(onClick = { navController.navigate("userProfile") }) {
-                Icon(Icons.Default.Person, contentDescription = "Min side")
+
+            IconButton(
+                onClick = {
+                    if (currentRoute != "userProfile") {
+                        navController.navigate("userProfile")
+                    }
+                }
+            ) {
+                Icon(
+                    Icons.Default.Person,
+                    contentDescription = "Min side",
+                    tint = if (currentRoute == "userProfile") activeColor else inactiveColor
+                )
             }
         }
     }
 }
+
