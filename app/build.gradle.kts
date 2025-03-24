@@ -1,17 +1,20 @@
+// 16/03/25: Endrer CompileSdk fra 34 til 35
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+
 }
 
 android {
     namespace = "no.uio.ifi.in2000.team39"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "no.uio.ifi.in2000.team39"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
 
@@ -40,6 +43,15 @@ android {
 }
 
 dependencies {
+    // MapLibre
+    implementation(libs.maplibre.sdk)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.material)
+    implementation(libs.androidx.activity.compose)
+
+
+
+
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -49,6 +61,8 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.vision.internal.vkp)
+    implementation(libs.androidx.navigation.compose)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
