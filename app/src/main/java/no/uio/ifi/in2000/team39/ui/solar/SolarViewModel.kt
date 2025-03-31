@@ -23,7 +23,13 @@ class SolarViewModel(
             try {
                 val result = repository.getSolarData(params)
                 val ey = result.outputs.totals.fixed.E_y
+                var monthly = result.outputs.monthly.fixed
                 Log.d("PVGIS", "E_y: $ey kWh")
+
+                monthly.forEach {
+                    Log.d("PVGIS", "Måned ${it.month}: ${it.E_m} kWh")
+
+                }
             } catch (e: Exception) {
                 Log.e("PVGIS", "Feil: ${e.message}")
             }
