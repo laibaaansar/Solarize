@@ -5,8 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import no.uio.ifi.in2000.team39.ui.theme.Team39Theme
+import no.uio.ifi.in2000.team39.ui.solar.SolarScreen
 import org.maplibre.android.MapLibre
-import no.uio.ifi.in2000.team39.navigation.AppNavigation
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -15,14 +15,8 @@ class MainActivity : ComponentActivity() {
         MapLibre.getInstance(this)
         setContent {
             Team39Theme {
-                AppNavigation()
+                SolarScreen() // midlertidig test her!
             }
         }
     }
 }
-
-
-
-
-
-
