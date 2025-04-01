@@ -25,12 +25,12 @@ class FrostDataSource{
         install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true
                 classDiscriminator = "elementId"
-            }) // Bruker kotlinx.serialization
+            })
         }
         defaultRequest {
             url("https://frost.met.no")
             header(HttpHeaders.Accept, "application/json")
-            basicAuth("c0a557b4-a397-4285-925a-1e035690a53a", "") // Frost autentisering
+            basicAuth("c0a557b4-a397-4285-925a-1e035690a53a", "")
         }
     }
 
