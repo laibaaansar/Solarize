@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
 import no.uio.ifi.in2000.team39.ui.userprofile.UserProfileScreen
-import no.uio.ifi.in2000.team39.map.MapScreen
+import no.uio.ifi.in2000.team39.ui.map.MapScreen
 import no.uio.ifi.in2000.team39.ui.components.BottomNavigationBar
 
 @Composable

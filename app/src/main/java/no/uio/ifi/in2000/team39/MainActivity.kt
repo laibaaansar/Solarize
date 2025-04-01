@@ -9,6 +9,7 @@ import org.maplibre.android.MapLibre
 import no.uio.ifi.in2000.team39.navigation.AppNavigation
 import no.uio.ifi.in2000.team39.ui.solar.SolarScreen
 
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -17,7 +18,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             Team39Theme {
                 AppNavigation()
-                SolarScreen()
             }
         }
     }
