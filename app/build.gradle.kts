@@ -55,16 +55,11 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.kotlinx.serialization.json)
 
-
     // MapLibre
     implementation(libs.maplibre.sdk)
     implementation(libs.compose.ui)
     implementation(libs.compose.material)
     implementation(libs.androidx.activity.compose)
-
-
-
-
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

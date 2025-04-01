@@ -19,6 +19,8 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.Color
+import no.uio.ifi.in2000.team39.data.frost.FrostDataSource
+import no.uio.ifi.in2000.team39.data.frost.FrostRepository
 import no.uio.ifi.in2000.team39.ui.map.MapScreen
 
 class MainActivity : ComponentActivity() {
