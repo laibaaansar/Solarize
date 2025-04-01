@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization) // 👈 denne linjen er ny!
+
 
 }
 
@@ -43,6 +45,17 @@ android {
 }
 
 dependencies {
+
+    implementation(libs.compose.ui.text) // Dette er for at når du trykker Enter, skal du ikke få linjeskift. Egt for pc support kan fjernes etter debugging?
+
+    // Ktor
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.cio)
+    implementation(libs.ktor.client.content.negotiation)
+    implementation(libs.ktor.serialization.kotlinx.json)
+    implementation(libs.kotlinx.serialization.json)
+
+
     // MapLibre
     implementation(libs.maplibre.sdk)
     implementation(libs.compose.ui)
@@ -63,6 +76,7 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.vision.internal.vkp)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.navigation.runtime.ktx)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
