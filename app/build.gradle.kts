@@ -6,12 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 
-
-    kotlin("plugin.serialization")
-
 }
-
-
 
 android {
     namespace = "no.uio.ifi.in2000.team39"
@@ -83,16 +78,4 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-
-
-
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0") // nyeste versjon
-
-    // Ktor Client + JSON
-    implementation(libs.ktor.client.core)
-    implementation(libs.ktor.client.cio)
-    implementation(libs.ktor.client.content.negotiation)
-    implementation(libs.ktor.serialization.kotlinx.json)
-
-
 }

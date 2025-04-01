@@ -20,7 +20,7 @@ fun BottomNavigationBar(navController: NavHostController) { // skal være felles
     val backStackEntry = navController.currentBackStackEntryAsState() // Får nåværende rute dynamisk
     val currentRoute = backStackEntry.value?.destination?.route
 
-    val activeColor = Color(0xFF888C89) // Blå når aktiv
+    val activeColor = Color(0xFF888C89) // grå når aktiv
     val inactiveColor = Color.Black // Svart når inaktiv
 
     BottomAppBar(
