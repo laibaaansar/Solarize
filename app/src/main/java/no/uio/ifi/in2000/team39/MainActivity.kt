@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.Color
+import no.uio.ifi.in2000.team39.data.elPrice.StromGraf
 
 class MainActivity : ComponentActivity() {
 
@@ -59,6 +60,8 @@ fun AppNavigation() {
         ) {
             composable("mapScreen") { MapScreen(navController) }
             composable("userProfile") { UserProfileScreen() }
+            //lagt til for strøm graf
+            composable("stromgraf") {StromGraf() }
         }
     }
 }
@@ -151,8 +154,9 @@ fun BottomNavigationBar(navController: NavHostController) { // skla være felles
             IconButton(onClick = { navController.navigate("mapScreen") }) {
                 Icon(Icons.Default.Place, contentDescription = "Kart")
             }
-            IconButton(onClick = {  }) { // lede til lønnsomhet eller noe annet... Burde bytte ikon fra stjerne
-                Icon(Icons.Default.Star, contentDescription = "Lønnsomhet")
+            //strømgraf
+            IconButton(onClick = { navController.navigate("stromgraf") }) { // lede til lønnsomhet eller noe annet... Burde bytte ikon fra stjerne
+                Icon(Icons.Default.Star, contentDescription = "strømpriser")
             }
             IconButton(onClick = { navController.navigate("userProfile") }) {
                 Icon(Icons.Default.Person, contentDescription = "Min side")
