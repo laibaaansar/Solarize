@@ -74,6 +74,15 @@ dependencies {
 
 
     //for hvakosterstrømmen API
-    implementation("com.squareup.retrofit2:retrofit:2.11.0")
-    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
+
+    // FOR GRAFEN til strøm
+    implementation(libs.mpandroidchart)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.retrofit.v290)
+    implementation(libs.converter.gson)
+
+
+
 }
