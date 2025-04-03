@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
+import no.uio.ifi.in2000.team39.data.elPrice.StromGraf
 import no.uio.ifi.in2000.team39.ui.userprofile.UserProfileScreen
 import no.uio.ifi.in2000.team39.ui.map.MapScreen
 import no.uio.ifi.in2000.team39.ui.components.BottomNavigationBar
@@ -24,6 +25,7 @@ fun AppNavigation() {
         ) {
             composable("mapScreen") { MapScreen(navController) }
             composable("userProfile") { UserProfileScreen() }
+            composable("stromgraf") {StromGraf() }
         }
     }
 }

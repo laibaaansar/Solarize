@@ -44,12 +44,8 @@ fun BottomNavigationBar(navController: NavHostController) { // skal være felles
                 )
             }
 
-            IconButton(onClick = { }) {
-                Icon(
-                    Icons.Default.Star,
-                    contentDescription = "Lønnsomhet",
-                    tint = if (currentRoute == "profitScreen") activeColor else inactiveColor  // Bytt "profitScreen" til riktig rute
-                )
+            IconButton(onClick = { navController.navigate("stromgraf") }) { // lede til lønnsomhet eller noe annet... Burde bytte ikon fra stjerne
+                Icon(Icons.Default.Star, contentDescription = "strømpriser")
             }
 
             IconButton(
