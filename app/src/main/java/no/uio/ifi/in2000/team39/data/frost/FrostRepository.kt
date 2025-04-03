@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.model.Element
 
 
-class FrostRepository (private val dataSource : FrostDataSource){
+class FrostRepository (private val dataSource : FrostDataSource = FrostDataSource()){
 
     // Henter den første station id, kan endres når vi skal implementere polygon search
     suspend fun getNearestStationId(lat:Double, lon : Double) : Station {

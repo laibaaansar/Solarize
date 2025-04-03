@@ -58,7 +58,7 @@ fun TopBar() {
 
 
 @Composable
-fun  UserProfileCard() { // Bruker profil
+fun UserProfileCard() { // Bruker profil
     Card (
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth(),
@@ -194,9 +194,6 @@ fun ProductionAndSavingsCards(){ // hvor mye sol prodosert + hvor mye bruker har
         }
     }
 }
-
-
-
 
 
 @Composable
