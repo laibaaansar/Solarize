@@ -37,6 +37,7 @@ import org.maplibre.android.camera.CameraUpdateFactory
 
 // Debugging
 import android.util.Log // For LogCat
+import androidx.compose.foundation.layout.fillMaxWidth
 
 // Forslag til forbedring: del opp kode i mindre biter så det blir mer modulært
 
@@ -127,14 +128,20 @@ fun MapScreen(navController: NavHostController) { // NavController brukes ikke f
     }
 
     // Overlay med søk, knapper og koordinater
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Column {
-            // UI for adresse-søk – tekstfelt og søkeknapp
+    Box(modifier = Modifier.fillMaxSize()) {
+
+        // ØVERST: Søkefelt + søkeknapp
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 32.dp)
+        ) {
             TextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 label = { Text("Søk adresse") },
-                modifier = Modifier.padding(16.dp)
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
             )
 
             Button(
@@ -142,12 +149,18 @@ fun MapScreen(navController: NavHostController) { // NavController brukes ikke f
                     viewModel.searchAddress(searchQuery)
                     keyboardController?.hide()
                 },
-                modifier = Modifier.padding(horizontal = 16.dp)
+                modifier = Modifier
+                    .padding(16.dp)
+                    .align(Alignment.CenterHorizontally)
             ) {
                 Text("Søk")
             }
+        }
 
-            // Knapp for å bytte mellom OSM og ESRI
+        // NEDERST: Karttype-knapp og koordinater
+        Column(
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
             Button(
                 onClick = { viewModel.toggleLayer() },
                 modifier = Modifier.padding(16.dp)
@@ -155,17 +168,28 @@ fun MapScreen(navController: NavHostController) { // NavController brukes ikke f
                 Text(if (isOsmVisible) "Bytt til ESRI" else "Bytt til OSM")
             }
 
-            // Viser koordinatene til sist trykkede punkt på kartet
-            viewModel.tappedLocation?.let {
-                Text(
-                    text = "Lat: ${it.latitude}, Lng: ${it.longitude}",
-                    modifier = Modifier.padding(16.dp)
-                )
-                Text(
-                    text = "Zoom-nivå: ${"%.2f".format(currentZoom.value)}",
-                    modifier = Modifier.padding(16.dp)
-                )
-            }
+            val tapped = viewModel.tappedLocation
+
+            Text(
+                text = tapped?.latitude?.let { "Lat: %.5f".format(it) } ?: "",
+                modifier = Modifier
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp)
+                    .fillMaxWidth()
+            )
+
+            Text(
+                text = tapped?.longitude?.let { "Lng: %.5f".format(it) } ?: "",
+                modifier = Modifier
+                    .padding(start = 16.dp, end = 16.dp)
+                    .fillMaxWidth()
+            )
+
+            Text(
+                text = tapped?.let { "Zoom-nivå: %.2f".format(currentZoom.value) } ?: "Zoom-nivå: ",
+                modifier = Modifier
+                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                    .fillMaxWidth()
+            )
         }
     }
 
