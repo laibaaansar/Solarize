@@ -78,4 +78,19 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+
+
+
+    //for hvakosterstrømmen API
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
+
+    // FOR GRAFEN til strøm
+    implementation(libs.mpandroidchart)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.retrofit.v290)
+    implementation(libs.converter.gson)
+
+
+
 }

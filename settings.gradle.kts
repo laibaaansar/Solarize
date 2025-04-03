@@ -9,6 +9,11 @@ pluginManagement {
         }
         mavenCentral()
         gradlePluginPortal()
+
+        //for hvakosterstrømmen api graf
+        //JitPack lar oss hente biblioteker rett fra GitHub-repositorier,
+        // (som for eksempel PhilJay/MPAndroidChart)
+        maven(url = "https://jitpack.io")
     }
 }
 dependencyResolutionManagement {
@@ -16,6 +21,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Dette trengs for å finne MPAndroidChart
+        maven(url = "https://jitpack.io")
     }
 }
 

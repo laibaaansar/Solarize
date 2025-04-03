@@ -20,12 +20,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             Team39Theme {
                 AppNavigation()
-                //val frostRepo = FrostRepository(FrostDataSource())
-                //frostRepo.testLogging()
             }
         }
     }
 }
-
-
-
