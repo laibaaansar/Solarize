@@ -8,7 +8,7 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-
+/*
 @Composable
 fun SolarScreen() {
     val viewModel = remember { SolarViewModel() }
@@ -20,3 +20,4 @@ fun SolarScreen() {
 
     Text("🔋 Tester PVGIS-kall – sjekk Logcat!")
 }
+*/
