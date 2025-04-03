@@ -20,8 +20,9 @@ class MainActivity : ComponentActivity() {
         MapLibre.getInstance(this)
         setContent {
             Team39Theme {
-                val frostRepo = FrostRepository(FrostDataSource())
-                frostRepo.testLogging()
+                AppNavigation()
+                //val frostRepo = FrostRepository(FrostDataSource())
+                //frostRepo.testLogging()
             }
         }
     }
