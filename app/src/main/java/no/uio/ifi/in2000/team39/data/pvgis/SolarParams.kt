@@ -5,7 +5,7 @@ package no.uio.ifi.in2000.team39.data.pvgis
 data class SolarParams(
     val lat: Double,
     val lon: Double,
-    val peakPower: Int = 5,
+    val peakPower: Int = 2,
     val angle: Int = 30,
     val aspect: Int = 180,
     val loss: Int = 14,

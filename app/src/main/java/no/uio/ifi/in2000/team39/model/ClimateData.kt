@@ -46,9 +46,9 @@ data class Observation(
 @Serializable
 sealed class Element {
     @Serializable
-    @SerialName("cloud_area_fraction")
+    @SerialName("mean(cloud_area_fraction P1M)")
     data class CloudAreaFraction(
-        val value: Int,
+        val value: Double,
         val unit: String,
         val timeOffset: String,
         val timeResolution: String,
@@ -56,7 +56,7 @@ sealed class Element {
     ) : Element()
 
     @Serializable
-    @SerialName("air_temperature")
+    @SerialName("mean(air_temperature P1M)")
     data class AirTemperature(
         val value: Double,
         val unit: String,
@@ -66,9 +66,10 @@ sealed class Element {
         val level: Level
     ) : Element()
 
+    //Bytta navn og element
     @Serializable
-    @SerialName("precipitation_amount")
-    data class SnowDepth(
+    @SerialName("mean(snow_coverage_type P1M)")
+    data class SnowCoverage(
         val value: Double,
         val unit: String,
         val timeOffset: String,
@@ -77,6 +78,7 @@ sealed class Element {
     ) : Element()
 }
 
+// Kan potensielt sløyfes også egt
 @Serializable
 data class Level(
     val levelType: String,
