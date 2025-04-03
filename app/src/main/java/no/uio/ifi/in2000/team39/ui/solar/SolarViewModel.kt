@@ -32,29 +32,36 @@ class SolarViewModel(
             Log.d("SolarViewModel", "Starter API-kall for solproduksjon…")
 
             try {
-                coroutineScope {
-                    val frostApi = async {
-                        val stationId = frostRepository.getNearestStationId(lat, lon)
-                        frostRepository.getYearlySolarProduction(stationId.toString(), "2024-01-01", "2024-12-31", 10.0, 0.2)
-                    }
+                val frostResult = try {
+                    val station = frostRepository.getNearestStationId(lat, lon)
+                    frostRepository.getYearlySolarProduction(station.id, "2024-01-01", "2024-12-31", 10.0, 0.2)
+                }
+                catch (e: Exception) {
+                    Log.w("SolarViewModel", "Frost feilet: ${e.message}")
+                    null
+                }
 
-                    val pvgisApi = async {
-                        val params = SolarParams(lat, lon)
-                        val result = pvgisRepository.getSolarData(params)
-                        result.outputs.totals.fixed.E_y
-                    }
+                val pvgisResult = try {
+                    val params = SolarParams(lat, lon)
+                    val result = pvgisRepository.getSolarData(params)
+                    result.outputs.totals.fixed.E_y
+                } catch (e: Exception) {
+                    Log.w("SolarViewModel", "PVGIS feilet: ${e.message}")
+                    null
+                }
 
-                    val frostResult = runCatching { frostApi.await() }.getOrNull()
-                    val pvgisResult = runCatching { pvgisApi.await() }.getOrNull()
-
-                    if (frostResult != null) {
+                when {
+                    frostResult != null -> {
                         _solarUiState.value = SolarUIState.Success(frostResult)
                         Log.d("SolarViewModel", "Bruker Frost-data: $frostResult kWh")
-                    } else if (pvgisResult != null) {
+                    }
+                    pvgisResult != null -> {
                         _solarUiState.value = SolarUIState.Success(pvgisResult)
-                        Log.d("SolarViewModel", "Frost feilet, bruker PVGIS-data: $pvgisResult kWh")
-                    } else {
-                        throw Exception("Begge API-kallene feilet")
+                        Log.d("SolarViewModel", "Bruker PVGIS-data: $pvgisResult kWh")
+                    }
+                    else -> {
+                        _solarUiState.value = SolarUIState.Error("Begge API-kallene feilet")
+                        Log.e("SolarViewModel", "Begge API-kallene feilet")
                     }
                 }
             } catch (e: Exception) {

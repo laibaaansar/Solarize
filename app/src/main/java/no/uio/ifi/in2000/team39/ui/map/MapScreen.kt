@@ -38,6 +38,11 @@ import org.maplibre.android.camera.CameraUpdateFactory
 // Debugging
 import android.util.Log // For LogCat
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team39.ui.solar.SolarUIState
+import no.uio.ifi.in2000.team39.ui.solar.SolarViewModel
 
 // Forslag til forbedring: del opp kode i mindre biter så det blir mer modulært
 
@@ -45,8 +50,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 @Composable
 fun MapScreen(navController: NavHostController) { // NavController brukes ikke foreløpig
     val viewModel: MapViewModel = viewModel()
+    val solarModel: SolarViewModel = viewModel()
     val mapSettings = viewModel.mapSettings
     val isOsmVisible = viewModel.isOsmVisible
+
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
 
     //val context = LocalContext.current Kan fjernes?
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -146,8 +155,16 @@ fun MapScreen(navController: NavHostController) { // NavController brukes ikke f
 
             Button(
                 onClick = {
-                    viewModel.searchAddress(searchQuery)
                     keyboardController?.hide()
+                    val coroutineScope = rememberCoroutineScope()
+                    coroutineScope.launch {
+                        val coords = viewModel.searchAddress(searchQuery)
+                        if (coords != null) {
+                            solarModel.loadProduction(coords.latitude, coords.longitude)
+                        } else {
+                            // Du kan vise en feilmelding i UI her også om du ønsker
+                        }
+                    }
                 },
                 modifier = Modifier
                     .padding(16.dp)
@@ -155,6 +172,23 @@ fun MapScreen(navController: NavHostController) { // NavController brukes ikke f
             ) {
                 Text("Søk")
             }
+
+            val solarUIState by solarModel.solarUiState.collectAsState()
+
+            when (solarUIState) {
+                is SolarUIState.Loading -> {
+                    Text("Laster produksjonsdata...", modifier = Modifier.padding(top = 8.dp))
+                }
+                is SolarUIState.Success -> {
+                    val result = (solarUIState as SolarUIState.Success).result
+                    Text("Årlig produksjon: %.1f kWh".format(result), modifier = Modifier.padding(top = 8.dp))
+                }
+                is SolarUIState.Error -> {
+                    val message = (solarUIState as SolarUIState.Error).message
+                    Text("Feil: $message", modifier = Modifier.padding(top = 8.dp), color = androidx.compose.ui.graphics.Color.Red)
+                }
+            }
+
         }
 
         // NEDERST: Karttype-knapp og koordinater

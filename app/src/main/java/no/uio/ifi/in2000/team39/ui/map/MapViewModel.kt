@@ -29,6 +29,13 @@ class MapViewModel : ViewModel() {
         tappedLocation = LatLng(lat, lng)
     }
 
+    suspend fun searchAddress(address: String): LatLng? {
+        return geocodeAddress(address)?.let { (lat, lon) ->
+            LatLng(lat, lon)
+        }
+    }
+
+/*
     fun searchAddress(address: String) { // Søker etter en adresse og oppdaterer koordinatene hvis funnet
         viewModelScope.launch {
             // Kall på GeocodingService for å hente lat/lng
@@ -39,5 +46,5 @@ class MapViewModel : ViewModel() {
                 setTappedLocation(lat, lon)
             }
         }
-    }
+    }*/
 }
