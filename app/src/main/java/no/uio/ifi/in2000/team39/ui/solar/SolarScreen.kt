@@ -18,6 +18,6 @@ fun SolarScreen() {
         Log.d("SolarScreen", " PVGIS-kall utført")
     }
 
-    Text("🔋 Tester PVGIS-kall – sjekk Logcat!")
+    Text("Tester PVGIS-kall. Sjekk Logcat!")
 }
 */

@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
 
-// To find station id:
+// Finne stasjon id:
 @Serializable
 data class FrostStationResponse(
     @SerialName("@type") val type: String,
@@ -30,7 +30,7 @@ data class Geometry(
     val coordinates: List<Double>
 )
 
-// To get weather data:
+// Få vær data:
 
 @Serializable
 data class FrostWeatherResponse(
