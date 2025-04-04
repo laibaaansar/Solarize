@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 data class GeocodingResult(
     val lat: String,
     val lon: String,
-    val displayName: String? = null // // Full adresse eller navn (valgfritt – API returnerer det, men vi ignorerer resten)
+    val displayName: String? = null
 )
 
 /**
