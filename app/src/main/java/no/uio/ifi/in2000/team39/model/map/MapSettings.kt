@@ -1,5 +1,3 @@
-// View
-
 package no.uio.ifi.in2000.team39.model.map
 import org.maplibre.android.geometry.LatLng
 

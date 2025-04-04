@@ -1,30 +1,27 @@
-// View
-
 package no.uio.ifi.in2000.team39.ui.map
 
-import androidx.lifecycle.viewmodel.compose.viewModel // Viewmodel
-import androidx.compose.foundation.layout.Box // Compose UI: Layout
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button // Compose UI: Material3
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.ui.Alignment // Compose UI: Diverse
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalContext
+
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.runtime.Composable // Compose: State og livssyklus
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.viewinterop.AndroidView // AndroidView
-import androidx.navigation.NavHostController // Navigation
-import org.maplibre.android.maps.MapView // MapLibre
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.navigation.NavHostController
+import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.PropertyFactory.visibility
 import org.maplibre.android.style.layers.RasterLayer
@@ -34,9 +31,7 @@ import org.maplibre.android.style.layers.Property.*
 import org.maplibre.android.camera.CameraPosition // MapLibre for å velge hvor kameraet starter
 
 import org.maplibre.android.camera.CameraUpdateFactory
-
-// Debugging
-import android.util.Log // For LogCat
+import android.util.Log
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.collectAsState
@@ -89,11 +84,11 @@ fun MapScreen(navController: NavHostController) {
                         currentZoom.value = map.cameraPosition.zoom
                     }
 
-                    map.addOnMapClickListener { point ->
+                    /*map.addOnMapClickListener { point ->
                         mapViewModel.setTappedLocation(point.latitude, point.longitude)
                         true
                     }
-
+                        */
                     map.setStyle(Style.Builder().fromUri("asset://map/empty.json")) { style ->
                         val osmSource = RasterSource(
                             "osm-source",

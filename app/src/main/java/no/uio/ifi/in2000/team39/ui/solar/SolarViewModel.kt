@@ -16,8 +16,6 @@ import no.uio.ifi.in2000.team39.data.frost.FrostRepository
 import no.uio.ifi.in2000.team39.data.pvgis.PVGISRepository
 import no.uio.ifi.in2000.team39.data.pvgis.SolarParams
 
-// UI-staten som observeres av UI-laget. Brukes for å rapportere endringer i tilstand (f.eks. ved API-kall), og oppdatere skjermen reaktivt.
-
 class SolarViewModel(
     private val pvgisRepository: PVGISRepository = PVGISRepository(),
     private val frostRepository: FrostRepository = FrostRepository()

@@ -1,5 +1,3 @@
-// ViewModel
-
 package no.uio.ifi.in2000.team39.ui.map
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,11 +55,6 @@ class MapViewModel : ViewModel() {
         }
     }
 }
-data class LatLng(
-    val latitude: Double,
-    val longitude: Double
-)
-
 sealed interface SearchState {
     data object Idle : SearchState
     data object Loading : SearchState
