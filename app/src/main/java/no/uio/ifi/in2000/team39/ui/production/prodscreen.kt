@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team39.ui.production
 
 
+import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Card
@@ -10,12 +11,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 
 @Composable
-fun SolarDashboardUI() {
+fun Prodscreen(viewmodel : ProdscreenViewModel) {
+    val prodscreenViewModel = viewmodel
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -55,8 +59,8 @@ fun SolarDashboardUI() {
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                SmallStatCard("Vær", "15 c")
-                SmallStatCard("ROI", "72000 kr")
+                SmallStatCard("Current Weather", "15 °C")
+                SmallStatCard("Annual Saving", "12 000 kr")
             }
     
     
@@ -100,7 +104,7 @@ fun SmallStatCard(title: String, value: String) {
                 .padding(12.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            Text(title, style = MaterialTheme.typography.body2)
+            Text(title, style = MaterialTheme.typography.body2, modifier = Modifier)
             Text(value, style = MaterialTheme.typography.h6)
         }
     }
@@ -113,8 +117,9 @@ fun SmallStatCard(title: String, value: String) {
 
 @Preview(showBackground = true)
 @Composable
-fun SolarDashboardUIPreview() {
+fun prodscreenPreview() {
     MaterialTheme {
-        SolarDashboardUI()
+        val fakeViewModel = ProdscreenViewModel()
+        Prodscreen(fakeViewModel)
     }
 }
