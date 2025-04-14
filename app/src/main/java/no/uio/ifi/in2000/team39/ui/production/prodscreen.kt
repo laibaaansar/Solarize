@@ -1,7 +1,6 @@
 package no.uio.ifi.in2000.team39.ui.production
 
 
-import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Card
@@ -13,12 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 
 @Composable
-fun Prodscreen(viewmodel : ProdscreenViewModel) {
-    val prodscreenViewModel = viewmodel
+fun Prodscreen(viewModel : ProdscreenViewModel) {
+    val prodscreenViewModel = viewModel
 
     Column(
         modifier = Modifier
@@ -30,7 +27,7 @@ fun Prodscreen(viewmodel : ProdscreenViewModel) {
 
 
 
-        Text("Power", style = MaterialTheme.typography.subtitle1)
+        Text("Månedlig inkommende solenergi", style = MaterialTheme.typography.subtitle1)
 
 
         // GRAF
@@ -62,10 +59,10 @@ fun Prodscreen(viewmodel : ProdscreenViewModel) {
                 SmallStatCard("Current Weather", "15 °C")
                 SmallStatCard("Annual Saving", "12 000 kr")
             }
-    
-    
-    
-    
+
+
+
+
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -76,14 +73,14 @@ fun Prodscreen(viewmodel : ProdscreenViewModel) {
             shape = MaterialTheme.shapes.large,
             elevation = 4.dp
         ){
-            Box(contentAlignment = Alignment.Center) {   
+            Box(contentAlignment = Alignment.Center) {
                 Text("potensiell kwh produksjon")
+            }
         }
-        }
-       
-        
-        }
+
+
     }
+}
 
 
 
