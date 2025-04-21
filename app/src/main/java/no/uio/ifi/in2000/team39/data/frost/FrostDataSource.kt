@@ -17,8 +17,6 @@ import no.uio.ifi.in2000.team39.model.FrostStationResponse
 import no.uio.ifi.in2000.team39.model.FrostWeatherResponse
 
 
-const val baseUrl = "https://in2000-proxy.ifi.uio.no/alpacaapi/v2/alpacaparties"
-
 class FrostDataSource{
 
     private val frostClient = HttpClient(CIO) {
