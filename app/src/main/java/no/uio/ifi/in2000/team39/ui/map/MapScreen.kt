@@ -59,6 +59,8 @@ fun MapScreen(navController: NavHostController) {
     //val solarUIState by solarViewModel.solarUiState.collectAsState()
     val coordinates by mapViewModel.coordinates.collectAsState()
     val displayName by mapViewModel.searchAddress.collectAsState()
+    val fromSearch by mapViewModel.fromSearch.collectAsState()
+
 
 
     var isOsmVisible by remember { mutableStateOf(true) }
@@ -73,11 +75,12 @@ fun MapScreen(navController: NavHostController) {
     // Håndter koordinatendringer
     LaunchedEffect(coordinates) {
         val map = mapLibreMapRef.value
-        coordinates?.let { latLng ->
-           // solarViewModel.loadProduction(latLng.latitude, latLng.longitude)
-            map?.animateCamera(
-                CameraUpdateFactory.newLatLngZoom(latLng, 14.0)
-            )
+        if (fromSearch) {
+            coordinates?.let { latLng ->
+                map?.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(latLng, 14.0)
+                )
+            }
         }
     }
 

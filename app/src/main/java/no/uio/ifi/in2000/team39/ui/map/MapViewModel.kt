@@ -31,10 +31,14 @@ class MapViewModel : ViewModel() {
     private val _searchAddress = MutableStateFlow<String?>(null)
     val searchAddress: StateFlow<String?> = _searchAddress.asStateFlow()
 
+    private val _fromSearch = MutableStateFlow(false)
+    val fromSearch: StateFlow<Boolean> = _fromSearch.asStateFlow()
+
     // Oppdaterer koordinatene manuelt, for eksempel etter klikk på kartet
     fun setTappedLocation(lat: Double, lng: Double) {
         val location = LatLng(lat, lng)
         _coordinates.value = location
+        _fromSearch.value = false
     }
 
     // Utfører søk mot Nominatim geokodingstjeneste basert på adresse. Gir feilmeldinger og oppdaterer UI-tilstand
@@ -51,6 +55,7 @@ class MapViewModel : ViewModel() {
                     _searchState.value = SearchState.Success(LatLng(lat, lon))
                     //_searchAddress.value = result.displayName
                     //Log.d("Geokoding", "displayName: ${result.displayName}")
+                    _fromSearch.value = true
 
                     val builtAddress = result.displayName ?: buildString {
                         result.address?.let { addr ->
