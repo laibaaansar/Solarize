@@ -37,71 +37,95 @@ import org.maplibre.android.camera.CameraUpdateFactory
 
 // Debugging
 import android.util.Log // For LogCat
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.collectAsState
+//import no.uio.ifi.in2000.team39.ui.solar.SolarUIState
+//import no.uio.ifi.in2000.team39.ui.solar.SolarViewModel
 
 // Forslag til forbedring: del opp kode i mindre biter så det blir mer modulært
 
 // Viser hele kartskjermen
 @Composable
-fun MapScreen(navController: NavHostController) { // NavController brukes ikke foreløpig
-    val viewModel: MapViewModel = viewModel()
-    val mapSettings = viewModel.mapSettings
-    val isOsmVisible = viewModel.isOsmVisible
+fun MapScreen(navController: NavHostController) {
+    val mapViewModel: MapViewModel = viewModel()
+    //val solarViewModel: SolarViewModel = viewModel()
+    val mapSettings = mapViewModel.mapSettings
 
-    //val context = LocalContext.current Kan fjernes?
     val keyboardController = LocalSoftwareKeyboardController.current
     var searchQuery by remember { mutableStateOf("") }
 
+    val searchState by mapViewModel.searchState.collectAsState()
+    //val solarUIState by solarViewModel.solarUiState.collectAsState()
+    val coordinates by mapViewModel.coordinates.collectAsState()
+    val displayName by mapViewModel.searchAddress.collectAsState()
+
+
+    var isOsmVisible by remember { mutableStateOf(true) }
     var osmLayer by remember { mutableStateOf<RasterLayer?>(null) }
     var esriLayer by remember { mutableStateOf<RasterLayer?>(null) }
     val currentZoom = remember { mutableStateOf(0.0) }
+
+    // Kamera-zoom
+    val mapLibreMapRef = remember { mutableStateOf<org.maplibre.android.maps.MapLibreMap?>(null) }
+
+
+    // Håndter koordinatendringer
+    LaunchedEffect(coordinates) {
+        val map = mapLibreMapRef.value
+        coordinates?.let { latLng ->
+           // solarViewModel.loadProduction(latLng.latitude, latLng.longitude)
+            map?.animateCamera(
+                CameraUpdateFactory.newLatLngZoom(latLng, 14.0)
+            )
+        }
+    }
 
     // Viser MapView i Compose gjennom AndroidView
     AndroidView(
         factory = { context ->
             MapView(context).apply {
                 getMapAsync { map ->
+                    mapLibreMapRef.value = map
 
-                    // Kamera-posisjon under oppstart
+                    // Kamera starter i posisjon og zoom definert i MapSettings
                     val cameraPosition = CameraPosition.Builder()
-                        .target(mapSettings.initialPosition)  // Startposisjon fra MapSettings
-                        .zoom(mapSettings.initialZoom)  // Startzoom fra MapSettings
+                        .target(mapSettings.initialPosition)
+                        .zoom(mapSettings.initialZoom)
                         .build()
-                    map.moveCamera(CameraUpdateFactory.newCameraPosition(cameraPosition))
 
-                    // Zoom-nivå:
-                    map.setMinZoomPreference(mapSettings.minZoom) // Maks/min zoom basert på innstillinger fra MapSettings
+                    map.moveCamera(CameraUpdateFactory.newCameraPosition(cameraPosition))
+                    map.setMinZoomPreference(mapSettings.minZoom)
                     map.setMaxZoomPreference(mapSettings.maxZoom)
 
-                    map.addOnCameraIdleListener { // Debugging: Zoom-nivå etter kamera beveger på seg
-                        val zoom = map.cameraPosition.zoom
-                        currentZoom.value = zoom
-                        //Log.d("ZoomLevel", "Zoom-nivå: $zoom") // For LogCat
+                    // Oppdaterer zoom-nivå når brukeren endrer det
+                    map.addOnCameraIdleListener {
+                        currentZoom.value = map.cameraPosition.zoom
                     }
 
-                    // Koordinater
-                    map.addOnMapClickListener { point -> // Trykking på kart sender koordinater videre til MapViewModel.kt
-                        val lat = point.latitude
-                        val lng = point.longitude
-                        viewModel.setTappedLocation(lat, lng)
-                        true // Returnerer true for å indikere at klikket er håndtert
+                    // Håndterer trykk på kartet
+                    map.addOnMapClickListener { point ->
+                        mapViewModel.setTappedLocation(point.latitude, point.longitude)
+                        true
                     }
 
-                    // Last inn tom stil og legg til kartlag
-                    map.setStyle(Style.Builder().fromUri("asset://map/empty.json")) { style -> // Setter en tom stil (basert på en JSON-fil i assets) og legger til egne lag
+                    // Setter opp kartstil og kartlag (OSM og ESRI)
+                    map.setStyle(Style.Builder().fromUri("asset://map/empty.json")) { style ->
                         val osmSource = RasterSource(
                             "osm-source",
                             TileSet("osm-tiles", "https://tile.openstreetmap.org/{z}/{x}/{y}.png"),
                             256
                         )
-                        val osmLayerInstance = RasterLayer("osm-layer", "osm-source")
-
                         val esriSource = RasterSource(
                             "esri-source",
                             TileSet("esri-tiles", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"),
                             256
                         )
+
+                        val osmLayerInstance = RasterLayer("osm-layer", "osm-source")
                         val esriLayerInstance = RasterLayer("esri-layer", "esri-source")
 
+                        // Legger til kartlagene i stilen
                         style.addSource(osmSource)
                         style.addLayer(osmLayerInstance)
                         osmLayer = osmLayerInstance
@@ -110,7 +134,7 @@ fun MapScreen(navController: NavHostController) { // NavController brukes ikke f
                         style.addLayer(esriLayerInstance)
                         esriLayer = esriLayerInstance
 
-                        // Start med OSM synlig og ESRI skjult
+                        // OSM vises som standard
                         osmLayerInstance.setProperties(visibility(VISIBLE))
                         esriLayerInstance.setProperties(visibility(NONE))
                     }
@@ -120,59 +144,139 @@ fun MapScreen(navController: NavHostController) { // NavController brukes ikke f
         modifier = Modifier.fillMaxSize()
     )
 
-    // Oppdater synlighet av kartlag ved bytte
+    // Endrer synligheten til kartlagene basert på valgt type
     LaunchedEffect(isOsmVisible) {
         osmLayer?.setProperties(visibility(if (isOsmVisible) VISIBLE else NONE))
         esriLayer?.setProperties(visibility(if (!isOsmVisible) VISIBLE else NONE))
     }
 
-    // Overlay med søk, knapper og koordinater
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Column {
-            // UI for adresse-søk – tekstfelt og søkeknapp
+    // UI-elementer over kartet
+    Box(modifier = Modifier.fillMaxSize()) {
+
+        // Øverste del: Søkefelt, søkeknapp og resultater
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 32.dp)
+        ) {
             TextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 label = { Text("Søk adresse") },
-                modifier = Modifier.padding(16.dp)
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth()
             )
 
             Button(
                 onClick = {
-                    viewModel.searchAddress(searchQuery)
-                    keyboardController?.hide()
+                    if (searchQuery.isNotBlank()) {
+                        mapViewModel.searchAddress(searchQuery)
+                        keyboardController?.hide()
+                    }
                 },
-                modifier = Modifier.padding(horizontal = 16.dp)
+                enabled = searchState !is SearchState.Loading,
+                modifier = Modifier
+                    .padding(16.dp)
+                    .align(Alignment.CenterHorizontally)
             ) {
-                Text("Søk")
+                when (searchState) {
+                    is SearchState.Loading -> CircularProgressIndicator()
+                    else -> Text("Søk")
+                }
             }
 
-            // Knapp for å bytte mellom OSM og ESRI
+            if (!displayName.isNullOrBlank()) {
+                Text(
+                    text = "Adresse: $displayName",
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
+                        .align(Alignment.CenterHorizontally)
+                )
+            }
+
+            // Viser feilmelding hvis søket feilet
+            if (searchState is SearchState.Error) {
+                Text(
+                    text = (searchState as SearchState.Error).message,
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .align(Alignment.CenterHorizontally)
+                )
+            }
+
+            /*
+            // Viser solproduksjon basert på koordinater
+            when (solarUIState) {
+                is SolarUIState.Loading -> {
+                    if (coordinates != null) {
+                        CircularProgressIndicator(
+                            modifier = Modifier
+                                .padding(top = 8.dp)
+                                .align(Alignment.CenterHorizontally)
+                        )
+                    }
+                }
+
+                is SolarUIState.Success -> {
+                    Text(
+                        text = "Årlig produksjon: ${(solarUIState as SolarUIState.Success).result} kWh",
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .align(Alignment.CenterHorizontally)
+                    )
+                }
+
+                is SolarUIState.Error -> {
+                    Text(
+                        text = "Feil: ${(solarUIState as SolarUIState.Error).message}",
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .align(Alignment.CenterHorizontally)
+                    )
+                }
+            }
+
+             */
+        }
+
+        // Nederst: Bytte karttype, vise koordinater og zoom-nivå
+        Column(
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
+
             Button(
-                onClick = { viewModel.toggleLayer() },
-                modifier = Modifier.padding(16.dp)
+                onClick = { isOsmVisible = !isOsmVisible },
+                modifier = Modifier
+                    .padding(16.dp)
+                    .align(Alignment.CenterHorizontally)
             ) {
                 Text(if (isOsmVisible) "Bytt til ESRI" else "Bytt til OSM")
             }
 
-            // Viser koordinatene til sist trykkede punkt på kartet
-            viewModel.tappedLocation?.let {
+            val tapped = coordinates
+
+            tapped?.let {
                 Text(
-                    text = "Lat: ${it.latitude}, Lng: ${it.longitude}",
-                    modifier = Modifier.padding(16.dp)
+                    text = "Lat: %.5f".format(it.latitude),
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
+                        .align(Alignment.CenterHorizontally)
                 )
                 Text(
-                    text = "Zoom-nivå: ${"%.2f".format(currentZoom.value)}",
-                    modifier = Modifier.padding(16.dp)
+                    text = "Lng: %.5f".format(it.longitude),
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
+                        .align(Alignment.CenterHorizontally)
                 )
             }
-        }
-    }
 
-    // Sørger for at MapView blir ryddet opp riktig. Er den feil?
-    DisposableEffect(Unit) {
-        onDispose {
-            // MapView-rydding hvis du bruker factory direkte
+            Text(
+                text = "Zoom-nivå: %.2f".format(currentZoom.value),
+                modifier = Modifier
+                    .padding(bottom = 16.dp)
+                    .align(Alignment.CenterHorizontally)
+            )
         }
     }
 }

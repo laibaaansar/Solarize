@@ -1,0 +1,480 @@
+From e524ac62061b2f9d7b41407466c1a45d47a29ec4 Mon Sep 17 00:00:00 2001
+From: Ahmetcan Ucarli <ahmetcau@uio.no>
+Date: Wed, 23 Apr 2025 13:34:22 +0200
+Subject: [PATCH] =?UTF-8?q?La=20til=20s=C3=B8kefunksjon=20og=20zoom=20ette?=
+ =?UTF-8?q?r=20s=C3=B8k?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .idea/deploymentTargetSelector.xml            |   8 ++
+ .../team39/data/map/GeocodingService.kt       |  13 +-
+ .../team39/model/map/GeocodingResult.kt       |  16 ++-
+ .../in2000/team39/model/map/MapSettings.kt    |  16 +--
+ .../uio/ifi/in2000/team39/ui/map/MapScreen.kt | 115 ++++++++++++------
+ .../ifi/in2000/team39/ui/map/MapViewModel.kt  |  59 +++++----
+ 6 files changed, 144 insertions(+), 83 deletions(-)
+
+diff --git a/.idea/deploymentTargetSelector.xml b/.idea/deploymentTargetSelector.xml
+index b268ef3..41f1d58 100644
+--- a/.idea/deploymentTargetSelector.xml
++++ b/.idea/deploymentTargetSelector.xml
+@@ -4,6 +4,14 @@
+     <selectionStates>
+       <SelectionState runConfigName="app">
+         <option name="selectionMode" value="DROPDOWN" />
++        <DropdownSelection timestamp="2025-04-10T10:20:35.353417Z">
++          <Target type="DEFAULT_BOOT">
++            <handle>
++              <DeviceId pluginId="LocalEmulator" identifier="path=/Users/ucarli/.android/avd/Resizable_Experimental_API_34.avd" />
++            </handle>
++          </Target>
++        </DropdownSelection>
++        <DialogSelection />
+       </SelectionState>
+     </selectionStates>
+   </component>
+diff --git a/app/src/main/java/no/uio/ifi/in2000/team39/data/map/GeocodingService.kt b/app/src/main/java/no/uio/ifi/in2000/team39/data/map/GeocodingService.kt
+index f08def8..59c4f37 100644
+--- a/app/src/main/java/no/uio/ifi/in2000/team39/data/map/GeocodingService.kt
++++ b/app/src/main/java/no/uio/ifi/in2000/team39/data/map/GeocodingService.kt
+@@ -9,9 +9,10 @@ import io.ktor.serialization.kotlinx.json.*
+ import no.uio.ifi.in2000.team39.model.map.GeocodingResult
+ import kotlinx.serialization.json.Json
+ 
+-// Forslag til forbedring: Feilhåndtering
++// Forslag til forbedring: FeilhåndteringF
+ // Søker man på noe ugyldig, får man null. Kan f.eks. sende feilmelding til Viewmodel
+ 
++// Oppretter en HTTP-klient med JSON-støtte
+ val client = HttpClient(CIO) {
+     install(ContentNegotiation) {
+         json(Json {
+@@ -20,18 +21,18 @@ val client = HttpClient(CIO) {
+     }
+ }
+ 
+-suspend fun geocodeAddress(address: String): Pair<Double, Double>? {
++// Utfører et geokodingsøk mot Nominatim.
++suspend fun geocodeAddress(address: String): GeocodingResult? {
+     val response = client.get("https://nominatim.openstreetmap.org/search") {
+         parameter("q", address) // Søkestreng
+         parameter("format", "json") // Returner JSON
+         parameter("limit", 1) // Kun første resultat
++        parameter("addressdetails", 1) // Dette gir mer detaljert info
+         header("User-Agent", "team39-mapapp") // Påkrevd av Nominatim (requests blokkeres uten dette)
+     }
+ 
++    // Dekoder JSON-responsen til en liste med GeocodingResult-objekter
+     val result: List<GeocodingResult> = response.body()
+ 
+-
+-    return result.firstOrNull()?.let {
+-        it.lat.toDouble() to it.lon.toDouble()
+-    }
++    return result.firstOrNull()
+ }
+\ No newline at end of file
+diff --git a/app/src/main/java/no/uio/ifi/in2000/team39/model/map/GeocodingResult.kt b/app/src/main/java/no/uio/ifi/in2000/team39/model/map/GeocodingResult.kt
+index 53d7ffa..ea25094 100644
+--- a/app/src/main/java/no/uio/ifi/in2000/team39/model/map/GeocodingResult.kt
++++ b/app/src/main/java/no/uio/ifi/in2000/team39/model/map/GeocodingResult.kt
+@@ -5,8 +5,20 @@ import kotlinx.serialization.Serializable
+ @Serializable
+ data class GeocodingResult(
+     val lat: String,
+-    val lon: String,
+-    val displayName: String? = null
++    val lon: String, // Endrer lng til lon fordi Nominatim bruker det
++    val displayName: String? = null,
++    val address: AddressDetails? = null
++)
++
++@Serializable
++data class AddressDetails(
++    val road: String? = null, // Gate
++    val house_number: String? = null, // Husnummer
++    val postcode: String? = null, // Postnummer
++    val city: String? = null, // By
++    val town: String? = null, // Tettsted, fallback
++    val village: String? = null, // Landsby, fallback
++    val county: String? = null,
+ )
+ 
+ /**
+diff --git a/app/src/main/java/no/uio/ifi/in2000/team39/model/map/MapSettings.kt b/app/src/main/java/no/uio/ifi/in2000/team39/model/map/MapSettings.kt
+index 90d6de6..48d7948 100644
+--- a/app/src/main/java/no/uio/ifi/in2000/team39/model/map/MapSettings.kt
++++ b/app/src/main/java/no/uio/ifi/in2000/team39/model/map/MapSettings.kt
+@@ -3,20 +3,10 @@
+ package no.uio.ifi.in2000.team39.model.map
+ import org.maplibre.android.geometry.LatLng
+ 
+-
++// Dataklasse som definerer hvordan kartet skal oppføre seg
+ data class MapSettings(
+     val minZoom: Double = 3.0,
+     val maxZoom: Double = 17.0, // Kan ikke zoome inn mer enn 17 pga. ESRI
+-
+-    val initialZoom: Double = 4.0,                  // Start-zoom når kartet lastes
++    val initialZoom: Double = 4.0, // Start-zoom når kartet lastes
+     val initialPosition: LatLng = LatLng(64.5, 11.0) // Startposisjon i kartet (midt i Norge)
+-)
+-
+-/*
+-*
+-*
+-*
+-*
+-*
+-*
+-* */
+\ No newline at end of file
++)
+\ No newline at end of file
+diff --git a/app/src/main/java/no/uio/ifi/in2000/team39/ui/map/MapScreen.kt b/app/src/main/java/no/uio/ifi/in2000/team39/ui/map/MapScreen.kt
+index 8be07a6..3f8ca01 100644
+--- a/app/src/main/java/no/uio/ifi/in2000/team39/ui/map/MapScreen.kt
++++ b/app/src/main/java/no/uio/ifi/in2000/team39/ui/map/MapScreen.kt
+@@ -51,7 +51,6 @@ fun MapScreen(navController: NavHostController) {
+     val mapViewModel: MapViewModel = viewModel()
+     val solarViewModel: SolarViewModel = viewModel()
+     val mapSettings = mapViewModel.mapSettings
+-    val isOsmVisible = mapViewModel.isOsmVisible
+ 
+     val keyboardController = LocalSoftwareKeyboardController.current
+     var searchQuery by remember { mutableStateOf("") }
+@@ -59,15 +58,26 @@ fun MapScreen(navController: NavHostController) {
+     val searchState by mapViewModel.searchState.collectAsState()
+     val solarUIState by solarViewModel.solarUiState.collectAsState()
+     val coordinates by mapViewModel.coordinates.collectAsState()
++    val displayName by mapViewModel.searchAddress.collectAsState()
+ 
++
++    var isOsmVisible by remember { mutableStateOf(true) }
+     var osmLayer by remember { mutableStateOf<RasterLayer?>(null) }
+     var esriLayer by remember { mutableStateOf<RasterLayer?>(null) }
+     val currentZoom = remember { mutableStateOf(0.0) }
+ 
++    // Kamera-zoom
++    val mapLibreMapRef = remember { mutableStateOf<org.maplibre.android.maps.MapLibreMap?>(null) }
++
++
+     // Håndter koordinatendringer
+     LaunchedEffect(coordinates) {
++        val map = mapLibreMapRef.value
+         coordinates?.let { latLng ->
+             solarViewModel.loadProduction(latLng.latitude, latLng.longitude)
++            map?.animateCamera(
++                CameraUpdateFactory.newLatLngZoom(latLng, 14.0)
++            )
+         }
+     }
+ 
+@@ -76,39 +86,46 @@ fun MapScreen(navController: NavHostController) {
+         factory = { context ->
+             MapView(context).apply {
+                 getMapAsync { map ->
++                    mapLibreMapRef.value = map
++
++                    // Kamera starter i posisjon og zoom definert i MapSettings
+                     val cameraPosition = CameraPosition.Builder()
+                         .target(mapSettings.initialPosition)
+                         .zoom(mapSettings.initialZoom)
+                         .build()
+-                    map.moveCamera(CameraUpdateFactory.newCameraPosition(cameraPosition))
+ 
++                    map.moveCamera(CameraUpdateFactory.newCameraPosition(cameraPosition))
+                     map.setMinZoomPreference(mapSettings.minZoom)
+                     map.setMaxZoomPreference(mapSettings.maxZoom)
+ 
++                    // Oppdaterer zoom-nivå når brukeren endrer det
+                     map.addOnCameraIdleListener {
+                         currentZoom.value = map.cameraPosition.zoom
+                     }
+ 
++                    // Håndterer trykk på kartet
+                     map.addOnMapClickListener { point ->
+                         mapViewModel.setTappedLocation(point.latitude, point.longitude)
+                         true
+                     }
+ 
++                    // Setter opp kartstil og kartlag (OSM og ESRI)
+                     map.setStyle(Style.Builder().fromUri("asset://map/empty.json")) { style ->
+                         val osmSource = RasterSource(
+                             "osm-source",
+                             TileSet("osm-tiles", "https://tile.openstreetmap.org/{z}/{x}/{y}.png"),
+                             256
+                         )
+-                        val osmLayerInstance = RasterLayer("osm-layer", "osm-source")
+-
+                         val esriSource = RasterSource(
+                             "esri-source",
+                             TileSet("esri-tiles", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"),
+                             256
+                         )
++
++                        val osmLayerInstance = RasterLayer("osm-layer", "osm-source")
+                         val esriLayerInstance = RasterLayer("esri-layer", "esri-source")
+ 
++                        // Legger til kartlagene i stilen
+                         style.addSource(osmSource)
+                         style.addLayer(osmLayerInstance)
+                         osmLayer = osmLayerInstance
+@@ -117,6 +134,7 @@ fun MapScreen(navController: NavHostController) {
+                         style.addLayer(esriLayerInstance)
+                         esriLayer = esriLayerInstance
+ 
++                        // OSM vises som standard
+                         osmLayerInstance.setProperties(visibility(VISIBLE))
+                         esriLayerInstance.setProperties(visibility(NONE))
+                     }
+@@ -126,15 +144,16 @@ fun MapScreen(navController: NavHostController) {
+         modifier = Modifier.fillMaxSize()
+     )
+ 
+-    // Oppdater synlighet av kartlag
++    // Endrer synligheten til kartlagene basert på valgt type
+     LaunchedEffect(isOsmVisible) {
+         osmLayer?.setProperties(visibility(if (isOsmVisible) VISIBLE else NONE))
+         esriLayer?.setProperties(visibility(if (!isOsmVisible) VISIBLE else NONE))
+     }
+ 
+-    // Overlay med UI-elementer
++    // UI-elementer over kartet
+     Box(modifier = Modifier.fillMaxSize()) {
+-        // ØVERST: Søkefelt + søkeknapp
++
++        // Øverste del: Søkefelt, søkeknapp og resultater
+         Column(
+             modifier = Modifier
+                 .align(Alignment.TopCenter)
+@@ -167,48 +186,64 @@ fun MapScreen(navController: NavHostController) {
+                 }
+             }
+ 
+-            // Vis søkestatus
+-            when (searchState) {
+-                is SearchState.Error -> {
+-                    Text(
+-                        text = (searchState as SearchState.Error).message,
+-                        modifier = Modifier.padding(horizontal = 16.dp)
+-                            .align(Alignment.CenterHorizontally)
+-                    )
+-                }
+-                else -> {}
++            if (!displayName.isNullOrBlank()) {
++                Text(
++                    text = "Adresse: $displayName",
++                    modifier = Modifier
++                        .padding(horizontal = 16.dp, vertical = 4.dp)
++                        .align(Alignment.CenterHorizontally)
++                )
++            }
++
++            // Viser feilmelding hvis søket feilet
++            if (searchState is SearchState.Error) {
++                Text(
++                    text = (searchState as SearchState.Error).message,
++                    modifier = Modifier
++                        .padding(horizontal = 16.dp)
++                        .align(Alignment.CenterHorizontally)
++                )
+             }
+ 
+-            // Vis solproduksjonsdata
++            // Viser solproduksjon basert på koordinater
+             when (solarUIState) {
+                 is SolarUIState.Loading -> {
+                     if (coordinates != null) {
+-                        CircularProgressIndicator(modifier = Modifier.padding(top = 8.dp).align(Alignment.CenterHorizontally))
+-
++                        CircularProgressIndicator(
++                            modifier = Modifier
++                                .padding(top = 8.dp)
++                                .align(Alignment.CenterHorizontally)
++                        )
+                     }
+                 }
++
+                 is SolarUIState.Success -> {
+                     Text(
+                         text = "Årlig produksjon: ${(solarUIState as SolarUIState.Success).result} kWh",
+-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
++                        modifier = Modifier
++                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                             .align(Alignment.CenterHorizontally)
+                     )
+                 }
++
+                 is SolarUIState.Error -> {
+                     Text(
+                         text = "Feil: ${(solarUIState as SolarUIState.Error).message}",
+-                        modifier = Modifier.padding(horizontal = 16.dp)
++                        modifier = Modifier
++                            .padding(horizontal = 16.dp)
++                            .align(Alignment.CenterHorizontally)
+                     )
+                 }
+             }
+         }
+ 
+-        // NEDERST: Karttype-knapp og koordinater
++        // Nederst: Bytte karttype, vise koordinater og zoom-nivå
+         Column(
+             modifier = Modifier.align(Alignment.BottomCenter)
+         ) {
++
+             Button(
+-                onClick = { mapViewModel.toggleLayer() },
++                onClick = { isOsmVisible = !isOsmVisible },
+                 modifier = Modifier
+                     .padding(16.dp)
+                     .align(Alignment.CenterHorizontally)
+@@ -216,28 +251,28 @@ fun MapScreen(navController: NavHostController) {
+                 Text(if (isOsmVisible) "Bytt til ESRI" else "Bytt til OSM")
+             }
+ 
+-            val tapped = mapViewModel.tappedLocation
++            val tapped = coordinates
+ 
+-            Text(
+-                text = tapped?.latitude?.let { "Lat: %.5f".format(it) } ?: "",
+-                modifier = Modifier
+-                    .padding(start = 16.dp, end = 16.dp, top = 16.dp)
+-                    .align(Alignment.CenterHorizontally)
+-            )
+-
+-            Text(
+-                text = tapped?.longitude?.let { "Lng: %.5f".format(it) } ?: "",
+-                modifier = Modifier
+-                    .padding(start = 16.dp, end = 16.dp)
+-                    .align(Alignment.CenterHorizontally)
+-            )
++            tapped?.let {
++                Text(
++                    text = "Lat: %.5f".format(it.latitude),
++                    modifier = Modifier
++                        .padding(horizontal = 16.dp, vertical = 4.dp)
++                        .align(Alignment.CenterHorizontally)
++                )
++                Text(
++                    text = "Lng: %.5f".format(it.longitude),
++                    modifier = Modifier
++                        .padding(horizontal = 16.dp, vertical = 4.dp)
++                        .align(Alignment.CenterHorizontally)
++                )
++            }
+ 
+             Text(
+                 text = "Zoom-nivå: %.2f".format(currentZoom.value),
+                 modifier = Modifier
+-                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
++                    .padding(bottom = 16.dp)
+                     .align(Alignment.CenterHorizontally)
+-
+             )
+         }
+     }
+diff --git a/app/src/main/java/no/uio/ifi/in2000/team39/ui/map/MapViewModel.kt b/app/src/main/java/no/uio/ifi/in2000/team39/ui/map/MapViewModel.kt
+index 733d7a0..bbec223 100644
+--- a/app/src/main/java/no/uio/ifi/in2000/team39/ui/map/MapViewModel.kt
++++ b/app/src/main/java/no/uio/ifi/in2000/team39/ui/map/MapViewModel.kt
+@@ -1,6 +1,7 @@
+ // ViewModel
+ 
+ package no.uio.ifi.in2000.team39.ui.map
++import android.util.Log
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.setValue
+@@ -18,49 +19,63 @@ import org.maplibre.android.geometry.LatLng
+ class MapViewModel : ViewModel() {
+     val mapSettings = MapSettings() // Henter kartinnstillinger fra dataklasse
+ 
+-    var isOsmVisible by mutableStateOf(true) // Tilstand: Skal OSM være synlig? (true = OSM, false = ESRI)
+-        private set
+-
+-    fun toggleLayer() { // Funksjon for å bytte mellom OSM og ESRI
+-        isOsmVisible = !isOsmVisible
+-    }
+-
+-    var tappedLocation by mutableStateOf<LatLng?>(null) // Koordinatene der brukeren trykket på kartet, null hvis ingen trykk enda
+-        private set
+-
+-    fun setTappedLocation(lat: Double, lng: Double) {
+-        tappedLocation = LatLng(lat, lng)
+-        _coordinates.value = LatLng(lat, lng)
+-    }
+-
++    // Holder på koordinater fra siste brukerinteraksjon (f.eks. klikk eller søk)
+     private val _coordinates = MutableStateFlow<LatLng?>(null)
+     val coordinates: StateFlow<LatLng?> = _coordinates.asStateFlow()
+ 
++    // Holder på tilstanden til søket (Idle, Loading, Success, Error)
+     private val _searchState = MutableStateFlow<SearchState>(SearchState.Idle)
+     val searchState: StateFlow<SearchState> = _searchState.asStateFlow()
+ 
++    // Holder på addresseteksten
++    private val _searchAddress = MutableStateFlow<String?>(null)
++    val searchAddress: StateFlow<String?> = _searchAddress.asStateFlow()
++
++    // Oppdaterer koordinatene manuelt, for eksempel etter klikk på kartet
++    fun setTappedLocation(lat: Double, lng: Double) {
++        val location = LatLng(lat, lng)
++        _coordinates.value = location
++    }
++
++    // Utfører søk mot Nominatim geokodingstjeneste basert på adresse. Gir feilmeldinger og oppdaterer UI-tilstand
+     fun searchAddress(address: String) {
+         viewModelScope.launch {
+             _searchState.value = SearchState.Loading
+             try {
+                 val result = geocodeAddress(address)
++
+                 if (result != null) {
+-                    val (lat, lng) = result
+-                    setTappedLocation(lat, lng)
+-                    _searchState.value = SearchState.Success(LatLng(lat, lng))
++                    val lat = result.lat.toDouble()
++                    val lon = result.lon.toDouble()
++                    setTappedLocation(lat, lon)
++                    _searchState.value = SearchState.Success(LatLng(lat, lon))
++                    //_searchAddress.value = result.displayName
++                    //Log.d("Geokoding", "displayName: ${result.displayName}")
++
++                    val builtAddress = result.displayName ?: buildString {
++                        result.address?.let { addr ->
++                            listOfNotNull(
++                                addr.road,
++                                addr.house_number,
++                                addr.postcode,
++                                addr.city ?: addr.town ?: addr.village,
++                                addr.county, // Typ Arendal
++                            ).joinTo(this, separator = ", ")
++                        }
++                    }.ifBlank { null } // Hvis alt er tomt, sett heller null
++
++                    _searchAddress.value = builtAddress
+                 } else {
+                     _searchState.value = SearchState.Error("Kunne ikke finne adressen")
++                    _searchAddress.value = null
+                 }
+             } catch (e: Exception) {
+                 _searchState.value = SearchState.Error("Søkefeil: ${e.message}")
++                _searchAddress.value = null
+             }
+         }
+     }
+ }
+-data class LatLng(
+-    val latitude: Double,
+-    val longitude: Double
+-)
+ 
+ sealed interface SearchState {
+     data object Idle : SearchState
+-- 
+2.41.0
+
