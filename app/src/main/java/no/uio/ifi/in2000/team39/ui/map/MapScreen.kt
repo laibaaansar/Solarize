@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.collectAsState
 import no.uio.ifi.in2000.team39.R
+import no.uio.ifi.in2000.team39.model.map.MapStyleInitializer
 import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
 import org.maplibre.android.style.layers.PropertyFactory.iconIgnorePlacement
 import org.maplibre.android.style.layers.PropertyFactory.iconImage
@@ -126,11 +127,11 @@ fun MapScreen(navController: NavHostController) {
 
                     // Setter opp kartstil og kartlag (OSM og ESRI)
                     map.setStyle(Style.Builder().fromUri("asset://map/empty.json")) { style ->
-                        val (osm, esri) = setupRasterLayers(style, context)
+                        val (osm, esri) = MapStyleInitializer.setupRasterLayers(style)
                         osmLayer = osm
                         esriLayer = esri
 
-                        setupMarkerLayer(style, context)
+                        MapStyleInitializer.setupMarkerLayer(style, context)
 
                         osm.setProperties(visibility(VISIBLE))
                         esri.setProperties(visibility(NONE))
@@ -306,61 +307,5 @@ fun LayerToggleButton(
             .wrapContentWidth(Alignment.CenterHorizontally)
     ) {
         Text(if (isOsmVisible) "Bytt til ESRI" else "Bytt til OSM")
-    }
-}
-
-fun setupRasterLayers(
-    style: Style,
-    context: android.content.Context
-): Pair<RasterLayer, RasterLayer> {
-    // Kilde til OSM
-    val osmSource = RasterSource(
-        "osm-source",
-        TileSet(
-            "osm-tiles",
-            "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        ),
-        256
-    )
-
-    // Kilde til ESRI
-    val esriSource = RasterSource(
-        "esri-source",
-        TileSet(
-            "esri-tiles",
-            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        ),
-        256
-    )
-
-    // Selve kartlagene
-    val osmLayer = RasterLayer("osm-layer", "osm-source")
-    val esriLayer = RasterLayer("esri-layer", "esri-source")
-
-    // Legg til i stil
-    style.addSource(osmSource)
-    style.addLayer(osmLayer)
-
-    style.addSource(esriSource)
-    style.addLayer(esriLayer)
-
-    return Pair(osmLayer, esriLayer)
-}
-
-fun setupMarkerLayer(style: Style, context: android.content.Context) {
-    val markerSource = GeoJsonSource("marker-source")
-    val markerLayer = SymbolLayer("marker-layer", "marker-source").withProperties(
-        iconImage("marker-icon"),
-        iconAllowOverlap(true),
-        iconIgnorePlacement(true)
-    )
-
-    style.addSource(markerSource)
-    style.addLayer(markerLayer)
-
-    val drawable = AppCompatResources.getDrawable(context, R.drawable.location)
-    val bitmap = drawable?.toBitmap(width = 96, height = 96)
-    if (bitmap != null) {
-        style.addImage("marker-icon", bitmap)
     }
 }
