@@ -62,7 +62,8 @@ dependencies {
     implementation(libs.compose.material)
     implementation(libs.androidx.activity.compose)
 
-
+    // Mapbox GeoJSON
+    //implementation(libs.mapbox.geojson)
 
 
 

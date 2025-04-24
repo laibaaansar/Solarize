@@ -2,6 +2,7 @@
 
 package no.uio.ifi.in2000.team39.ui.map
 import android.util.Log
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -33,6 +34,23 @@ class MapViewModel : ViewModel() {
 
     private val _fromSearch = MutableStateFlow(false)
     val fromSearch: StateFlow<Boolean> = _fromSearch.asStateFlow()
+
+
+    // Zoom nivå
+    private val _zoom = MutableStateFlow(0.0)
+    val zoom: StateFlow<Double> = _zoom.asStateFlow()
+
+    fun updateZoom(value: Double) {
+        _zoom.value = value
+    }
+
+    // Kart-toggle og visningstilstand
+    private val _isOsmVisible = MutableStateFlow(true)
+    val isOsmVisible: StateFlow<Boolean> = _isOsmVisible.asStateFlow()
+
+    fun toggleLayer() {
+        _isOsmVisible.value = !_isOsmVisible.value
+    }
 
     // Oppdaterer koordinatene manuelt, for eksempel etter klikk på kartet
     fun setTappedLocation(lat: Double, lng: Double) {
@@ -78,6 +96,21 @@ class MapViewModel : ViewModel() {
                 _searchState.value = SearchState.Error("Søkefeil: ${e.message}")
                 _searchAddress.value = null
             }
+        }
+    }
+
+    // Logikk for marker
+    fun getMarkerGeoJson(): String? {
+        return coordinates.value?.let {
+            """
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [${it.longitude}, ${it.latitude}]
+          }
+        }
+        """.trimIndent()
         }
     }
 }

@@ -17,6 +17,9 @@ visionInternalVkp = "18.2.3"
 navigationCompose = "2.8.9"
 navigationRuntimeKtx = "2.8.9"
 
+# Mapbox GeoJSON
+#mapbox-geojson = "6.5.0"
+
 # Ktor
 ktorClientCio = "3.1.1"
 ktorClientCore = "3.1.1"
@@ -53,6 +56,10 @@ androidx-material3 = { group = "androidx.compose.material3", name = "material3" 
 vision-internal-vkp = { group = "com.google.mlkit", name = "vision-internal-vkp", version.ref = "visionInternalVkp" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 androidx-navigation-runtime-ktx = { group = "androidx.navigation", name = "navigation-runtime-ktx", version.ref = "navigationRuntimeKtx" }
+
+#Mapbox GeoJSON
+#mapbox-geojson = { module = "com.mapbox.mapboxsdk:mapbox-geojson", version.ref = "mapbox-geojson" }
+
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
