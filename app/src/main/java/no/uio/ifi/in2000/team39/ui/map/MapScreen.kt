@@ -26,26 +26,18 @@ import org.maplibre.android.maps.MapView // MapLibre
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.PropertyFactory.visibility
 import org.maplibre.android.style.layers.RasterLayer
-import org.maplibre.android.style.sources.RasterSource
-import org.maplibre.android.style.sources.TileSet
 import org.maplibre.android.style.layers.Property.*
 import org.maplibre.android.camera.CameraPosition // MapLibre for å velge hvor kameraet starter
 import org.maplibre.android.camera.CameraUpdateFactory
-import androidx.core.graphics.drawable.toBitmap
+
 
 // Debugging
-import android.util.Log // For LogCat
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.collectAsState
-import no.uio.ifi.in2000.team39.R
 import no.uio.ifi.in2000.team39.model.map.MapStyleInitializer
-import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
-import org.maplibre.android.style.layers.PropertyFactory.iconIgnorePlacement
-import org.maplibre.android.style.layers.PropertyFactory.iconImage
-import org.maplibre.android.style.layers.SymbolLayer
+import no.uio.ifi.in2000.team39.model.map.SearchState
 import org.maplibre.android.style.sources.GeoJsonSource
 
 //import no.uio.ifi.in2000.team39.ui.solar.SolarUIState
@@ -62,28 +54,31 @@ fun MapScreen(navController: NavHostController) {
     val keyboardController = LocalSoftwareKeyboardController.current
     var searchQuery by remember { mutableStateOf("") }
 
-    val searchState by mapViewModel.searchState.collectAsState()
+    //val searchState by mapViewModel.searchState.collectAsState()
     //val solarUIState by solarViewModel.solarUiState.collectAsState()
-    val coordinates by mapViewModel.coordinates.collectAsState()
-    val displayName by mapViewModel.searchAddress.collectAsState()
-    val fromSearch by mapViewModel.fromSearch.collectAsState()
-    val isOsmVisible by mapViewModel.isOsmVisible.collectAsState()
+    //val coordinates by mapViewModel.coordinates.collectAsState()
+    //val displayName by mapViewModel.searchAddress.collectAsState()
+    //val fromSearch by mapViewModel.fromSearch.collectAsState()
+    //val isOsmVisible by mapViewModel.isOsmVisible.collectAsState()
 
 
     var osmLayer by remember { mutableStateOf<RasterLayer?>(null) }
     var esriLayer by remember { mutableStateOf<RasterLayer?>(null) }
-    val currentZoom by mapViewModel.zoom.collectAsState()
+    //val currentZoom by mapViewModel.zoom.collectAsState()
+
+    val uiState by mapViewModel.uiState.collectAsState()
+
 
     // Kamera-zoom
     val mapLibreMapRef = remember { mutableStateOf<org.maplibre.android.maps.MapLibreMap?>(null) }
 
     // Håndter koordinatendringer
-    LaunchedEffect(coordinates) {
+    LaunchedEffect(uiState.coordinates) {
         val map = mapLibreMapRef.value
 
         // Zoom kun etter søk
-        if (fromSearch) {
-            coordinates?.let { latLng ->
+        if (uiState.fromSearch) {
+            uiState.coordinates?.let { latLng ->
                 map?.animateCamera(
                     CameraUpdateFactory.newLatLngZoom(latLng, 14.0)
                 )
@@ -143,9 +138,9 @@ fun MapScreen(navController: NavHostController) {
     )
 
     // Endrer synligheten til kartlagene basert på valgt type
-    LaunchedEffect(isOsmVisible) {
-        osmLayer?.setProperties(visibility(if (isOsmVisible) VISIBLE else NONE))
-        esriLayer?.setProperties(visibility(if (!isOsmVisible) VISIBLE else NONE))
+    LaunchedEffect(uiState.isOsmVisible) {
+        osmLayer?.setProperties(visibility(if (uiState.isOsmVisible) VISIBLE else NONE))
+        esriLayer?.setProperties(visibility(if (!uiState.isOsmVisible) VISIBLE else NONE))
     }
 
     // UI-elementer over kartet
@@ -156,8 +151,8 @@ fun MapScreen(navController: NavHostController) {
             query = searchQuery,
             onQueryChange = { searchQuery = it },
             onSearch = { mapViewModel.searchAddress(searchQuery) },
-            searchState = searchState,
-            displayName = displayName
+            searchState = uiState.searchState,
+            displayName = uiState.address
         )
 
         /*
@@ -200,11 +195,11 @@ fun MapScreen(navController: NavHostController) {
         ) {
 
             LayerToggleButton(
-                isOsmVisible = isOsmVisible,
+                isOsmVisible = uiState.isOsmVisible,
                 onToggle = { mapViewModel.toggleLayer() }
             )
 
-            val tapped = coordinates
+            val tapped = uiState.coordinates
 
             tapped?.let {
                 Text(
@@ -222,7 +217,7 @@ fun MapScreen(navController: NavHostController) {
             }
 
             Text(
-                text = "Zoom-nivå: %.2f".format(currentZoom),
+                text = "Zoom-nivå: %.2f".format(uiState.currentZoom),
                 modifier = Modifier
                     .padding(bottom = 16.dp)
                     .align(Alignment.CenterHorizontally)
