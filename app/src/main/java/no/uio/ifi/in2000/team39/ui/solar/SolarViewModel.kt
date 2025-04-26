@@ -10,10 +10,11 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.data.frost.FrostRepository
 import no.uio.ifi.in2000.team39.data.pvgis.PVGISRepository
 import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
+import javax.inject.Inject
 
-class SolarViewModel(
-    private val pvgisRepository: PVGISRepository = PVGISRepository(),
-    private val frostRepository: FrostRepository = FrostRepository()
+class SolarViewModel @Inject constructor(
+    private val pvgisRepository: PVGISRepository,
+    private val frostRepository: FrostRepository
 ) : ViewModel() {
 
     private val _solarUiState = MutableStateFlow<SolarUIState>(SolarUIState.Loading)
