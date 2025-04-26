@@ -1,12 +1,12 @@
 package no.uio.ifi.in2000.team39.data.frost
 
-import no.uio.ifi.in2000.team39.model.Observation
-import no.uio.ifi.in2000.team39.model.Station
+import no.uio.ifi.in2000.team39.model.frost.Observation
+import no.uio.ifi.in2000.team39.model.frost.Station
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team39.model.Element
+import no.uio.ifi.in2000.team39.model.frost.Element
 
 
 class FrostRepository (private val dataSource : FrostDataSource = FrostDataSource()){

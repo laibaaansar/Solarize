@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team39.model
+package no.uio.ifi.in2000.team39.model.electricity
 
 import com.google.gson.annotations.SerializedName
 

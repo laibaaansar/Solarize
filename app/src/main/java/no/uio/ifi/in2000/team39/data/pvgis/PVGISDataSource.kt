@@ -8,6 +8,8 @@ import io.ktor.client.request.*
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.serialization.kotlinx.json.*
+import no.uio.ifi.in2000.team39.model.pvgis.PVGISResponse
+import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
 
 
 class PVGISDataSource {

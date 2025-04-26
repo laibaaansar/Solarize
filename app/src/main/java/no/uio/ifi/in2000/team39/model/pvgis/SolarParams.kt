@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team39.data.pvgis
+package no.uio.ifi.in2000.team39.model.pvgis
 
 
 

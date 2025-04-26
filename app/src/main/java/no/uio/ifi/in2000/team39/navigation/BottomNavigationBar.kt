@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team39.ui.components
+package no.uio.ifi.in2000.team39.navigation
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons

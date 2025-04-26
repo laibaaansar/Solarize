@@ -3,7 +3,6 @@ package no.uio.ifi.in2000.team39.data.frost
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
-import javax.inject.Inject
 
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.contentnegotiation.*
@@ -13,8 +12,8 @@ import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.json
 
 import kotlinx.serialization.json.Json
-import no.uio.ifi.in2000.team39.model.FrostStationResponse
-import no.uio.ifi.in2000.team39.model.FrostWeatherResponse
+import no.uio.ifi.in2000.team39.model.frost.FrostStationResponse
+import no.uio.ifi.in2000.team39.model.frost.FrostWeatherResponse
 
 
 class FrostDataSource{

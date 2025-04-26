@@ -1,20 +1,15 @@
 package no.uio.ifi.in2000.team39.ui.solar
 
 import android.util.Log
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.data.frost.FrostRepository
 import no.uio.ifi.in2000.team39.data.pvgis.PVGISRepository
-import no.uio.ifi.in2000.team39.data.pvgis.SolarParams
+import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
 
 class SolarViewModel(
     private val pvgisRepository: PVGISRepository = PVGISRepository(),

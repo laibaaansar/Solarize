@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.*
 import no.uio.ifi.in2000.team39.ui.userprofile.UserProfileScreen
 import no.uio.ifi.in2000.team39.ui.map.MapScreen
-import no.uio.ifi.in2000.team39.ui.components.BottomNavigationBar
 import no.uio.ifi.in2000.team39.ui.production.Prodscreen
 import no.uio.ifi.in2000.team39.ui.production.ProdscreenViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
