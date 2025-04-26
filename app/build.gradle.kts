@@ -4,7 +4,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.kotlin.serialization) // 👈 denne linjen er ny!
+
 
 }
 
@@ -54,11 +55,17 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.kotlinx.serialization.json)
 
+
     // MapLibre
     implementation(libs.maplibre.sdk)
     implementation(libs.compose.ui)
     implementation(libs.compose.material)
     implementation(libs.androidx.activity.compose)
+
+    // Mapbox GeoJSON
+    //implementation(libs.mapbox.geojson)
+
+
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -78,22 +85,4 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-
-
-
-    //for hvakosterstrømmen API
-    implementation(libs.retrofit)
-    implementation(libs.converter.gson)
-
-    // FOR GRAFEN til strøm
-    implementation(libs.mpandroidchart)
-    implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.retrofit.v290)
-    implementation(libs.converter.gson)
-
-
-
-
-
-
 }
