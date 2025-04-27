@@ -14,11 +14,15 @@ import no.uio.ifi.in2000.team39.data.map.MapRepository
 import no.uio.ifi.in2000.team39.model.map.GeocodingResult
 import no.uio.ifi.in2000.team39.model.map.MapSettings
 import no.uio.ifi.in2000.team39.model.map.SearchState
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.Property.NONE
 import org.maplibre.android.style.layers.Property.VISIBLE
 import org.maplibre.android.style.layers.PropertyFactory.visibility
+import org.maplibre.android.style.sources.GeoJsonSource
 import javax.inject.Inject
 
 @HiltViewModel
@@ -32,6 +36,38 @@ class MapViewModel @Inject constructor(
     val mapSettings = MapSettings()
 
     private var _mapLayers: MapLayers? = null
+    private var mapLibreMap: MapLibreMap? = null
+
+    fun setMapLibreMap(map: MapLibreMap, context: Context) {
+        mapLibreMap = map
+        setupMap(context)
+    }
+    private fun setupMap(context: Context) {
+        mapLibreMap?.apply {
+            val initialCameraPosition = _uiState.value.cameraPosition ?:CameraPosition.Builder()
+                .target(mapSettings.initialPosition)
+                .zoom(mapSettings.initialZoom)
+                .build()
+
+            moveCamera(CameraUpdateFactory.newCameraPosition(initialCameraPosition))
+            setMinZoomPreference(mapSettings.minZoom)
+            setMaxZoomPreference(mapSettings.maxZoom)
+
+            addOnCameraIdleListener {
+                _uiState.update { currentState ->
+                    currentState.copy(cameraPosition = cameraPosition)
+                }
+            }
+                    addOnMapClickListener { point ->
+                setTappedLocation(point.latitude, point.longitude)
+                true
+            }
+
+            setStyle(Style.Builder().fromUri("asset://map/empty.json")) { style ->
+                initializeMap(style, context)
+            }
+        }
+    }
 
     fun initializeMap(style: Style, context: Context) {
         _mapLayers = mapRepository.initializeMapStyle(style, context)
@@ -45,9 +81,6 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    fun updateZoom(value: Double) {
-        _uiState.update { it.copy(currentZoom = value) }
-    }
 
     fun toggleLayer() {
         _uiState.update { currentState ->
@@ -58,12 +91,14 @@ class MapViewModel @Inject constructor(
     }
 
     fun setTappedLocation(lat: Double, lng: Double) {
+        val newCoordinates = LatLng(lat, lng)
         _uiState.update {
             it.copy(
-                coordinates = LatLng(lat, lng),
+                coordinates = newCoordinates,
                 fromSearch = false
             )
         }
+        updateMarker()
     }
 
     fun searchAddress(address: String) {
@@ -76,16 +111,12 @@ class MapViewModel @Inject constructor(
                     handleSearchSuccess(result)
                 } else {
                     _uiState.update {
-                        it.copy(
-                            searchState = SearchState.Error("No results found")
-                        )
+                        it.copy(searchState = SearchState.Error("No results found"))
                     }
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(
-                        searchState = SearchState.Error(e.message ?: "Unknown error")
-                    )
+                    it.copy(searchState = SearchState.Error(e.message ?: "Unknown error"))
                 }
             }
         }
@@ -116,9 +147,27 @@ class MapViewModel @Inject constructor(
                 searchState = SearchState.Success(location)
             )
         }
+
+        moveToLocation(location)
+        updateMarker()
     }
 
-    fun getMarkerGeoJson(): String? {
+    private fun moveToLocation(latLng: LatLng) {
+        val newCameraPosition = CameraPosition.Builder()
+            .target(latLng)
+            .zoom(14.0)
+            .build()
+        _uiState.update { it.copy(cameraPosition = newCameraPosition) }
+        mapLibreMap?.animateCamera(CameraUpdateFactory.newCameraPosition(newCameraPosition))
+    }
+
+    private fun updateMarker() {
+        getMarkerGeoJson()?.let { geoJson ->
+            mapLibreMap?.getStyle()?.getSourceAs<GeoJsonSource>("marker-source")?.setGeoJson(geoJson)
+        }
+    }
+
+    private fun getMarkerGeoJson(): String? {
         return uiState.value.coordinates?.let {
             """
             {

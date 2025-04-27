@@ -1,8 +1,9 @@
 package no.uio.ifi.in2000.team39.navigation
 
-import android.annotation.SuppressLint
-import androidx.compose.foundation.layout.Column
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -23,11 +24,11 @@ fun AppNavigation() {
     val viewModel: NavigationViewModel = hiltViewModel()
     val navController = rememberNavController()
     val navBarItems = createBottomNavbarItems()
-
     val navBarSelectedItemIndex = viewModel.navBarSelectedIndex.collectAsStateWithLifecycle().value
-    val startDestination = viewModel.startDestination.collectAsStateWithLifecycle().value
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        modifier = Modifier.systemBarsPadding(),
         bottomBar = {
             NavigationBar {
                 navBarItems.forEachIndexed { index, item ->
@@ -55,29 +56,40 @@ fun AppNavigation() {
             }
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
-        ) {
+        Crossfade(
+            targetState = navBarSelectedItemIndex,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = innerPadding.calculateBottomPadding()),
+            label = "MainNavigationCrossfade"
+        ) { selectedIndex ->
             NavHost(
                 navController = navController,
-                startDestination = startDestination,
-                route = "parent"
+                startDestination = "mapScreen",
+                modifier = Modifier.fillMaxSize()
             ) {
-                composable("mapScreen") { _ ->
-                    viewModel.updateNavBarSelectedIndex(0)
-                    val mapViewModel: MapViewModel = hiltViewModel()
-                    MapScreen(navController, mapViewModel)
+                composable("mapScreen") { backStackEntry ->
+                    if (selectedIndex == 0) {
+                        val parentEntry = remember(backStackEntry) {
+                            navController.getBackStackEntry("mapScreen")
+                        }
+                        val mapViewModel: MapViewModel = hiltViewModel(parentEntry)
+                        MapScreen(navController, mapViewModel)
+                    }
                 }
-
-                composable("production") { _ ->
-                    viewModel.updateNavBarSelectedIndex(1)
-                    val prodscreenViewModel: ProdscreenViewModel = hiltViewModel()
-                    Prodscreen(viewModel = prodscreenViewModel)
+                composable("production") { backStackEntry ->
+                    if (selectedIndex == 1) {
+                        val parentEntry = remember(backStackEntry) {
+                            navController.getBackStackEntry("production")
+                        }
+                        val prodscreenViewModel: ProdscreenViewModel = hiltViewModel(parentEntry)
+                        Prodscreen(viewModel = prodscreenViewModel)
+                    }
                 }
-
-                composable("userProfile") { _ ->
-                    viewModel.updateNavBarSelectedIndex(2)
-                    UserProfileScreen()
+                composable("userProfile") { backStackEntry ->
+                    if (selectedIndex == 2) {
+                        UserProfileScreen()
+                    }
                 }
             }
         }

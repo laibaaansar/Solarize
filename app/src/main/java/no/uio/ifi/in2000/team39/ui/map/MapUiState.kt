@@ -2,7 +2,7 @@ package no.uio.ifi.in2000.team39.ui.map
 
 import org.maplibre.android.geometry.LatLng
 import no.uio.ifi.in2000.team39.model.map.SearchState
-
+import org.maplibre.android.camera.CameraPosition
 
 
 data class MapUiState(
@@ -14,5 +14,6 @@ data class MapUiState(
     val zoom: Double = 0.0,
     val currentZoom: Double = 0.0,
     val fromSearch: Boolean = false,
-    val searchState: SearchState = SearchState.Idle // <-- Legg til denne
+    val cameraPosition: CameraPosition? = null,
+    val searchState: SearchState = SearchState.Idle
 )
