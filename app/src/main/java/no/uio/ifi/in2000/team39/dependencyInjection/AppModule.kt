@@ -42,7 +42,7 @@ object HttpClientModule {
                         classDiscriminator = "elementId"
                     })
                 }
-            // Er egt sikkerhetshull å ha url her osv
+            // Er egt sikkerhetshull å ha url osv her
                 defaultRequest {
                     url("https://frost.met.no")
                     header(HttpHeaders.Accept, "application/json")
