@@ -1,89 +1,139 @@
 package no.uio.ifi.in2000.team39.ui.map
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.model.map.SearchState
-import org.maplibre.android.camera.CameraPosition
-import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(
     navController: NavHostController,
     mapViewModel: MapViewModel
 ) {
-
     val uiState by mapViewModel.uiState.collectAsState()
     val keyboardController = LocalSoftwareKeyboardController.current
     var searchQuery by remember { mutableStateOf("") }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+    var showBottomSheet by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         MapViewComponent(
             mapViewModel = mapViewModel,
-            onMapClick = { lat, lng ->
+            onMapLongClick = { lat, lng ->
                 mapViewModel.setTappedLocation(lat, lng)
             }
         )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.TopCenter)
+                .padding(16.dp)
+        ) {
+            SearchBar(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                onSearch = {
+                    if (searchQuery.isNotBlank()) {
+                        mapViewModel.searchAddress(searchQuery)
+                        keyboardController?.hide()
+                    }
+                },
+                searchState = uiState.searchState,
+                displayName = uiState.address
+            )
 
-        SearchBar(
-            query = searchQuery,
-            onQueryChange = { searchQuery = it },
-            onSearch = {
-                if (searchQuery.isNotBlank()) {
-                    mapViewModel.searchAddress(searchQuery)
-                    keyboardController?.hide()
+            Spacer(modifier = Modifier.height(8.dp))
+
+            AddHouseButton(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                address = uiState.address,
+                onClick = {
+                    if (uiState.address.isNullOrBlank()) {
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar("Mangler gyldig adresse")
+                        }
+                    } else {
+                        showBottomSheet = true
+                    }
                 }
-            },
-            searchState = uiState.searchState,
-            displayName = uiState.address,
-            modifier = Modifier.align(Alignment.TopCenter)
-        )
+            )
 
-        MapControls(
-            isOsmVisible = uiState.isOsmVisible,
-            onToggleLayer = { mapViewModel.toggleLayer() },
-            coordinates = uiState.coordinates,
-            cameraPosition = uiState.cameraPosition,
+            Spacer(modifier = Modifier.height(8.dp))
+
+            LayerToggleButton(
+                onClick = { mapViewModel.toggleLayer() },
+                modifier = Modifier.align(Alignment.End)
+                    .size(48.dp)
+            )
+        }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter)
         )
+
+        if (showBottomSheet) {
+            ModalBottomSheet(onDismissRequest = { showBottomSheet = false }) {
+                AddressBottomSheet(
+                    address = uiState.address,
+                    onSave = { takareal, vinkel ->
+                        // TODO: Implement save
+                        showBottomSheet = false
+                    },
+                    onDismiss = { showBottomSheet = false }
+                )
+            }
+        }
     }
 }
+
 @Composable
-private fun MapViewComponent(
-    mapViewModel: MapViewModel,
-    onMapClick: (Double, Double) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-
-    val mapView = remember {
-        MapView(context).apply {
-            onCreate(null)
-        }
+private fun LayerToggleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+            .size(48.dp)
+            .background(MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp))
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Place,
+            contentDescription = "Bytt kartlag",
+            tint = MaterialTheme.colorScheme.onPrimaryContainer
+        )
     }
-
-
-    LaunchedEffect(mapView) {
-        mapView.getMapAsync { mapLibreMap ->
-            mapViewModel.setMapLibreMap(mapLibreMap, context)
-        }
-    }
-
-    AndroidView(
-        factory = { mapView },
-        modifier = modifier.fillMaxSize()
-    )
 }
 
-
+@Composable
+private fun AddHouseButton(address: String?, onClick: () -> Unit, modifier: Modifier) {
+    Button(
+        onClick = onClick,
+        enabled = !address.isNullOrBlank(),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Text("Legg til bolig")
+    }
+}
 @Composable
 private fun SearchBar(
     query: String,
@@ -93,43 +143,48 @@ private fun SearchBar(
     displayName: String?,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.padding(top = 32.dp)) {
-        TextField(
+    Column(
+        modifier = modifier
+            .padding(horizontal = 30.dp)
+            .background(Color.White.copy(alpha = 0.95f), shape = RoundedCornerShape(12.dp))
+            .padding(8.dp)
+    ) {
+        OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            label = { Text("Søk adresse") },
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth()
+            placeholder = { Text("Søk på adresse") },
+            leadingIcon = { Icon(imageVector = Icons.Filled.Place, contentDescription = "Kart ikon") },
+            trailingIcon = {
+                IconButton(
+                    onClick = onSearch,
+                    enabled = query.isNotBlank()
+                ) {
+                    Icon(imageVector = Icons.Filled.Search, contentDescription = "Søk")
+                }
+            },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { if (query.isNotBlank()) onSearch() }),
+            modifier = Modifier.fillMaxWidth()
         )
-
-        Button(
-            onClick = onSearch,
-            enabled = searchState !is SearchState.Loading,
-            modifier = Modifier
-                .padding(16.dp)
-                .align(Alignment.CenterHorizontally)
-        ) {
-            when (searchState) {
-                is SearchState.Loading -> CircularProgressIndicator()
-                else -> Text("Søk")
-            }
-        }
 
         if (!displayName.isNullOrBlank()) {
             Text(
                 text = "Adresse: $displayName",
                 modifier = Modifier
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-                    .align(Alignment.CenterHorizontally)
+                    .padding(top = 8.dp)
+                    .align(Alignment.CenterHorizontally),
+                fontSize = 14.sp
             )
         }
 
         if (searchState is SearchState.Error) {
             Text(
                 text = searchState.message,
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 14.sp,
                 modifier = Modifier
-                    .padding(horizontal = 16.dp)
+                    .padding(top = 4.dp)
                     .align(Alignment.CenterHorizontally)
             )
         }
@@ -137,45 +192,87 @@ private fun SearchBar(
 }
 
 @Composable
-private fun MapControls(
-    isOsmVisible: Boolean,
-    onToggleLayer: () -> Unit,
-    coordinates: LatLng?,
-    cameraPosition: CameraPosition?,
+private fun MapViewComponent(
+    mapViewModel: MapViewModel,
+    onMapLongClick: (Double, Double) -> Unit
+) {
+    val context = LocalContext.current
+
+    val mapView = remember {
+        MapView(context).apply {
+            onCreate(null)
+            getMapAsync { map ->
+                mapViewModel.setMapLibreMap(map, context)
+                map.addOnMapLongClickListener { point ->
+                    android.util.Log.d("MapScreen", "Long click på kartet: lat=${point.latitude}, lon=${point.longitude}")
+                    onMapLongClick(point.latitude, point.longitude)
+                    true
+                }
+                map.addOnMapClickListener { false }
+            }
+        }
+    }
+
+    AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+}
+
+@Composable
+fun AddressBottomSheet(
+    address: String?,
+    onSave: (String, String) -> Unit,
+    onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier) {
-        Button(
-            onClick = onToggleLayer,
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth()
-                .wrapContentWidth(Alignment.CenterHorizontally)
-        ) {
-            Text(if (isOsmVisible) "Bytt til ESRI" else "Bytt til OSM")
+    var takareal by remember { mutableStateOf("") }
+    var vinkel by remember { mutableStateOf("") }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(text = "Legg til bolig", fontSize = 20.sp)
+        address?.let {
+            Text(text = "Adresse: $it", fontSize = 16.sp)
         }
 
-        coordinates?.let {
-            Text(
-                text = "Lat: %.5f".format(it.latitude),
-                modifier = Modifier
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-                    .align(Alignment.CenterHorizontally)
-            )
-            Text(
-                text = "Lng: %.5f".format(it.longitude),
-                modifier = Modifier
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-                    .align(Alignment.CenterHorizontally)
-            )
-        }
-        cameraPosition?.let {
-            Text(
-                text = "Zoom-nivå: %.2f".format(it.zoom), // Bruk zoom fra CameraPosition
-                modifier = Modifier
-                    .padding(bottom = 16.dp)
-                    .align(Alignment.CenterHorizontally)
-            )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedTextField(
+            value = takareal,
+            onValueChange = { takareal = it },
+            label = { Text("Takareal (m²)") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = vinkel,
+            onValueChange = { vinkel = it },
+            label = { Text("Takvinkel (grader)") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            OutlinedButton(
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Avbryt")
+            }
+            Button(
+                onClick = { onSave(takareal, vinkel) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Lagre")
+            }
         }
     }
 }

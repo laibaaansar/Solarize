@@ -38,6 +38,8 @@ class MapViewModel @Inject constructor(
     private var _mapLayers: MapLayers? = null
     private var mapLibreMap: MapLibreMap? = null
 
+
+
     fun setMapLibreMap(map: MapLibreMap, context: Context) {
         mapLibreMap = map
         setupMap(context)
@@ -155,7 +157,7 @@ class MapViewModel @Inject constructor(
     private fun moveToLocation(latLng: LatLng) {
         val newCameraPosition = CameraPosition.Builder()
             .target(latLng)
-            .zoom(14.0)
+            .zoom(17.0)
             .build()
         _uiState.update { it.copy(cameraPosition = newCameraPosition) }
         mapLibreMap?.animateCamera(CameraUpdateFactory.newCameraPosition(newCameraPosition))
