@@ -18,7 +18,7 @@ import no.uio.ifi.in2000.team39.data.HomeDao
 
     entities = [Home::class, FrostDataEntity::class, PVGISDataEntity::class], //Alle modellene (tabellene) som skal være i databasen
 
-    version = 1,  //Versjonering av databasen (viktig hvis du senere migrerer)
+    version = 2,  //Versjonering av databasen
 
     exportSchema = false
 )

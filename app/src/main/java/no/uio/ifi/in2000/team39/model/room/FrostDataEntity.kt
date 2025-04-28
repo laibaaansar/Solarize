@@ -5,7 +5,8 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "frost_data_table")
 data class FrostDataEntity(
-    @PrimaryKey val latitude: Double, // Koblet via koordinater
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val latitude: Double, // Koblet via koordinater
     val longitude: Double,
     val avgTemperature: Double,
     val avgSnowCoverage: Double,

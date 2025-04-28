@@ -5,7 +5,8 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "pvgis_data_table")
 data class PVGISDataEntity(
-    @PrimaryKey val latitude: Double, // Koblet via koordinater
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val latitude: Double, // Koblet via koordinater
     val longitude: Double,
     val yearlyProduction: Double
 )

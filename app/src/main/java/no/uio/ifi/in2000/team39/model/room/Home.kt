@@ -4,8 +4,10 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "home_table")
 data class Home(
+
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val address: String,
-    @PrimaryKey val latitude: Double, // Primærnøkkel kombinert med longituden (kan også vurdere Composite Key)
+    val latitude: Double,
     val longitude: Double,
     val roofAreal: Double,
     val roofAngle: Double,
