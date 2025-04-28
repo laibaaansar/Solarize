@@ -19,10 +19,13 @@ import no.uio.ifi.in2000.team39.R
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.lazy.LazyColumn
+import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 
 
 @Composable
 fun UserProfileScreen() {
+
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -31,14 +34,14 @@ fun UserProfileScreen() {
     ) {
         item { TopBar() }
         item { Spacer(modifier = Modifier.height(24.dp)) }
-        item { UserProfileCard() }
-        item { Spacer(modifier = Modifier.height(24.dp)) }
-        item { AddressCard() }
-        item { Spacer(modifier = Modifier.height(24.dp)) }
-        item { InsightsCard() }
-        item { Spacer(modifier = Modifier.height(24.dp)) }
-        item { ProductionAndSavingsCards() }
-    }
+            item { UserProfileCard() }
+            item { Spacer(modifier = Modifier.height(24.dp)) }
+            item { AddressCard() }
+            item { Spacer(modifier = Modifier.height(24.dp)) }
+            item { InsightsCard() }
+            item { Spacer(modifier = Modifier.height(24.dp)) }
+            item { ProductionAndSavingsCards() }
+        }
 }
 
 

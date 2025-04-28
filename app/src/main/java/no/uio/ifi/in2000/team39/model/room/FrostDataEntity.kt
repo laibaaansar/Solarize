@@ -1,0 +1,13 @@
+package no.uio.ifi.in2000.team39.model.room
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "frost_data_table")
+data class FrostDataEntity(
+    @PrimaryKey val latitude: Double, // Koblet via koordinater
+    val longitude: Double,
+    val avgTemperature: Double,
+    val avgSnowCoverage: Double,
+    val avgCloudCoverage: Double
+)
