@@ -13,6 +13,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import javax.inject.Inject
+import kotlin.text.Typography.dagger
 
 @RunWith(AndroidJUnit4::class)
 @HiltAndroidTest

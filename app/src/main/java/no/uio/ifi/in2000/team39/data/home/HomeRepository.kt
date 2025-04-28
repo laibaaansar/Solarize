@@ -1,8 +1,11 @@
-package no.uio.ifi.in2000.team39.data
+package no.uio.ifi.in2000.team39.data.home
 import no.uio.ifi.in2000.team39.model.room.Home
 import no.uio.ifi.in2000.team39.model.room.FrostDataEntity
 import no.uio.ifi.in2000.team39.model.room.PVGISDataEntity
 import no.uio.ifi.in2000.team39.data.HomeDao
+import no.uio.ifi.in2000.team39.data.frost.FrostRepository
+import no.uio.ifi.in2000.team39.data.pvgis.PVGISRepository
+import javax.inject.Inject
 
 // HomeRepository for lokaldata.
 // Håndterer alle spørringer mot databasen på en ryddig måte
@@ -12,7 +15,11 @@ import no.uio.ifi.in2000.team39.data.HomeDao
 // I stedet for at ViewModelene kaller API-ene direkte hver gang,
 // kan de først spørre HomeRepository om vi allerede har lagret data for den adressen!
 
-class HomeRepository(private val dao: HomeDao) {
+class HomeRepository @Inject constructor(
+    private val dao: HomeDao,
+    private val frostRepository: FrostRepository,
+    private val pvgisRepository: PVGISRepository
+) {
 
     // Lagrer en ny bolig
     suspend fun saveHome(home: Home) {

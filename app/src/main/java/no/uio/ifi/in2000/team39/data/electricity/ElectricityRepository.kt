@@ -1,4 +1,6 @@
 package no.uio.ifi.in2000.team39.data.electricity
 
-class ElectricityRepository {
+import javax.inject.Inject
+
+class ElectricityRepository @Inject constructor (){
 }

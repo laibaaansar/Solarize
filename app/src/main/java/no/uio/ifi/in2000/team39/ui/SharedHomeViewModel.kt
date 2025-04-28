@@ -2,12 +2,12 @@ package no.uio.ifi.in2000.team39.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room.Room
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team39.AppDatabase
-import no.uio.ifi.in2000.team39.data.HomeRepository
+import no.uio.ifi.in2000.team39.data.home.HomeRepository
 import no.uio.ifi.in2000.team39.model.room.Home
+import dagger.hilt.android.lifecycle.HiltViewModel
+import jakarta.inject.Inject
 
 //Laster alle boliger fra databasen.
 //Lar brukeren velge hvilken bolig de vil se på via dropdown.
@@ -16,7 +16,8 @@ import no.uio.ifi.in2000.team39.model.room.Home
 //I UserProfileScreen:
 //Dropdown-menyen for boliger kan bruke data fra SharedHomeViewModel.homes
 //Når brukeren velger en bolig → selectedHome blir oppdatert
-class SharedHomeViewModel(private val homeRepo: HomeRepository) : ViewModel() {
+class SharedHomeViewModel  @Inject constructor(
+    private val homeRepo: HomeRepository) : ViewModel() {
 
     private val _homes = MutableStateFlow<List<Home>>(emptyList())
     val homes: StateFlow<List<Home>> = _homes.asStateFlow()
