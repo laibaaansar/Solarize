@@ -1,63 +1,185 @@
 package no.uio.ifi.in2000.team39.ui.map
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team39.data.map.geocodeAddress
+import no.uio.ifi.in2000.team39.data.map.MapLayers
+import no.uio.ifi.in2000.team39.data.map.MapRepository
+import no.uio.ifi.in2000.team39.model.map.GeocodingResult
 import no.uio.ifi.in2000.team39.model.map.MapSettings
+import no.uio.ifi.in2000.team39.model.map.SearchState
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.Style
+import org.maplibre.android.style.layers.Property.NONE
+import org.maplibre.android.style.layers.Property.VISIBLE
+import org.maplibre.android.style.layers.PropertyFactory.visibility
+import org.maplibre.android.style.sources.GeoJsonSource
+import javax.inject.Inject
+
+@HiltViewModel
+class MapViewModel @Inject constructor(
+    private val mapRepository: MapRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(MapUiState())
+    val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
+
+    val mapSettings = MapSettings()
+
+    private var _mapLayers: MapLayers? = null
+    private var mapLibreMap: MapLibreMap? = null
 
 
-class MapViewModel : ViewModel() {
-    val mapSettings = MapSettings() // Henter kartinnstillinger fra dataklasse
 
-    var isOsmVisible by mutableStateOf(true) // Tilstand: Skal OSM være synlig? (true = OSM, false = ESRI)
-        private set
-
-    fun toggleLayer() { // Funksjon for å bytte mellom OSM og ESRI
-        isOsmVisible = !isOsmVisible
+    fun setMapLibreMap(map: MapLibreMap, context: Context) {
+        mapLibreMap = map
+        setupMap(context)
     }
+    private fun setupMap(context: Context) {
+        mapLibreMap?.apply {
+            val initialCameraPosition = _uiState.value.cameraPosition ?:CameraPosition.Builder()
+                .target(mapSettings.initialPosition)
+                .zoom(mapSettings.initialZoom)
+                .build()
 
-    var tappedLocation by mutableStateOf<LatLng?>(null) // Koordinatene der brukeren trykket på kartet, null hvis ingen trykk enda
-        private set
+            moveCamera(CameraUpdateFactory.newCameraPosition(initialCameraPosition))
+            setMinZoomPreference(mapSettings.minZoom)
+            setMaxZoomPreference(mapSettings.maxZoom)
 
-    fun setTappedLocation(lat: Double, lng: Double) {
-        tappedLocation = LatLng(lat, lng)
-        _coordinates.value = LatLng(lat, lng)
-    }
-
-    private val _coordinates = MutableStateFlow<LatLng?>(null)
-    val coordinates: StateFlow<LatLng?> = _coordinates.asStateFlow()
-
-    private val _searchState = MutableStateFlow<SearchState>(SearchState.Idle)
-    val searchState: StateFlow<SearchState> = _searchState.asStateFlow()
-
-    fun searchAddress(address: String) {
-        viewModelScope.launch {
-            _searchState.value = SearchState.Loading
-            try {
-                val result = geocodeAddress(address)
-                if (result != null) {
-                    val (lat, lng) = result
-                    setTappedLocation(lat, lng)
-                    _searchState.value = SearchState.Success(LatLng(lat, lng))
-                } else {
-                    _searchState.value = SearchState.Error("Kunne ikke finne adressen")
+            addOnCameraIdleListener {
+                _uiState.update { currentState ->
+                    currentState.copy(cameraPosition = cameraPosition)
                 }
-            } catch (e: Exception) {
-                _searchState.value = SearchState.Error("Søkefeil: ${e.message}")
+            }
+                    addOnMapClickListener { point ->
+                setTappedLocation(point.latitude, point.longitude)
+                true
+            }
+
+            setStyle(Style.Builder().fromUri("asset://map/empty.json")) { style ->
+                initializeMap(style, context)
             }
         }
     }
-}
-sealed interface SearchState {
-    data object Idle : SearchState
-    data object Loading : SearchState
-    data class Success(val coordinates: LatLng) : SearchState
-    data class Error(val message: String) : SearchState
+
+    fun initializeMap(style: Style, context: Context) {
+        _mapLayers = mapRepository.initializeMapStyle(style, context)
+        updateLayerVisibility(uiState.value.isOsmVisible)
+    }
+
+    private fun updateLayerVisibility(isOsmVisible: Boolean) {
+        _mapLayers?.let { layers ->
+            layers.osmLayer.setProperties(visibility(if (isOsmVisible) VISIBLE else NONE))
+            layers.esriLayer.setProperties(visibility(if (!isOsmVisible) VISIBLE else NONE))
+        }
+    }
+
+
+    fun toggleLayer() {
+        _uiState.update { currentState ->
+            currentState.copy(isOsmVisible = !currentState.isOsmVisible).also {
+                updateLayerVisibility(!currentState.isOsmVisible)
+            }
+        }
+    }
+
+    fun setTappedLocation(lat: Double, lng: Double) {
+        val newCoordinates = LatLng(lat, lng)
+        _uiState.update {
+            it.copy(
+                coordinates = newCoordinates,
+                fromSearch = false
+            )
+        }
+        updateMarker()
+    }
+
+    fun searchAddress(address: String) {
+        _uiState.update { it.copy(searchState = SearchState.Loading) }
+
+        viewModelScope.launch {
+            try {
+                val result = mapRepository.searchAddress(address)
+                if (result != null) {
+                    handleSearchSuccess(result)
+                } else {
+                    _uiState.update {
+                        it.copy(searchState = SearchState.Error("No results found"))
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(searchState = SearchState.Error(e.message ?: "Unknown error"))
+                }
+            }
+        }
+    }
+
+    private fun handleSearchSuccess(result: GeocodingResult) {
+        val lat = result.lat.toDoubleOrNull() ?: 0.0
+        val lon = result.lon.toDoubleOrNull() ?: 0.0
+        val location = LatLng(lat, lon)
+
+        val displayName = result.displayName ?: buildString {
+            result.address?.let { addr ->
+                listOfNotNull(
+                    addr.road,
+                    addr.house_number,
+                    addr.postcode,
+                    addr.city ?: addr.town ?: addr.village,
+                    addr.county
+                ).joinTo(this, ", ")
+            }
+        }.ifBlank { null }
+
+        _uiState.update {
+            it.copy(
+                coordinates = location,
+                address = displayName,
+                fromSearch = true,
+                searchState = SearchState.Success(location)
+            )
+        }
+
+        moveToLocation(location)
+        updateMarker()
+    }
+
+    private fun moveToLocation(latLng: LatLng) {
+        val newCameraPosition = CameraPosition.Builder()
+            .target(latLng)
+            .zoom(17.0)
+            .build()
+        _uiState.update { it.copy(cameraPosition = newCameraPosition) }
+        mapLibreMap?.animateCamera(CameraUpdateFactory.newCameraPosition(newCameraPosition))
+    }
+
+    private fun updateMarker() {
+        getMarkerGeoJson()?.let { geoJson ->
+            mapLibreMap?.getStyle()?.getSourceAs<GeoJsonSource>("marker-source")?.setGeoJson(geoJson)
+        }
+    }
+
+    private fun getMarkerGeoJson(): String? {
+        return uiState.value.coordinates?.let {
+            """
+            {
+                "type": "Feature",
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [${it.longitude}, ${it.latitude}]
+                }
+            }
+            """.trimIndent()
+        }
+    }
 }

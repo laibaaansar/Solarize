@@ -1,17 +1,20 @@
 package no.uio.ifi.in2000.team39.data.frost
 
-import no.uio.ifi.in2000.team39.model.Observation
-import no.uio.ifi.in2000.team39.model.Station
+import no.uio.ifi.in2000.team39.model.frost.Observation
+import no.uio.ifi.in2000.team39.model.frost.Station
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team39.model.Element
+import no.uio.ifi.in2000.team39.model.frost.Element
+import javax.inject.Inject
 
 
-class FrostRepository (private val dataSource : FrostDataSource = FrostDataSource()){
+class FrostRepository @Inject constructor(
+    private val dataSource : FrostDataSource
+) {
 
-    // Henter den første station id, kan endres når vi skal implementere polygon search
+    // Henter den første station id, kan endres når/om vi skal implementere polygon search
     suspend fun getNearestStationId(lat:Double, lon : Double) : Station {
         return dataSource.getNearestStationIdResponse(lat, lon).data.first()
     }

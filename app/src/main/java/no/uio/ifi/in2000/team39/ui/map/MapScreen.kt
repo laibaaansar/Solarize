@@ -1,239 +1,278 @@
 package no.uio.ifi.in2000.team39.ui.map
 
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team39.model.map.SearchState
 import org.maplibre.android.maps.MapView
-import org.maplibre.android.maps.Style
-import org.maplibre.android.style.layers.PropertyFactory.visibility
-import org.maplibre.android.style.layers.RasterLayer
-import org.maplibre.android.style.sources.RasterSource
-import org.maplibre.android.style.sources.TileSet
-import org.maplibre.android.style.layers.Property.*
-import org.maplibre.android.camera.CameraPosition // MapLibre for å velge hvor kameraet starter
 
-import org.maplibre.android.camera.CameraUpdateFactory
-import android.util.Log
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.runtime.collectAsState
-import no.uio.ifi.in2000.team39.ui.solar.SolarUIState
-import no.uio.ifi.in2000.team39.ui.solar.SolarViewModel
-
-// Forslag til forbedring: del opp kode i mindre biter så det blir mer modulært
-
-// Viser hele kartskjermen
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MapScreen(navController: NavHostController) {
-    val mapViewModel: MapViewModel = viewModel()
-    val solarViewModel: SolarViewModel = viewModel()
-    val mapSettings = mapViewModel.mapSettings
-    val isOsmVisible = mapViewModel.isOsmVisible
-
+fun MapScreen(
+    navController: NavHostController,
+    mapViewModel: MapViewModel
+) {
+    val uiState by mapViewModel.uiState.collectAsState()
     val keyboardController = LocalSoftwareKeyboardController.current
     var searchQuery by remember { mutableStateOf("") }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+    var showBottomSheet by remember { mutableStateOf(false) }
 
-    val searchState by mapViewModel.searchState.collectAsState()
-    val solarUIState by solarViewModel.solarUiState.collectAsState()
-    val coordinates by mapViewModel.coordinates.collectAsState()
-
-    var osmLayer by remember { mutableStateOf<RasterLayer?>(null) }
-    var esriLayer by remember { mutableStateOf<RasterLayer?>(null) }
-    val currentZoom = remember { mutableStateOf(0.0) }
-
-    // Håndter koordinatendringer
-    LaunchedEffect(coordinates) {
-        coordinates?.let { latLng ->
-            solarViewModel.loadProduction(latLng.latitude, latLng.longitude)
-        }
-    }
-
-    // Viser MapView i Compose gjennom AndroidView
-    AndroidView(
-        factory = { context ->
-            MapView(context).apply {
-                getMapAsync { map ->
-                    val cameraPosition = CameraPosition.Builder()
-                        .target(mapSettings.initialPosition)
-                        .zoom(mapSettings.initialZoom)
-                        .build()
-                    map.moveCamera(CameraUpdateFactory.newCameraPosition(cameraPosition))
-
-                    map.setMinZoomPreference(mapSettings.minZoom)
-                    map.setMaxZoomPreference(mapSettings.maxZoom)
-
-                    map.addOnCameraIdleListener {
-                        currentZoom.value = map.cameraPosition.zoom
-                    }
-
-                    /*map.addOnMapClickListener { point ->
-                        mapViewModel.setTappedLocation(point.latitude, point.longitude)
-                        true
-                    }
-                        */
-                    map.setStyle(Style.Builder().fromUri("asset://map/empty.json")) { style ->
-                        val osmSource = RasterSource(
-                            "osm-source",
-                            TileSet("osm-tiles", "https://tile.openstreetmap.org/{z}/{x}/{y}.png"),
-                            256
-                        )
-                        val osmLayerInstance = RasterLayer("osm-layer", "osm-source")
-
-                        val esriSource = RasterSource(
-                            "esri-source",
-                            TileSet("esri-tiles", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"),
-                            256
-                        )
-                        val esriLayerInstance = RasterLayer("esri-layer", "esri-source")
-
-                        style.addSource(osmSource)
-                        style.addLayer(osmLayerInstance)
-                        osmLayer = osmLayerInstance
-
-                        style.addSource(esriSource)
-                        style.addLayer(esriLayerInstance)
-                        esriLayer = esriLayerInstance
-
-                        osmLayerInstance.setProperties(visibility(VISIBLE))
-                        esriLayerInstance.setProperties(visibility(NONE))
-                    }
-                }
-            }
-        },
-        modifier = Modifier.fillMaxSize()
-    )
-
-    // Oppdater synlighet av kartlag
-    LaunchedEffect(isOsmVisible) {
-        osmLayer?.setProperties(visibility(if (isOsmVisible) VISIBLE else NONE))
-        esriLayer?.setProperties(visibility(if (!isOsmVisible) VISIBLE else NONE))
-    }
-
-    // Overlay med UI-elementer
     Box(modifier = Modifier.fillMaxSize()) {
-        // ØVERST: Søkefelt + søkeknapp
+        MapViewComponent(
+            mapViewModel = mapViewModel,
+            onMapLongClick = { lat, lng ->
+                mapViewModel.setTappedLocation(lat, lng)
+            }
+        )
         Column(
             modifier = Modifier
+                .fillMaxWidth()
                 .align(Alignment.TopCenter)
-                .padding(top = 32.dp)
+                .padding(16.dp)
         ) {
-            TextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                label = { Text("Søk adresse") },
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth()
-            )
-
-            Button(
-                onClick = {
+            SearchBar(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                onSearch = {
                     if (searchQuery.isNotBlank()) {
                         mapViewModel.searchAddress(searchQuery)
                         keyboardController?.hide()
                     }
                 },
-                enabled = searchState !is SearchState.Loading,
-                modifier = Modifier
-                    .padding(16.dp)
-                    .align(Alignment.CenterHorizontally)
-            ) {
-                when (searchState) {
-                    is SearchState.Loading -> CircularProgressIndicator()
-                    else -> Text("Søk")
-                }
-            }
+                searchState = uiState.searchState,
+                displayName = uiState.address
+            )
 
-            // Vis søkestatus
-            when (searchState) {
-                is SearchState.Error -> {
-                    Text(
-                        text = (searchState as SearchState.Error).message,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                            .align(Alignment.CenterHorizontally)
-                    )
-                }
-                else -> {}
-            }
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // Vis solproduksjonsdata
-            when (solarUIState) {
-                is SolarUIState.Loading -> {
-                    if (coordinates != null) {
-                        CircularProgressIndicator(modifier = Modifier.padding(top = 8.dp).align(Alignment.CenterHorizontally))
-
+            AddHouseButton(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                address = uiState.address,
+                onClick = {
+                    if (uiState.address.isNullOrBlank()) {
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar("Mangler gyldig adresse")
+                        }
+                    } else {
+                        showBottomSheet = true
                     }
                 }
-                is SolarUIState.Success -> {
-                    Text(
-                        text = "Årlig produksjon: ${(solarUIState as SolarUIState.Success).result} kWh",
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                            .align(Alignment.CenterHorizontally)
-                    )
-                }
-                is SolarUIState.Error -> {
-                    Text(
-                        text = "Feil: ${(solarUIState as SolarUIState.Error).message}",
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
-            }
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            LayerToggleButton(
+                onClick = { mapViewModel.toggleLayer() },
+                modifier = Modifier.align(Alignment.End)
+                    .size(48.dp)
+            )
         }
 
-        // NEDERST: Karttype-knapp og koordinater
-        Column(
+        SnackbarHost(
+            hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            Button(
-                onClick = { mapViewModel.toggleLayer() },
-                modifier = Modifier
-                    .padding(16.dp)
-                    .align(Alignment.CenterHorizontally)
-            ) {
-                Text(if (isOsmVisible) "Bytt til ESRI" else "Bytt til OSM")
+        )
+
+        if (showBottomSheet) {
+            ModalBottomSheet(onDismissRequest = { showBottomSheet = false }) {
+                AddressBottomSheet(
+                    address = uiState.address,
+                    onSave = { takareal, vinkel ->
+                        // TODO: Implement save
+                        showBottomSheet = false
+                    },
+                    onDismiss = { showBottomSheet = false }
+                )
             }
+        }
+    }
+}
 
-            val tapped = mapViewModel.tappedLocation
+@Composable
+private fun LayerToggleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+            .size(48.dp)
+            .background(MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp))
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Place,
+            contentDescription = "Bytt kartlag",
+            tint = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    }
+}
 
+@Composable
+private fun AddHouseButton(address: String?, onClick: () -> Unit, modifier: Modifier) {
+    Button(
+        onClick = onClick,
+        enabled = !address.isNullOrBlank(),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Text("Legg til bolig")
+    }
+}
+@Composable
+private fun SearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    searchState: SearchState,
+    displayName: String?,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .padding(horizontal = 30.dp)
+            .background(Color.White.copy(alpha = 0.95f), shape = RoundedCornerShape(12.dp))
+            .padding(8.dp)
+    ) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            placeholder = { Text("Søk på adresse") },
+            leadingIcon = { Icon(imageVector = Icons.Filled.Place, contentDescription = "Kart ikon") },
+            trailingIcon = {
+                IconButton(
+                    onClick = onSearch,
+                    enabled = query.isNotBlank()
+                ) {
+                    Icon(imageVector = Icons.Filled.Search, contentDescription = "Søk")
+                }
+            },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { if (query.isNotBlank()) onSearch() }),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        if (!displayName.isNullOrBlank()) {
             Text(
-                text = tapped?.latitude?.let { "Lat: %.5f".format(it) } ?: "",
+                text = "Adresse: $displayName",
                 modifier = Modifier
-                    .padding(start = 16.dp, end = 16.dp, top = 16.dp)
+                    .padding(top = 8.dp)
+                    .align(Alignment.CenterHorizontally),
+                fontSize = 14.sp
+            )
+        }
+
+        if (searchState is SearchState.Error) {
+            Text(
+                text = searchState.message,
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 14.sp,
+                modifier = Modifier
+                    .padding(top = 4.dp)
                     .align(Alignment.CenterHorizontally)
             )
+        }
+    }
+}
 
-            Text(
-                text = tapped?.longitude?.let { "Lng: %.5f".format(it) } ?: "",
-                modifier = Modifier
-                    .padding(start = 16.dp, end = 16.dp)
-                    .align(Alignment.CenterHorizontally)
-            )
+@Composable
+private fun MapViewComponent(
+    mapViewModel: MapViewModel,
+    onMapLongClick: (Double, Double) -> Unit
+) {
+    val context = LocalContext.current
 
-            Text(
-                text = "Zoom-nivå: %.2f".format(currentZoom.value),
-                modifier = Modifier
-                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                    .align(Alignment.CenterHorizontally)
+    val mapView = remember {
+        MapView(context).apply {
+            onCreate(null)
+            getMapAsync { map ->
+                mapViewModel.setMapLibreMap(map, context)
+                map.addOnMapLongClickListener { point ->
+                    android.util.Log.d("MapScreen", "Long click på kartet: lat=${point.latitude}, lon=${point.longitude}")
+                    onMapLongClick(point.latitude, point.longitude)
+                    true
+                }
+                map.addOnMapClickListener { false }
+            }
+        }
+    }
 
-            )
+    AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+}
+
+@Composable
+fun AddressBottomSheet(
+    address: String?,
+    onSave: (String, String) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var takareal by remember { mutableStateOf("") }
+    var vinkel by remember { mutableStateOf("") }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(text = "Legg til bolig", fontSize = 20.sp)
+        address?.let {
+            Text(text = "Adresse: $it", fontSize = 16.sp)
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedTextField(
+            value = takareal,
+            onValueChange = { takareal = it },
+            label = { Text("Takareal (m²)") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = vinkel,
+            onValueChange = { vinkel = it },
+            label = { Text("Takvinkel (grader)") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            OutlinedButton(
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Avbryt")
+            }
+            Button(
+                onClick = { onSave(takareal, vinkel) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Lagre")
+            }
         }
     }
 }

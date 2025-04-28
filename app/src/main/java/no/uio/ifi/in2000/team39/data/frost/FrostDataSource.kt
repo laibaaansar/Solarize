@@ -3,7 +3,6 @@ package no.uio.ifi.in2000.team39.data.frost
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
-import javax.inject.Inject
 
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.contentnegotiation.*
@@ -13,30 +12,21 @@ import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.json
 
 import kotlinx.serialization.json.Json
-import no.uio.ifi.in2000.team39.model.FrostStationResponse
-import no.uio.ifi.in2000.team39.model.FrostWeatherResponse
+import no.uio.ifi.in2000.team39.model.frost.FrostStationResponse
+import no.uio.ifi.in2000.team39.model.frost.FrostWeatherResponse
+import javax.inject.Inject
+import javax.inject.Named
 
 
-class FrostDataSource{
-
-    private val frostClient = HttpClient(CIO) {
-        install(ContentNegotiation) {
-            json(Json { ignoreUnknownKeys = true
-                classDiscriminator = "elementId"
-            })
-        }
-        defaultRequest {
-            url("https://frost.met.no")
-            header(HttpHeaders.Accept, "application/json")
-            basicAuth("c0a557b4-a397-4285-925a-1e035690a53a", "")
-        }
-    }
+class FrostDataSource @Inject constructor(
+    @Named("FrostHttpClient") private val ktorHttpClient: HttpClient
+) {
 
     suspend fun getNearestStationIdResponse(
         lat : Double,
         lon : Double
     ) : FrostStationResponse {
-        return frostClient.get("sources/v0.jsonld?") {
+        return ktorHttpClient.get("sources/v0.jsonld?") {
             parameter("types", "SensorSystem")
             parameter("geometry", "nearest(POINT($lon $lat))")
         }.body()
@@ -48,7 +38,7 @@ class FrostDataSource{
         startDate: String,
         endDate: String
     ): FrostWeatherResponse {
-        return frostClient.get("observations/v0.jsonld") {
+        return ktorHttpClient.get("observations/v0.jsonld") {
             parameter("sources", stationId)
             parameter("elements", elements.joinToString(","))
             parameter("referencetime", "$startDate/$endDate")
@@ -56,3 +46,5 @@ class FrostDataSource{
     }
 /// FIKS KANKSJE LEVEL TIL DEFAULT
 }
+
+/// KAN LAGE EN APISERVICE OGSÅ

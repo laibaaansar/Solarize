@@ -5,6 +5,9 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.ksp)
+
 
 }
 
@@ -19,7 +22,7 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "no.uio.ifi.in2000.team39.HiltTestRunner"
     }
 
     buildTypes {
@@ -54,11 +57,16 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.kotlinx.serialization.json)
 
+
     // MapLibre
     implementation(libs.maplibre.sdk)
     implementation(libs.compose.ui)
     implementation(libs.compose.material)
-    implementation(libs.androidx.activity.compose)
+
+    // Mapbox GeoJSON
+    //implementation(libs.mapbox.geojson)
+
+
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -82,21 +90,15 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
+    // Dagger Hilt
 
-
-    //for hvakosterstrømmen API
-    implementation(libs.retrofit)
-    implementation(libs.converter.gson)
-
-    // FOR GRAFEN til strøm
-    implementation(libs.mpandroidchart)
-    implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.retrofit.v290)
-    implementation(libs.converter.gson)
-
-
-
-
+    implementation(libs.dagger.hilt.android)
+    ksp(libs.hilt.android.compiler)
+    implementation(libs.androidx.hilt.navigation.fragment)
+    implementation(libs.androidx.hilt.navigation.compose)
+    kspTest(libs.hilt.android.compiler)
+    androidTestImplementation(libs.hilt.android.testing)
+    kspAndroidTest(libs.hilt.android.compiler)
 
 
 }

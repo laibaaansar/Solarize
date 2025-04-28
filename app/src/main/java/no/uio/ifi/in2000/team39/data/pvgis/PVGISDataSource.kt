@@ -8,16 +8,14 @@ import io.ktor.client.request.*
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.serialization.kotlinx.json.*
+import no.uio.ifi.in2000.team39.model.pvgis.PVGISResponse
+import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
+import javax.inject.Inject
 
 
-class PVGISDataSource {
-
-    private val client = HttpClient(CIO) { // opprette en felles httpklient i prosjektet senere
-        install(ContentNegotiation) {
-            json(Json { ignoreUnknownKeys = true })
-        }
-
-    }
+class PVGISDataSource @Inject constructor(
+    private val client: HttpClient
+) {
 
     suspend fun fetchSolarData(params: SolarParams): PVGISResponse {  // Gjør et API-kall til PVGIS med gitte parametere og returnerer parsede soldata
 

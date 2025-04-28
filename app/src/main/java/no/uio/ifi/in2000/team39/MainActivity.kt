@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.HiltAndroidApp
 import no.uio.ifi.in2000.team39.data.frost.FrostDataSource
 import no.uio.ifi.in2000.team39.data.frost.FrostRepository
 import no.uio.ifi.in2000.team39.data.pvgis.PVGISDataSource
@@ -11,7 +13,7 @@ import no.uio.ifi.in2000.team39.ui.theme.Team39Theme
 import org.maplibre.android.MapLibre
 import no.uio.ifi.in2000.team39.navigation.AppNavigation
 
-
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

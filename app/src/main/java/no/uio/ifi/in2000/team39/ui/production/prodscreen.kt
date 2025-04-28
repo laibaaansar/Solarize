@@ -13,9 +13,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
+///// VI MÅ BRUKE MATERIAL3!!!
+
 @Composable
 fun Prodscreen(viewModel : ProdscreenViewModel) {
-    val prodscreenViewModel = viewModel
 
     Column(
         modifier = Modifier

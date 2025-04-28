@@ -1,9 +1,8 @@
-package no.uio.ifi.in2000.team39.model
+package no.uio.ifi.in2000.team39.model.frost
 
 import kotlinx.serialization.Polymorphic
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import java.time.LocalDate
 
 
 // Finne stasjon id:
