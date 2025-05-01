@@ -15,7 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team39.ui.map.MapScreen
 import no.uio.ifi.in2000.team39.ui.map.MapViewModel
-import no.uio.ifi.in2000.team39.ui.production.Prodscreen
+import no.uio.ifi.in2000.team39.ui.production.ProdScreen
 import no.uio.ifi.in2000.team39.ui.production.ProdscreenViewModel
 import no.uio.ifi.in2000.team39.ui.userprofile.UserProfileScreen
 
@@ -83,7 +83,7 @@ fun AppNavigation() {
                             navController.getBackStackEntry("production")
                         }
                         val prodscreenViewModel: ProdscreenViewModel = hiltViewModel(parentEntry)
-                        Prodscreen(viewModel = prodscreenViewModel)
+                        ProdScreen(viewModel = prodscreenViewModel)
                     }
                 }
                 composable("userProfile") { backStackEntry ->
