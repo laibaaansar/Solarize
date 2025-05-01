@@ -1,4 +1,5 @@
-package no.uio.ifi.in2000.team39.data.elPrice
+package no.uio.ifi.in2000.team39.ui.production.graphscreen
+
 
 import android.graphics.Color
 import androidx.compose.runtime.*
@@ -21,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.random.Random
 
 @Composable
-fun BesparelseGraf() {
+fun kr_saving_graph() {
     val context = LocalContext.current
     val chartView = remember { LineChart(context) }
     val coroutineScope = rememberCoroutineScope()

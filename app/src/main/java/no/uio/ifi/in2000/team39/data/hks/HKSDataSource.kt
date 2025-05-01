@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team39.data.elPrice
+package no.uio.ifi.in2000.team39.data.hks
 
 import kotlinx.serialization.json.Json
 import io.ktor.client.*
@@ -7,6 +7,8 @@ import io.ktor.client.request.*
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.serialization.kotlinx.json.*
+import no.uio.ifi.in2000.team39.model.hks.HKSParams
+import no.uio.ifi.in2000.team39.model.hks.HKSPriceData
 
 class HKSDataSource {
 

@@ -1,5 +1,7 @@
-package no.uio.ifi.in2000.team39.data.elPrice
+package no.uio.ifi.in2000.team39.data.hks
 
+import no.uio.ifi.in2000.team39.model.hks.HKSParams
+import no.uio.ifi.in2000.team39.model.hks.HKSPriceData
 
 
 class HKSRepository(

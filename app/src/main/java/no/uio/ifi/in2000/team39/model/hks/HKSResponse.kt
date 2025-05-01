@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team39.data.elPrice
+package no.uio.ifi.in2000.team39.model.hks
 
 
 
