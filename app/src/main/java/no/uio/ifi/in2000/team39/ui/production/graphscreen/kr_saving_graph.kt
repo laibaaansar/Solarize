@@ -144,3 +144,13 @@ fun setupSavingsLineChart(
 }
 
 
+
+fun gjennomsnittlig_kWh_pris(){
+
+}
+
+fun maanedlig_besparelse_kroner(){
+
+}
+
+
