@@ -48,6 +48,7 @@ android {
 
 dependencies {
 
+
     implementation(libs.compose.ui.text) // Dette er for at når du trykker Enter, skal du ikke få linjeskift. Egt for pc support kan fjernes etter debugging?
 
     // Ktor
@@ -100,5 +101,8 @@ dependencies {
     androidTestImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.android.compiler)
 
+    // graph vico dependencies
+    implementation (libs.compose)// eller nyere versjon
+    implementation (libs.core)
 
 }
