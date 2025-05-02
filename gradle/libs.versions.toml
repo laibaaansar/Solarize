@@ -1,6 +1,10 @@
 [versions]
 agp = "8.7.3"
-compose = "1.13.0"
+#compose = "1.13.0"
+#composeM3 = "2.1.2"
+#composeM3Version = "2.0.0-alpha.14"
+#composeVersion = "2.1.2"
+composeM3 = "2.1.2"
 hiltAndroidVersion = "2.56.1"
 hiltNavigationFragment = "1.2.0"
 kotlin = "2.0.21"
@@ -17,6 +21,7 @@ ksp = "2.0.21-1.0.27"
 maplibre = "11.5.1"
 compose-ui = "1.5.1"
 compose-material = "1.5.1"
+patrykandpatrickCompose = "1.12.0"
 visionInternalVkp = "18.2.3"
 navigationCompose = "2.8.9"
 navigationRuntimeKtx = "2.8.9"
@@ -32,12 +37,41 @@ ktorClientCio = "3.1.1"
 ktorClientCore = "3.1.1"
 kotlinxSerializationJson = "1.8.0"
 
+# VICO
+vico = "2.1.2"
+
 
 [libraries]
+#ngga
+# For Jetpack Compose.
+vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version.ref = "vico" }
+
+# For Material 2 theming in Jetpack Compose.
+vico-compose-m2 = { group = "com.patrykandpatrick.vico", name = "compose-m2", version.ref = "vico" }
+
+# For Material 3 theming in Jetpack Compose.
+vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version.ref = "vico" }
+
+# For Compose Multiplatform (Android, iOS, desktop).
+vico-multiplatform = { group = "com.patrykandpatrick.vico", name = "multiplatform", version.ref = "vico" }
+
+# For Material 2 theming in Compose Multiplatform.
+vico-multiplatform-m2 = { group = "com.patrykandpatrick.vico", name = "multiplatform-m2", version.ref = "vico" }
+
+# For Material 3 theming in Compose Multiplatform.
+vico-multiplatform-m3 = { group = "com.patrykandpatrick.vico", name = "multiplatform-m3", version.ref = "vico" }
+
+# For the Android view system.
+vico-views = { group = "com.patrykandpatrick.vico", name = "views", version.ref = "vico" }
+vico-core = { group = "com.patrykandpatrick.vico", name = "core", version.ref = "vico" }
+
+
+
+
+
+
 androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigationFragment" }
 androidx-hilt-navigation-fragment = { module = "androidx.hilt:hilt-navigation-fragment", version.ref = "hiltNavigationFragment" }
-compose = { module = "com.patrykandpatrick.vico:compose", version.ref = "compose" }
-core = { module = "com.patrykandpatrick.vico:core", version.ref = "compose" }
 dagger-hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hiltAndroidVersion" }
 hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hiltAndroidVersion" }
 

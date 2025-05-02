@@ -47,6 +47,29 @@ android {
 }
 
 dependencies {
+    implementation ("com.github.PhilJay:MPAndroidChart:v3.1.0")
+
+    implementation(libs.vico.compose)
+    implementation(libs.vico.compose.m2)
+    implementation(libs.vico.compose.m3)
+    implementation(libs.vico.multiplatform)
+    implementation(libs.vico.views)
+    implementation(libs.vico.core)
+
+
+
+    //implementation("com.patrykandpatrick.vico:compose:2.1.2")
+    //implementation("com.patrykandpatrick.vico:compose-m3:2.1.2")
+    //implementation("com.patrykandpatrick.vico:core:2.1.2")
+
+    //implementation(libs.vico.compose)       // For Compose charts
+    //implementation(libs.vico.compose.m3)   // For Material 3 support
+    //implementation(libs.vico.core)         // Core VICO functionality
+
+
+
+
+    implementation(platform(libs.androidx.compose.bom))  // 2024.04.01 is fine
 
 
     implementation(libs.compose.ui.text) // Dette er for at når du trykker Enter, skal du ikke få linjeskift. Egt for pc support kan fjernes etter debugging?
@@ -101,8 +124,5 @@ dependencies {
     androidTestImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.android.compiler)
 
-    // graph vico dependencies
-    implementation (libs.compose)// eller nyere versjon
-    implementation (libs.core)
 
 }

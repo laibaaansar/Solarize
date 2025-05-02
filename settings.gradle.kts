@@ -13,7 +13,7 @@ pluginManagement {
         //for hvakosterstrømmen api graf
         //JitPack lar oss hente biblioteker rett fra GitHub-repositorier,
         // (som for eksempel PhilJay/MPAndroidChart)
-        maven(url = "https://jitpack.io")
+        //maven(url = "https://jitpack.io")
     }
 }
 dependencyResolutionManagement {

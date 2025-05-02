@@ -8,7 +8,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import no.uio.ifi.in2000.team39.ui.production.MonthlyCostData
 
 @Composable
 fun ProdScreen(viewModel: ProdscreenViewModel) {
@@ -41,6 +40,10 @@ fun ProdScreen(viewModel: ProdscreenViewModel) {
             SmallStatCard("Snittpris", avgPrice?.let { "%.2f kr/kWh".format(it) } ?: "Laster...")
             SmallStatCard("Årlig besparelse", "%.0f kr".format(yearlySavings))
         }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        SavingGraph(data = monthlyData)
 
         Spacer(modifier = Modifier.height(24.dp))
 
