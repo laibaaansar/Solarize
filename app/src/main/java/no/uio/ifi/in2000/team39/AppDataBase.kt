@@ -4,8 +4,9 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import no.uio.ifi.in2000.team39.model.room.Home
 import no.uio.ifi.in2000.team39.model.room.FrostDataEntity
-import no.uio.ifi.in2000.team39.model.room.PVGISDataEntity
+import no.uio.ifi.in2000.team39.model.room.PVGISDataWithMonthlyEntity
 import no.uio.ifi.in2000.team39.data.HomeDao
+import no.uio.ifi.in2000.team39.model.room.PVGISMonthlyDataEntity
 
 
 /**
@@ -16,7 +17,7 @@ import no.uio.ifi.in2000.team39.data.HomeDao
  */
 @Database(   //Definerer at dette er en Room-database
 
-    entities = [Home::class, FrostDataEntity::class, PVGISDataEntity::class], //Alle modellene (tabellene) som skal være i databasen
+    entities = [Home::class, FrostDataEntity::class, PVGISDataWithMonthlyEntity::class, PVGISMonthlyDataEntity::class], //Alle modellene (tabellene) som skal være i databasen
 
     version = 2,  //Versjonering av databasen
 

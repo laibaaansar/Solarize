@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 import no.uio.ifi.in2000.team39.ui.map.MapScreen
 import no.uio.ifi.in2000.team39.ui.map.MapViewModel
 import no.uio.ifi.in2000.team39.ui.production.Prodscreen
@@ -25,7 +26,7 @@ fun AppNavigation() {
     val navController = rememberNavController()
     val navBarItems = createBottomNavbarItems()
     val navBarSelectedItemIndex = viewModel.navBarSelectedIndex.collectAsStateWithLifecycle().value
-
+    val sharedHomeViewModel: SharedHomeViewModel = hiltViewModel()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         modifier = Modifier.systemBarsPadding(),
@@ -74,7 +75,7 @@ fun AppNavigation() {
                             navController.getBackStackEntry("mapScreen")
                         }
                         val mapViewModel: MapViewModel = hiltViewModel(parentEntry)
-                        MapScreen(navController, mapViewModel)
+                        MapScreen(navController, mapViewModel, sharedHomeViewModel = sharedHomeViewModel)
                     }
                 }
                 composable("production") { backStackEntry ->
