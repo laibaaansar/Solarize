@@ -16,9 +16,14 @@ import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 import no.uio.ifi.in2000.team39.ui.map.MapScreen
 import no.uio.ifi.in2000.team39.ui.map.MapViewModel
-import no.uio.ifi.in2000.team39.ui.production.Prodscreen
+import no.uio.ifi.in2000.team39.ui.production.ProdScreen
 import no.uio.ifi.in2000.team39.ui.production.ProdscreenViewModel
+import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingGraphDetailScreen
 import no.uio.ifi.in2000.team39.ui.userprofile.UserProfileScreen
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.*
+
 
 @Composable
 fun AppNavigation() {
@@ -83,9 +88,18 @@ fun AppNavigation() {
                         val parentEntry = remember(backStackEntry) {
                             navController.getBackStackEntry("production")
                         }
-                        val prodscreenViewModel: ProdscreenViewModel = hiltViewModel(parentEntry)
-                        Prodscreen(viewModel = prodscreenViewModel)
+                        val prodViewModel: ProdscreenViewModel = hiltViewModel(parentEntry)
+                        ProdScreen(viewModel = prodViewModel, navController = navController)
                     }
+                }
+
+                // Add this OUTSIDE the Crossfade tab condition
+                composable("savingGraphDetails") { backStackEntry ->
+                    val parentEntry = remember(backStackEntry) {
+                        navController.getBackStackEntry("production")
+                    }
+                    val prodViewModel: ProdscreenViewModel = hiltViewModel(parentEntry)
+                    SavingGraphDetailScreen(viewModel = prodViewModel, navController = navController)
                 }
                 composable("userProfile") { backStackEntry ->
                     if (selectedIndex == 2) {
