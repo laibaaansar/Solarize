@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team39.ui.production
+package no.uio.ifi.in2000.team39.ui.production.charts
 
 import android.graphics.Color
 import android.view.ViewGroup
@@ -12,7 +12,7 @@ import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.*
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
-import no.uio.ifi.in2000.team39.ui.production.MonthlyCostData
+import no.uio.ifi.in2000.team39.ui.production.model.MonthlyCostData
 
 @Composable
 fun SavingGraph(data: List<MonthlyCostData>, modifier: Modifier = Modifier) {
@@ -55,8 +55,15 @@ fun SavingGraph(data: List<MonthlyCostData>, modifier: Modifier = Modifier) {
             val barData = BarData(dataSet)
             chart.data = barData
 
-            // X-axis labels (1 to 12 for months)
-            chart.xAxis.valueFormatter = IndexAxisValueFormatter(data.map { "M${it.month}" })
+            // X-akse
+            val monthLabels = listOf(
+                "Jan", "Feb", "Mar", "Apr", "Mai", "Jun",
+                "Jul", "Aug", "Sep", "Okt", "Nov", "Des"
+            )
+
+            chart.xAxis.valueFormatter = IndexAxisValueFormatter(
+                data.map { monthLabels[it.month - 1] }
+            )
 
             chart.invalidate() // refresh chart
         },

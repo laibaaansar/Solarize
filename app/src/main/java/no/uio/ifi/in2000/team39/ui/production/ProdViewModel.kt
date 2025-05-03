@@ -9,9 +9,8 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.data.hks.HKSRepository
 import no.uio.ifi.in2000.team39.data.pvgis.PVGISRepository
 import no.uio.ifi.in2000.team39.model.hks.HKSParams
-import no.uio.ifi.in2000.team39.model.pvgis.MonthlyData
 import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
-import no.uio.ifi.in2000.team39.ui.production.MonthlyCostData
+import no.uio.ifi.in2000.team39.ui.production.model.MonthlyCostData
 import javax.inject.Inject
 import java.util.*
 

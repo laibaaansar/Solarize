@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team39.ui.production
+package no.uio.ifi.in2000.team39.ui.production.model
 
 data class MonthlyCostData(
     val month: Int,
