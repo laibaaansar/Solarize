@@ -5,6 +5,8 @@ package no.uio.ifi.in2000.team39.model.pvgis
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+// Disse under er for kalkulatoren
+
 @Serializable
 data class PVGISResponse( // hele responsen
     val outputs: Outputs
@@ -60,4 +62,24 @@ data class MonthlyData(
     @SerialName("H(i)_m")
     val H_i_m: Double,
     val SD_m: Double
+)
+
+// Disse under er for solstårling fra pvgis
+
+@Serializable
+data class RadiationResponse(
+    val outputs: RadiationOutputs
+)
+
+@Serializable
+data class RadiationOutputs(
+    val hourly: List<DRCalcHourly>
+)
+
+
+@Serializable
+data class DRCalcHourly(
+    val time: String,
+    @SerialName("G(i)")
+    val G_i: Double,
 )

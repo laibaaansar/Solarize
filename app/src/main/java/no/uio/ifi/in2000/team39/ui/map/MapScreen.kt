@@ -23,13 +23,15 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.model.map.SearchState
+import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 import org.maplibre.android.maps.MapView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(
     navController: NavHostController,
-    mapViewModel: MapViewModel
+    mapViewModel: MapViewModel,
+    sharedHomeViewModel: SharedHomeViewModel
 ) {
     val uiState by mapViewModel.uiState.collectAsState()
     val suggestions by mapViewModel.suggestions.collectAsState()
@@ -129,11 +131,22 @@ fun MapScreen(
             ModalBottomSheet(onDismissRequest = { showBottomSheet = false }) {
                 AddressBottomSheet(
                     address = uiState.address,
-                    onSave = { takareal, vinkel ->
-                        // TODO: Implement save
-                        showBottomSheet = false
+                    onSave = { takareal, vinkel, retning ->
+                        uiState.coordinates?.let { coordinates ->
+                            sharedHomeViewModel.saveNewHome(
+                                address = uiState.address ?: "",
+                                latitude = coordinates.latitude,
+                                longitude = coordinates.longitude,
+                                roofAreal = takareal,
+                                roofAngle = vinkel,
+                                roofDirection = retning
+                            )
+                            showBottomSheet = false
+                        }
                     },
-                    onDismiss = { showBottomSheet = false }
+                    onDismiss = {
+                        showBottomSheet = false
+                    }
                 )
             }
         }
@@ -247,16 +260,16 @@ private fun MapViewComponent(
 
     AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
 }
-
 @Composable
 fun AddressBottomSheet(
     address: String?,
-    onSave: (String, String) -> Unit,
+    onSave: (String, String, String) -> Unit, // Endret onSave-parameter for å inkludere retning
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var takareal by remember { mutableStateOf("") }
     var vinkel by remember { mutableStateOf("") }
+    var retning by remember { mutableStateOf("") } // Ny state for takretning
 
     Column(
         modifier = modifier
@@ -287,6 +300,15 @@ fun AddressBottomSheet(
             modifier = Modifier.fillMaxWidth()
         )
 
+        Spacer(modifier = Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = retning,
+            onValueChange = { retning = it },
+            label = { Text("Takretning (f.eks. S = 0, N = 180, Ø = -90, V = 90)") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
         Spacer(modifier = Modifier.height(16.dp))
 
         Row(
@@ -300,7 +322,7 @@ fun AddressBottomSheet(
                 Text("Avbryt")
             }
             Button(
-                onClick = { onSave(takareal, vinkel) },
+                onClick = { onSave(takareal, vinkel, retning) }, // Oppdatert onSave-kall
                 modifier = Modifier.weight(1f)
             ) {
                 Text("Lagre")

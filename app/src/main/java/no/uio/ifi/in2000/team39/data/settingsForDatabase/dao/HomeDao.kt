@@ -1,0 +1,26 @@
+package no.uio.ifi.in2000.team39.data.settingsForDatabase.dao
+
+import androidx.room.*
+import androidx.room.OnConflictStrategy
+
+import no.uio.ifi.in2000.team39.model.databaseEntities.Home
+
+@Dao
+interface HomeDao {
+    // Home
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertHome(home: Home): Long
+
+    @Query("SELECT * FROM home_table")
+    suspend fun getAllHomes(): List<Home>
+
+    //SELECT * WHERE latitude = :lat AND longitude = :lon: Henter en bestemt bolig.
+    @Query("SELECT * FROM home_table WHERE latitude = :lat AND longitude = :lon")
+    suspend fun getHome(lat: Double, lon: Double): Home?
+
+    @Delete
+    suspend fun deleteHome(home: Home)
+
+    @Query("DELETE FROM home_table WHERE id = :homeId")
+    suspend fun deleteHomeById(homeId: Int)
+}

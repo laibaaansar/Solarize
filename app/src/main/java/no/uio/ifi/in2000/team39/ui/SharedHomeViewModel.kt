@@ -2,22 +2,19 @@ package no.uio.ifi.in2000.team39.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team39.data.home.HomeRepository
-import no.uio.ifi.in2000.team39.model.room.Home
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team39.data.settingsForDatabase.DatabaseRepository
+import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 
-//Laster alle boliger fra databasen.
-//Lar brukeren velge hvilken bolig de vil se på via dropdown.
-//Holder styr på valgt bolig, og gjør den tilgjengelig for flere skjermer samtidig.
-
-//I UserProfileScreen:
-//Dropdown-menyen for boliger kan bruke data fra SharedHomeViewModel.homes
-//Når brukeren velger en bolig → selectedHome blir oppdatert
-class SharedHomeViewModel  @Inject constructor(
-    private val homeRepo: HomeRepository) : ViewModel() {
+@HiltViewModel
+class SharedHomeViewModel @Inject constructor(
+    private val homeRepo: DatabaseRepository
+) : ViewModel() {
 
     private val _homes = MutableStateFlow<List<Home>>(emptyList())
     val homes: StateFlow<List<Home>> = _homes.asStateFlow()
@@ -38,22 +35,28 @@ class SharedHomeViewModel  @Inject constructor(
     }
 
     // Lagrer en ny bolig
-    fun saveHome(home: Home) {
+    fun saveNewHome(
+        address: String,
+        latitude: Double,
+        longitude: Double,
+        roofAreal: String,
+        roofAngle: String,
+        roofDirection: String
+    ) {
         viewModelScope.launch {
-            homeRepo.saveHome(home)
-            loadHomes() // Oppdater listen etter lagring
+            // Konverter String input fra UI til Double
+            val areal = roofAreal.toDoubleOrNull() ?: 0.0
+            val vinkel = roofAngle.toDoubleOrNull() ?: 0.0
+
+            val newHome = Home(
+                address = address,
+                latitude = latitude,
+                longitude = longitude,
+                roofAreal = areal,
+                roofAngle = vinkel,
+                roofDirection = roofDirection
+            )
+            homeRepo.saveHome(newHome)
         }
     }
 }
-
-
-//hvordan bruke appdatabase i appen i, typisk i mainacitivity eksempel
-/*
-val db = Room.databaseBuilder(
-    applicationContext,
-    AppDatabase::class.java,
-    "app_database"
-).build()
-
-val homeRepository = HomeRepository(db.homeDao())
-*/

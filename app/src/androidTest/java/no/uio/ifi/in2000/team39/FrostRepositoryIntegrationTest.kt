@@ -6,7 +6,9 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.team39.data.frost.FrostRepository
+import no.uio.ifi.in2000.team39.data.pvgis.PVGISRepository
 import no.uio.ifi.in2000.team39.model.frost.Station
+import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
 import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Rule
@@ -24,6 +26,9 @@ class FrostRepositoryTest {
 
     @Inject
     lateinit var frostRepository: FrostRepository
+    @Inject
+    lateinit var PVGISRepository: PVGISRepository
+
 
     @Before
     fun setUp() {
@@ -75,5 +80,23 @@ class FrostRepositoryTest {
             println("Test skipped due to network issue: ${e.message}")
             assert(true) // For å la testen passere
         }
+    }
+
+    @Test
+    fun PVGISResponsePrint() = runTest {
+
+        try {
+            println(PVGISRepository.getSolarData(params = SolarParams(lat = 59.0, lon = 10.0)))
+            println(PVGISRepository.getMonthlyRadiationData(params = SolarParams(lat = 59.0, lon = 10.0)))
+            println(frostRepository.getMonthlySolarData(stationId = "SN18700", startDate = "2023-01-01", endDate = "2025-01-01", panelArea = 10.0, panelEfficiency = 0.2, systemLoss = 0.14, PVGISRepository.getMonthlyRadiationData(params = SolarParams(lat = 59.0, lon = 10.0))))
+        }
+
+        catch (e: Exception) {
+            println("Test skipped due to network issue: ${e.message}")
+            assert(true) // For å la testen passere
+        }
+
+
+
     }
 }

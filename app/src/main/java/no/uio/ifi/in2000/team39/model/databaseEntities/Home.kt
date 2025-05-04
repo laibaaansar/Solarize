@@ -1,8 +1,13 @@
-package no.uio.ifi.in2000.team39.model.room
+package no.uio.ifi.in2000.team39.model.databaseEntities
+
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "home_table")
+@Entity(
+    tableName = "home_table",
+    indices = [Index(value = ["address"], unique = true)]
+)
 data class Home(
 
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
@@ -14,7 +19,7 @@ data class Home(
     val roofDirection: String
 )
 
- // eks opprettng av et nytt home objekt
+// eks opprettng av et nytt home objekt
 //val newHome = Home(
 //    address = "gaustadalleen 23b, Oslo",
 //    latitude = 59.9139,

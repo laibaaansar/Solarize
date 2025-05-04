@@ -9,6 +9,8 @@ import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.serialization.kotlinx.json.*
 import no.uio.ifi.in2000.team39.model.pvgis.PVGISResponse
+import no.uio.ifi.in2000.team39.model.pvgis.RadiationOutputs
+import no.uio.ifi.in2000.team39.model.pvgis.RadiationResponse
 import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
 import javax.inject.Inject
 
@@ -29,6 +31,21 @@ class PVGISDataSource @Inject constructor(
                 parameters.append("aspect", params.aspect.toString())
                 parameters.append("pvtechchoice", params.pvtech)
                 parameters.append("mountingplace", params.mounting)
+                parameters.append("outputformat", "json")
+            }
+        }.body()
+    }
+
+    suspend fun fetchMonthlyRadiationData(params: SolarParams): RadiationResponse {
+
+        return client.get("https://re.jrc.ec.europa.eu/api/v5_3/seriescalc") {
+            url {
+                parameters.append("lat", params.lat.toString())
+                parameters.append("lon", params.lon.toString())
+                parameters.append("angle", params.angle.toString())
+                parameters.append("aspect", params.aspect.toString())
+                parameters.append("startyear", params.startyear.toString())
+                parameters.append("endyear", params.endyear.toString())
                 parameters.append("outputformat", "json")
             }
         }.body()

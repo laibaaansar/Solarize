@@ -1,10 +1,5 @@
 [versions]
 agp = "8.7.3"
-#compose = "1.13.0"
-#composeM3 = "2.1.2"
-#composeM3Version = "2.0.0-alpha.14"
-#composeVersion = "2.1.2"
-composeM3 = "2.1.2"
 hiltAndroidVersion = "2.56.1"
 hiltNavigationFragment = "1.2.0"
 kotlin = "2.0.21"
@@ -29,6 +24,8 @@ roomCommonJvm = "2.7.0"
 roomRuntimeAndroid = "2.7.0"
 adapters = "3.2.0-alpha11"
 
+androidx-room = "2.7.1"
+
 # Mapbox GeoJSON
 #mapbox-geojson = "6.5.0"
 
@@ -42,33 +39,20 @@ vico = "2.1.2"
 
 
 [libraries]
-#ngga
-# For Jetpack Compose.
+# VICO
 vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version.ref = "vico" }
-
-# For Material 2 theming in Jetpack Compose.
 vico-compose-m2 = { group = "com.patrykandpatrick.vico", name = "compose-m2", version.ref = "vico" }
-
-# For Material 3 theming in Jetpack Compose.
 vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version.ref = "vico" }
-
-# For Compose Multiplatform (Android, iOS, desktop).
 vico-multiplatform = { group = "com.patrykandpatrick.vico", name = "multiplatform", version.ref = "vico" }
-
-# For Material 2 theming in Compose Multiplatform.
 vico-multiplatform-m2 = { group = "com.patrykandpatrick.vico", name = "multiplatform-m2", version.ref = "vico" }
-
-# For Material 3 theming in Compose Multiplatform.
 vico-multiplatform-m3 = { group = "com.patrykandpatrick.vico", name = "multiplatform-m3", version.ref = "vico" }
-
-# For the Android view system.
 vico-views = { group = "com.patrykandpatrick.vico", name = "views", version.ref = "vico" }
 vico-core = { group = "com.patrykandpatrick.vico", name = "core", version.ref = "vico" }
 
-
-
-
-
+# Room
+androidx-room-runtime-android = { module = "androidx.room:room-runtime", version.ref = "androidx-room" }
+androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "androidx-room" }
+androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "androidx-room" } # For coroutines
 
 androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigationFragment" }
 androidx-hilt-navigation-fragment = { module = "androidx.hilt:hilt-navigation-fragment", version.ref = "hiltNavigationFragment" }
@@ -108,7 +92,6 @@ vision-internal-vkp = { group = "com.google.mlkit", name = "vision-internal-vkp"
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 androidx-navigation-runtime-ktx = { group = "androidx.navigation", name = "navigation-runtime-ktx", version.ref = "navigationRuntimeKtx" }
 androidx-room-common-jvm = { group = "androidx.room", name = "room-common-jvm", version.ref = "roomCommonJvm" }
-androidx-room-runtime-android = { group = "androidx.room", name = "room-runtime-android", version.ref = "roomRuntimeAndroid" }
 androidx-adapters = { group = "androidx.databinding", name = "adapters", version.ref = "adapters" }
 
 #Mapbox GeoJSON
