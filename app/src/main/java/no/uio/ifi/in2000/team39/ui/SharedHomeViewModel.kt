@@ -3,13 +3,13 @@ package no.uio.ifi.in2000.team39.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.DatabaseRepository
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
+import javax.inject.Inject // BYTTA fra import jakarta.inject.Inject
 
 @HiltViewModel
 class SharedHomeViewModel @Inject constructor(
@@ -25,7 +25,13 @@ class SharedHomeViewModel @Inject constructor(
     // Laster alle boliger fra databasen
     fun loadHomes() {
         viewModelScope.launch {
-            _homes.value = homeRepo.getAllHomes()
+            val loadedHomes = homeRepo.getAllHomes()
+            _homes.value = loadedHomes
+
+            // Automatisk velg siste bolig hvis ingen er valgt
+            if (_selectedHome.value == null && loadedHomes.isNotEmpty()) {
+                _selectedHome.value = loadedHomes.last() // evt. first() hvis du heller vil ha første
+            }
         }
     }
 
@@ -57,6 +63,12 @@ class SharedHomeViewModel @Inject constructor(
                 roofDirection = roofDirection
             )
             homeRepo.saveHome(newHome)
+            //Hent alle boliger på nytt
+            val updatedHomes = homeRepo.getAllHomes()
+            _homes.value = updatedHomes
+
+            //Sett den nyeste som valgt bolig
+            _selectedHome.value = updatedHomes.last()
         }
     }
 }

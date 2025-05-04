@@ -47,7 +47,7 @@ android {
 }
 
 dependencies {
-    implementation ("com.github.PhilJay:MPAndroidChart:v3.1.0")
+    implementation (libs.mpandroidchart)
 
     implementation(libs.vico.compose)
     implementation(libs.vico.compose.m2)
@@ -128,6 +128,4 @@ dependencies {
     kspTest(libs.hilt.android.compiler)
     androidTestImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.android.compiler)
-
-
 }

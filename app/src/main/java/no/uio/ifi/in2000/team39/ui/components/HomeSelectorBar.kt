@@ -23,11 +23,11 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun HomeSelectorBar(
     currentHome: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier : Modifier
 ) {
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .height(56.dp),
         color = Color(0xFFEFF3F4)
     ) {
@@ -118,7 +118,10 @@ fun HomeSelectorWithDropdownPreview() {
     Column {
         HomeSelectorBar(
             currentHome = selectedHome,
-            onClick = { showDropdown = !showDropdown }
+            onClick = { showDropdown = !showDropdown },
+                    modifier = Modifier
+                    .fillMaxWidth()
+                .weight(0.2f) // Større bar øverst
         )
 
         HomeDropdownMenu(
