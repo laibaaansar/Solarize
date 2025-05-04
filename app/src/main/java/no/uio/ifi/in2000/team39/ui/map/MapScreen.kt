@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team39.ui.map
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -31,6 +32,7 @@ fun MapScreen(
     mapViewModel: MapViewModel
 ) {
     val uiState by mapViewModel.uiState.collectAsState()
+    val suggestions by mapViewModel.suggestions.collectAsState()
     val keyboardController = LocalSoftwareKeyboardController.current
     var searchQuery by remember { mutableStateOf("") }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -52,7 +54,10 @@ fun MapScreen(
         ) {
             SearchBar(
                 query = searchQuery,
-                onQueryChange = { searchQuery = it },
+                onQueryChange = {
+                    searchQuery = it
+                    mapViewModel.fetchSuggestions(it)
+                },
                 onSearch = {
                     if (searchQuery.isNotBlank()) {
                         mapViewModel.searchAddress(searchQuery)
@@ -62,6 +67,33 @@ fun MapScreen(
                 searchState = uiState.searchState,
                 displayName = uiState.address
             )
+
+            // Suggestions
+            suggestions.takeIf { it.isNotEmpty() }?.let { list ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 30.dp)
+                        .background(Color.White.copy(alpha = 0.95f), shape = RoundedCornerShape(12.dp))
+                ) {
+                    Column(modifier = Modifier.padding(8.dp)) {
+                        list.forEach { suggestion ->
+                            Text(
+                                text = suggestion,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 4.dp)
+                                    .clickable {
+                                        searchQuery = suggestion
+                                        mapViewModel.searchAddress(suggestion)
+                                        keyboardController?.hide()
+                                    }
+                            )
+                        }
+                    }
+                }
+            }
+
 
             Spacer(modifier = Modifier.height(8.dp))
 

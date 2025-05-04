@@ -6,6 +6,7 @@ import no.uio.ifi.in2000.team39.model.map.GeocodingResult
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.RasterLayer
 import javax.inject.Inject
+import no.uio.ifi.in2000.team39.data.map.MapSearchDataSource
 
 class MapRepository @Inject constructor(
     private val mapSearchDataSource: MapSearchDataSource,
@@ -19,6 +20,10 @@ class MapRepository @Inject constructor(
         val (osmLayer, esriLayer) = mapDataSource.setupRasterLayers(style)
         //mapDataSource.setupMarkerLayer(style, context)
         return MapLayers(osmLayer, esriLayer)
+    }
+
+    suspend fun getSuggestions(query: String): List<String> {
+        return mapSearchDataSource.getSearchSuggestions(query)
     }
 }
 
