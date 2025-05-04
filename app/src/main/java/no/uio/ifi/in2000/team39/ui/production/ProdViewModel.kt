@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team39.ui.production
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -51,6 +52,7 @@ class ProdscreenViewModel @Inject constructor(
                         )
                         try {
                             val prices = hksRepository.getElectricityPrices(params)
+                            Log.d("api","Gjort api kall")
                             allPrices.addAll(prices.map { month to it.NOK_per_kWh })
                         } catch (_: Exception) {
                             // Ignore this day if there's an error

@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team39.model.room
+package no.uio.ifi.in2000.team39.model.databaseEntities
 
 import androidx.room.Entity
 import androidx.room.Index

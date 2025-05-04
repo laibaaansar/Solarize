@@ -1,19 +1,15 @@
 package no.uio.ifi.in2000.team39.data
 
-import android.content.Context
-import androidx.room.Room
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
-import dagger.hilt.android.testing.UninstallModules
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
-import no.uio.ifi.in2000.team39.AppDatabase
-import no.uio.ifi.in2000.team39.dependencyInjection.DatabaseModule
-import no.uio.ifi.in2000.team39.model.room.Home
-import no.uio.ifi.in2000.team39.model.room.PVGISDataWithMonthlyEntity
-import no.uio.ifi.in2000.team39.model.room.PVGISMonthlyDataEntity
+import no.uio.ifi.in2000.team39.data.settingsForDatabase.AppDatabase
+import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.HomeDao
+import no.uio.ifi.in2000.team39.model.databaseEntities.Home
+import no.uio.ifi.in2000.team39.model.databaseEntities.PVGISDataEntity
+import no.uio.ifi.in2000.team39.model.databaseEntities.PVGISMonthlyDataEntity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -64,7 +60,7 @@ class HomeDaoHiltTest {
 
     @Test
     fun insertAndGetPVGISData() = runBlocking {
-        val pvgisData = PVGISDataWithMonthlyEntity(
+        val pvgisData = PVGISDataEntity(
             latitude = 60.2,
             longitude = 11.0,
             yearlyProduction = 1100.0
@@ -77,7 +73,7 @@ class HomeDaoHiltTest {
 
     @Test
     fun insertAndGetMonthlyPVGISData() = runBlocking {
-        val pvgisYearlyData = PVGISDataWithMonthlyEntity(
+        val pvgisYearlyData = PVGISDataEntity(
             latitude = 60.3,
             longitude = 11.1,
             yearlyProduction = 1300.0

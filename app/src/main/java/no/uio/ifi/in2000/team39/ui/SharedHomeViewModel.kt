@@ -8,12 +8,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team39.data.home.HomeRepository
-import no.uio.ifi.in2000.team39.model.room.Home
+import no.uio.ifi.in2000.team39.data.settingsForDatabase.DatabaseRepository
+import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 
 @HiltViewModel
 class SharedHomeViewModel @Inject constructor(
-    private val homeRepo: HomeRepository
+    private val homeRepo: DatabaseRepository
 ) : ViewModel() {
 
     private val _homes = MutableStateFlow<List<Home>>(emptyList())

@@ -19,4 +19,12 @@ class PVGISRepository @Inject constructor(
             response
         }
     }
+
+    suspend fun getMonthlyRadiationData(params: SolarParams): PVGISResponse {
+        return cachedResponse ?: run {
+            val response = dataSource.fetchMonthlyRadiationData(params)
+            cachedResponse = response
+            response
+        }
+    }
 }
