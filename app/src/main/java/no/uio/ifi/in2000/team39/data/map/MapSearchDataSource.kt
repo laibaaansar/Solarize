@@ -31,7 +31,7 @@ class MapSearchDataSource @Inject constructor(private val client: HttpClient) {
 
     suspend fun getSearchSuggestions(query: String): List<String> {
         return try {
-            val response = client.get("https://phoFton.komoot.io/api/") {
+            val response = client.get("https://photon.komoot.io/api/") {
                 parameter("q", query)
                 parameter("limit", 5)
                 // parameter("lang", "no") funker ikke
