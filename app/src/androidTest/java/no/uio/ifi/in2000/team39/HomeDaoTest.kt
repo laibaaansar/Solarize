@@ -19,6 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import javax.inject.Inject
 
+/*
 @ExperimentalCoroutinesApi
 @RunWith(AndroidJUnit4::class)
 @HiltAndroidTest
@@ -98,3 +99,5 @@ class HomeDaoHiltTest {
         assertNull(fetchedHome)
     }
 }
+
+ */

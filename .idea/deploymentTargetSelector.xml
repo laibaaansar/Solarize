@@ -19,6 +19,9 @@
       <SelectionState runConfigName="HomeDaoHiltTest">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
+      <SelectionState runConfigName="PVGISResponsePrint()">
+        <option name="selectionMode" value="DROPDOWN" />
+      </SelectionState>
     </selectionStates>
   </component>
 </project>

@@ -1,8 +1,6 @@
 package no.uio.ifi.in2000.team39.data.settingsForDatabase
 
 import android.util.Log
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.data.frost.FrostRepository
 import no.uio.ifi.in2000.team39.data.pvgis.PVGISRepository
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.FrostDao
@@ -23,11 +21,8 @@ class DatabaseRepository @Inject constructor(
     suspend fun saveHome(home: Home) {
         try {
             val homeId = homeDao.insertHome(home)
-
-            coroutineScope {
-                launch { savePVGISDataForHome(home, homeId) }
-                launch { saveFrostDataForHome(home, homeId) }
-            }
+            savePVGISDataForHome(home, homeId)
+            saveFrostDataForHome(home, homeId)
 
         } catch (e: Exception) {
             Log.e("DatabaseRepository", "Feil ved lagring av bolig og tilhørende data for ${home.latitude}, ${home.longitude}", e)
@@ -83,14 +78,31 @@ class DatabaseRepository @Inject constructor(
 
     private suspend fun saveFrostDataForHome(home: Home, homeId: Long) {
         try {
+            val solarParamsForApi = SolarParams(
+                lat = home.latitude,
+                lon = home.longitude,
+                peakPower = 1.0,
+                angle = home.roofAngle.toInt(),
+                aspect = home.roofDirection.toIntOrNull() ?: 180
+            )
+
             val station = frostRepository.getNearestStationId(home.latitude, home.longitude)
-            val frostProduction = frostRepository.getYearlySolarProduction(
+
+            val radiationList = pvgisRepository.getMonthlyRadiationData(solarParamsForApi)
+            Log.d("DatabaseRepository", "Verdien av radiationList etter API-kall: $radiationList")
+
+            val frostProduction = frostRepository.getMonthlySolarData(
                 station.id,
                 startDate = "2024-01-01",
                 endDate = "2025-01-01",
                 panelArea = home.roofAreal,
-                panelEfficiency = 0.20
+                panelEfficiency = 0.20,
+                systemLoss = 0.14,
+                radiationList = radiationList
             )
+
+            Log.d("DatabaseRepository", "Verdien av frostProduction etter API-kall: $frostProduction")
+            val yearlyProduction = frostProduction.sum()
 
             val frostData = FrostDataEntity(
                 homeId = homeId,
@@ -99,9 +111,27 @@ class DatabaseRepository @Inject constructor(
                 avgTemperature = 10.0, // TODO: Få faktiske verdier
                 avgSnowCoverage = 30.0, // TODO: Få faktiske verdier
                 avgCloudCoverage = 40.0, // TODO: Få faktiske verdier
-                yearlyProduction = frostProduction
+                yearlyProduction = yearlyProduction
             )
-            frostDataDao.insertFrostData(frostData)
+            val frostYearlyId = frostDataDao.insertFrostData(frostData)
+
+            val monthlyEntities = frostProduction.mapIndexed { index, monthlyProduction ->
+                val month = index + 1
+                FrostMonthlyDataEntity(
+                    homeId = homeId,
+                    frostDataId = frostYearlyId.toInt(),
+                    parentLatitude = home.latitude,
+                    parentLongitude = home.longitude,
+                    month = month,
+                    monthlyProduction = monthlyProduction
+                )
+            }
+
+            if (monthlyEntities.isNotEmpty()) {
+                frostDataDao.insertAllFrostMonthlyData(monthlyEntities)
+            } else {
+                Log.w("DatabaseRepository", "Månedlig Frost-data manglet for ${home.latitude}, ${home.longitude}")
+            }
 
         } catch (e: Exception) {
             Log.w("DatabaseRepository", "Frost API feilet under lagring for ${home.latitude}, ${home.longitude}: ${e.message}")

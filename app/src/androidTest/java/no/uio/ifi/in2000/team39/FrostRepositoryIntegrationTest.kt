@@ -87,6 +87,8 @@ class FrostRepositoryTest {
 
         try {
             println(PVGISRepository.getSolarData(params = SolarParams(lat = 59.0, lon = 10.0)))
+            println(PVGISRepository.getMonthlyRadiationData(params = SolarParams(lat = 59.0, lon = 10.0)))
+            println(frostRepository.getMonthlySolarData(stationId = "SN18700", startDate = "2023-01-01", endDate = "2025-01-01", panelArea = 10.0, panelEfficiency = 0.2, systemLoss = 0.14, PVGISRepository.getMonthlyRadiationData(params = SolarParams(lat = 59.0, lon = 10.0))))
         }
 
         catch (e: Exception) {
