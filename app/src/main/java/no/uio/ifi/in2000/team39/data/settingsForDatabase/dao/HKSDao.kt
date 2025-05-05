@@ -14,9 +14,6 @@ interface HKSDao {
     @Query("SELECT * FROM monthly_power_price_estimate WHERE area = :area AND year = :year ORDER BY month ASC")
     suspend fun getAllMonthlyDataForYear(area: String, year: Int): List<HKSMonthlyDataEntity>
 
-    @Query("SELECT * FROM monthly_power_price_estimate WHERE area = :area ORDER BY year DESC, month DESC")
-    suspend fun getAllMonthlyDataForArea(area: String): List<HKSMonthlyDataEntity>
-
     @Query("DELETE FROM monthly_power_price_estimate WHERE area = :area AND year = :year")
     suspend fun deleteAllMonthlyDataForYear(area: String, year: Int)
 
