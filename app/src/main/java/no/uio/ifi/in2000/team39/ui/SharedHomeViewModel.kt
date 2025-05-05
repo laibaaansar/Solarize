@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.DatabaseRepository
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
+import no.uio.ifi.in2000.team39.model.hks.PowerPriceArea
 import javax.inject.Inject // BYTTA fra import jakarta.inject.Inject
 
 @HiltViewModel
@@ -40,6 +41,15 @@ class SharedHomeViewModel @Inject constructor(
         _selectedHome.value = home
     }
 
+    fun getPriceArea(address: String): String {
+        val parts = address.split(",").map { it.trim() }
+        if (parts.isNotEmpty()) {
+            val county = parts.last()
+            return PowerPriceArea.entries.find { it.counties.contains(county) }?.name ?: "N01"
+        }
+        return PowerPriceArea.NO1.name
+    }
+
     // Lagrer en ny bolig
     fun saveNewHome(
         address: String,
@@ -60,7 +70,8 @@ class SharedHomeViewModel @Inject constructor(
                 longitude = longitude,
                 roofAreal = areal,
                 roofAngle = vinkel,
-                roofDirection = roofDirection
+                roofDirection = roofDirection,
+                priceArea = getPriceArea(address)
             )
             homeRepo.saveHome(newHome)
             //Hent alle boliger på nytt

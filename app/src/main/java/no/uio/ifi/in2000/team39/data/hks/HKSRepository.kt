@@ -9,14 +9,9 @@ import javax.inject.Inject
 class HKSRepository @Inject constructor(
     private val dataSource: HKSDataSource
 ) {
-    private var cachedResponse: List<HKSPriceData>? = null
 
     suspend fun getElectricityPrices(params: HKSParams): List<HKSPriceData> {
-        return cachedResponse ?: run {
-            val response = dataSource.fetchElectricityPrices(params)
-            cachedResponse = response
-            response
-        }
+        return dataSource.fetchElectricityPrices(params)
     }
 
     suspend fun getCalculatedMonthlyAveragePrices(params: HKSParams): List<Double> {
@@ -27,25 +22,21 @@ class HKSRepository @Inject constructor(
 
         for (month in 1..12) {
             calendar.set(year, month - 1, 1)
-            val daysInMonth = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-
-            for (day in 1..daysInMonth) {
                 val dayParams = HKSParams(
                     year = year.toString(),
                     month = "%02d".format(month),
-                    day = "%02d".format(day),
+                    day = 10.toString(),
                     area = params.area
                 )
+                Log.d("api", "Sender dayParams: $dayParams")
                 try {
                     val prices = getElectricityPrices(dayParams)
                     Log.d("api", "Resultat $prices")
-                    Log.d("api", "Gjort api kall for $year-${"%02d".format(month)}-${"%02d".format(day)}")
+                    Log.d("api", "Gjort api kall for $year-${"%02d".format(month)}-15")
                     prices.forEach { monthlyPrices[month - 1].add(it.NOK_per_kWh) }
                 } catch (e: Exception) {
-                    Log.e("HKSRepository", "Feil ved henting av priser for $year-${"%02d".format(month)}-${"%02d".format(day)}: ${e.message}")
-                    // Ignore this day if there's an error
+                    Log.e("HKSRepository", "Feil ved henting av priser for $year-${"%02d".format(month)}-15}: ${e.message}")
                 }
-            }
         }
 
         return monthlyPrices.map {

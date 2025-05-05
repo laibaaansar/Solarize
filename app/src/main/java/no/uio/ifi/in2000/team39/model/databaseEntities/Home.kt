@@ -16,7 +16,8 @@ data class Home(
     val longitude: Double,
     val roofAreal: Double,
     val roofAngle: Double,
-    val roofDirection: String
+    val roofDirection: String,
+    val priceArea: String
 )
 
 // eks opprettng av et nytt home objekt

@@ -2,11 +2,15 @@ package no.uio.ifi.in2000.team39.data.settingsForDatabase
 
 import android.util.Log
 import no.uio.ifi.in2000.team39.data.frost.FrostRepository
+import no.uio.ifi.in2000.team39.data.hks.HKSRepository
 import no.uio.ifi.in2000.team39.data.pvgis.PVGISRepository
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.FrostDao
+import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.HKSDao
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.HomeDao
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.PVGISDao
 import no.uio.ifi.in2000.team39.model.databaseEntities.*
+import no.uio.ifi.in2000.team39.model.hks.HKSParams
+import no.uio.ifi.in2000.team39.model.hks.PowerPriceArea
 import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
 import javax.inject.Inject
 
@@ -14,8 +18,10 @@ class DatabaseRepository @Inject constructor(
     private val homeDao: HomeDao,
     private val frostDataDao: FrostDao,
     private val pvgisDao: PVGISDao,
+    private val hksDao: HKSDao,
     private val frostRepository: FrostRepository,
-    private val pvgisRepository: PVGISRepository
+    private val pvgisRepository: PVGISRepository,
+    private val hksRepository: HKSRepository
 ) {
 
     suspend fun saveHome(home: Home) {
@@ -23,6 +29,7 @@ class DatabaseRepository @Inject constructor(
             val homeId = homeDao.insertHome(home)
             savePVGISDataForHome(home, homeId)
             saveFrostDataForHome(home, homeId)
+            checkorFetchPowerPrices(home, 2023)
 
         } catch (e: Exception) {
             Log.e("DatabaseRepository", "Feil ved lagring av bolig og tilhørende data for ${home.latitude}, ${home.longitude}", e)
@@ -135,6 +142,39 @@ class DatabaseRepository @Inject constructor(
 
         } catch (e: Exception) {
             Log.w("DatabaseRepository", "Frost API feilet under lagring for ${home.latitude}, ${home.longitude}: ${e.message}")
+        }
+    }
+
+
+    private suspend fun checkorFetchPowerPrices(home: Home, year: Int) {
+        val powerPriceArea = home.priceArea
+        val existingPriceCount = hksDao.getAllMonthlyDataForYear(powerPriceArea, year)
+        if (existingPriceCount.count() < 12) {
+            Log.i("DatabaseRepository", "Henter strømpriser for $powerPriceArea da data mangler.")
+            val hksParams = HKSParams(year = year.toString(), area = powerPriceArea)
+            try {
+               val prices = hksRepository.getCalculatedMonthlyAveragePrices(hksParams)
+                val monthlyEntities = prices.mapIndexed { index, monthlyProduction ->
+                    val month = index + 1
+                    HKSMonthlyDataEntity(
+                        area = powerPriceArea,
+                        year = year,
+                        month = index,
+                        averagePrice = monthlyProduction
+                    )
+                }
+                if (monthlyEntities.isNotEmpty()) {
+                    hksDao.insertAllMonthlyData(monthlyEntities)
+                } else {
+                    Log.w("DatabaseRepository", "Månedlig Strøm-data manglet for $powerPriceArea")
+                }
+
+                Log.i("DatabaseRepository", "Strømpriser for $powerPriceArea hentet og lagret.")
+            } catch (e: Exception) {
+                Log.e("DatabaseRepository", "Feil ved henting av strømpriser", e)
+            }
+        } else {
+            Log.i("DatabaseRepository", "Strømpriser for $powerPriceArea finnes allerede.")
         }
     }
 
