@@ -21,6 +21,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
@@ -102,7 +104,7 @@ fun AddressCard(home: Home, modifier : Modifier = Modifier) {
     Card(
         shape = RoundedCornerShape(16.dp),
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F8F8))
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
             modifier = Modifier
@@ -122,8 +124,9 @@ fun AddressCard(home: Home, modifier : Modifier = Modifier) {
             Column {
                 Text(
                     text = home.address,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Color(0xFF004D40)
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("Areal: ${home.roofAreal} m²")
@@ -136,10 +139,10 @@ fun AddressCard(home: Home, modifier : Modifier = Modifier) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(10.dp),
-                    color = Color.Green
+                    color = MaterialTheme.colorScheme.tertiary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                Text("66%", fontSize = 14.sp, color = Color(0xFF059669))
+                Text("66%", fontSize = 14.sp, color = MaterialTheme.colorScheme.tertiary)
             }
         }
     }
@@ -152,19 +155,21 @@ fun InfoBox(onClick: () -> Unit, modifier: Modifier = Modifier) {
         modifier = modifier
             .clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0))
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondary)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = "🌞 Om Solcellepaneler",
                 style = MaterialTheme.typography.titleMedium,
-                color = Color(0xFFEF6C00)
+                color = MaterialTheme.colorScheme.onSecondary,
+                fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text("Lær mer om hvordan solceller fungerer, støtteordninger og installasjon:")
         }
     }
 }
+
 
 
 @Composable
@@ -174,29 +179,113 @@ fun InfoPopup(onDismiss: () -> Unit) {
             .fillMaxWidth()
             .fillMaxHeight(0.95f),
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        color = Color.White,
-        tonalElevation = 8.dp
+        tonalElevation = 8.dp,
+        color = MaterialTheme.colorScheme.background
     ) {
         Column(
             modifier = Modifier
-                .padding(16.dp)
                 .verticalScroll(rememberScrollState())
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.surface,
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
+                        )
+                    )
+                )
+                .padding(20.dp)
         ) {
-            Text("Alt om Solceller", style = MaterialTheme.typography.titleLarge)
-            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = "📘 Alt du trenger å vite om solcellepaneler",
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.primary
+            )
 
-            Text("Hvordan fungerer solceller?")
-            Text("Solceller omdanner sollys til elektrisk energi og TRALALALALALA")
+            Spacer(Modifier.height(20.dp))
 
-            Spacer(modifier = Modifier.height(12.dp))
-            Text("Enova-støtte og økonomi")
-            Text("Du kan få støtte på opptil TRALALALALALAL KR...")
+            InfoSection(
+                title = "Fordeler i Norge",
+                emoji = "🌞",
+                items = listOf(
+                    "Solceller fungerer bedre i kaldt klima – optimalt ved -5°C.",
+                    "Lange, lyse sommerdager gir høy produksjon.",
+                    "Sør-Norge kan gi bedre effekt enn land nær ekvator, så lenge det ikke er snø på panelet."
+                )
+            )
 
-            Spacer(modifier = Modifier.height(24.dp))
-            Button(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
+            InfoSection(
+                title = "Økonomi og støtteordninger",
+                emoji = "💸",
+                items = listOf(
+                    "Enova gir støtte opptil 32.500 kr for produksjon til strømnettet.",
+                    "Gjelder både helårs- og fritidsboliger.",
+                    "Du kan også få støtte til energilagring og batteriløsninger."
+                )
+            )
+
+            InfoSection(
+                title = "Kostnad og lønnsomhet",
+                emoji = "📉",
+                items = listOf(
+                    "Installering koster typisk mellom 60.000–140.000 kr.",
+                    "Lønnsomhet avhenger av strømpris, areal og innstråling.",
+                    "Virkningsgrad for paneler ligger ofte mellom 15–22 %."
+                )
+            )
+
+            InfoSection(
+                title = "Hva appen hjelper deg med",
+                emoji = "📱",
+                items = listOf(
+                    "Estimerer produksjon (kWh) basert på takdata og posisjon.",
+                    "Henter værdata fra Frost og PVGIS for nøyaktighet.",
+                    "Viser forventet årlig besparelse med strømpriser."
+                )
+            )
+
+            InfoSection(
+                title = "Vanlige solcellepaneler",
+                emoji = "⚡",
+                items = listOf(
+                    "Monokrystallinske paneler (Mono-Si): høy effekt og lang levetid.",
+                    "Perfekt for små tak med høyt energibehov.",
+                    "Takvinkel 30–40° og retning sør (180°) gir best resultat.",
+                    "Husk å vurdere snø, skygger og trær/nabobygg."
+                )
+            )
+
+            Spacer(Modifier.height(24.dp))
+
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier.align(Alignment.End)
+            ) {
                 Text("Lukk")
             }
         }
     }
 }
+
+@Composable
+fun InfoSection(title: String, emoji: String, items: List<String>) {
+    Column {
+        Text(
+            text = "$emoji $title",
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+        )
+        Spacer(Modifier.height(24   .dp))
+        items.forEach {
+            Text(
+                text = "• $it",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+
 
