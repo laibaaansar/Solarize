@@ -59,11 +59,10 @@ fun ProdScreen(
         if (dropdownOpen) {
             HomeDropdownMenu(
                 expanded = dropdownOpen,
-                homes = homes.map { it.address },
+                homes = homes,
                 onDismiss = { dropdownOpen = false },
-                onSelectHome = { selectedAddress ->
-                    val home = homes.find { it.address == selectedAddress }
-                    if (home != null) sharedHomeViewModel.selectHome(home)
+                onSelectHome = { home ->
+                    sharedHomeViewModel.selectHome(home)
                     dropdownOpen = false
                 },
                 onAddHome = { /* Gå evt. til kartskjerm */ }

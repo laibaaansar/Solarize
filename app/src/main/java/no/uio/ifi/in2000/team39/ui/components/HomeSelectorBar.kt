@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
+import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 
 
 @Composable
@@ -69,9 +69,9 @@ fun HomeSelectorBar(
 @Composable
 fun HomeDropdownMenu(
     expanded: Boolean,
-    homes: List<String>, // TODO: Bytt til List<Home> når det er klart. Det er boliger som er lagt til
+    homes: List<Home>, // TODO: Bytt til List<Home> når det er klart. Det er boliger som er lagt til
     onDismiss: () -> Unit,
-    onSelectHome: (String) -> Unit, // TODO: Bytt til onSelectHome(Home)
+    onSelectHome: (Home) -> Unit, // TODO: Bytt til onSelectHome(Home)
     onAddHome: () -> Unit
 ) {
     DropdownMenu(
@@ -81,7 +81,7 @@ fun HomeDropdownMenu(
     ) {
         homes.forEach { home ->
             DropdownMenuItem(
-                text = { Text(home) },
+                text = { Text(home.address) },
                 onClick = {
                     onSelectHome(home)
                     onDismiss()
@@ -109,6 +109,8 @@ fun HomeDropdownMenu(
         )
     }
 }
+
+/*
 @Preview(showBackground = true)
 @Composable
 fun HomeSelectorWithDropdownPreview() {
@@ -133,3 +135,4 @@ fun HomeSelectorWithDropdownPreview() {
         )
     }
 }
+*/

@@ -19,15 +19,17 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = WattWisePrimary,
-    secondary = WattWiseSecondary,
-    surface = WattWiseSurface,
+    primary = OrangePrimary,
+    secondary = OrangeLight,
+    tertiary = OrangeDark,
+    background = Color(0xFFFFFBF5),
+    surface = OrangeLight,
     onPrimary = Color.White,
-    onSecondary = WattWiseAccent,
-    onSurface = Color.Black,
-    tertiary = WattWiseProgressGreen
+    onSecondary = OrangeDark,
+    onTertiary = Color.White,
+    onBackground = Color.Black,
+    onSurface = Color.Black
 )
-
 
 /* Other default colors to override
 background = Color(0xFFFFFBFE),

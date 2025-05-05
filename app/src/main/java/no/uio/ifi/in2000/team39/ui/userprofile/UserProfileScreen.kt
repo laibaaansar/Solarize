@@ -82,12 +82,10 @@ fun UserProfileScreen(sharedHomeViewModel: SharedHomeViewModel = hiltViewModel()
     if (dropdownOpen) {
         HomeDropdownMenu(
             expanded = dropdownOpen,
-            homes = homes.map { it.address },
+            homes = homes,
             onDismiss = { dropdownOpen = false },
-            onSelectHome = { selectedAddress ->
-                homes.find { it.address == selectedAddress }?.let {
-                    sharedHomeViewModel.selectHome(it)
-                }
+            onSelectHome = {
+                sharedHomeViewModel.selectHome(it)
                 dropdownOpen = false
             },
             onAddHome = { /* Naviger evt. til kartskjerm */ }
