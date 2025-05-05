@@ -8,22 +8,34 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 //import no.uio.ifi.in2000.team39.ui.production.components.SavingGraph
 //import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
 //import no.uio.ifi.in2000.team39.ui.production.components.MonthlyDetailCard
 import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
 import no.uio.ifi.in2000.team39.ui.production.charts.SavingGraph
-
+import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBar
+import no.uio.ifi.in2000.team39.ui.components.HomeDropdownMenu
+import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 
 @Composable
 fun ProdScreen(
     viewModel: ProdscreenViewModel,
-    navController: NavController
+    navController: NavController,
+    sharedHomeViewModel: SharedHomeViewModel = hiltViewModel()
+
 ) {
     val monthlyData by viewModel.monthlyCostData.collectAsState()
 
+    val homes by sharedHomeViewModel.homes.collectAsState()
+    val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
+
+
+    var dropdownOpen by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
+        sharedHomeViewModel.loadHomes()
         viewModel.fetchCombinedSolarAndPriceData(
             lat = 59.91, lon = 10.75, year = 2025, area = "NO1"
         )
@@ -35,6 +47,27 @@ fun ProdScreen(
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
+        HomeSelectorBar(
+            currentHome = selectedHome?.address ?: "Velg bolig",
+            onClick = { dropdownOpen = true },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (dropdownOpen) {
+            HomeDropdownMenu(
+                expanded = dropdownOpen,
+                homes = homes,
+                onDismiss = { dropdownOpen = false },
+                onSelectHome = { home ->
+                    sharedHomeViewModel.selectHome(home)
+                    dropdownOpen = false
+                },
+                onAddHome = { /* Gå evt. til kartskjerm */ }
+            )
+        }
         Text("Energioversikt", style = MaterialTheme.typography.titleLarge)
 
         Spacer(modifier = Modifier.height(16.dp))
