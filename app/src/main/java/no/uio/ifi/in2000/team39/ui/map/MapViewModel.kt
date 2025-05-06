@@ -32,11 +32,33 @@ class MapViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(MapUiState())
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
+    private val _suggestions = MutableStateFlow<List<String>>(emptyList())
+    val suggestions: StateFlow<List<String>> = _suggestions.asStateFlow()
 
     val mapSettings = MapSettings()
 
     private var _mapLayers: MapLayers? = null
     private var mapLibreMap: MapLibreMap? = null
+
+    fun fetchSuggestions(query: String) {
+        viewModelScope.launch {
+            if (query.isBlank()) {
+                _suggestions.value = emptyList()
+                return@launch
+            }
+
+            try {
+                val results = mapRepository.getSuggestions(query)
+                _suggestions.value = results
+
+                android.util.Log.d("MapViewModel", "Received suggestions: $results")
+                _suggestions.value = results
+            } catch (e: Exception) {
+                _suggestions.value = emptyList()
+            }
+        }
+    }
+
 
 
 

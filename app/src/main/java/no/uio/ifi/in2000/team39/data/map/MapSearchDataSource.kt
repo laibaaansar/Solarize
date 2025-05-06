@@ -1,9 +1,11 @@
 package no.uio.ifi.in2000.team39.data.map
 
+import android.util.Log
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*
 import no.uio.ifi.in2000.team39.model.map.GeocodingResult
+import no.uio.ifi.in2000.team39.model.map.PhotonResponse
 import javax.inject.Inject
 
 // Forslag til forbedring: FeilhåndteringF
@@ -24,6 +26,23 @@ class MapSearchDataSource @Inject constructor(private val client: HttpClient) {
             response.body<List<GeocodingResult>>().firstOrNull()
         } catch (e: Exception) {
             null
+        }
+    }
+
+    suspend fun getSearchSuggestions(query: String): List<String> {
+        return try {
+            val response = client.get("https://photon.komoot.io/api/") {
+                parameter("q", query)
+                parameter("limit", 5)
+                // parameter("lang", "no") funker ikke
+                parameter("bbox", "4.0,57.9,31.0,71.5") // Norges geografiske grenser
+
+            }
+
+            val results = response.body<PhotonResponse>()
+            results.features.mapNotNull { it.properties.name }
+        } catch (e: Exception) {
+            emptyList()
         }
     }
 }
