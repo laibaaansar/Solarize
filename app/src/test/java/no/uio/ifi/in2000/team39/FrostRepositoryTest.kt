@@ -20,7 +20,7 @@ class FrostRepositoryTest {
         val mockResponse = FrostStationResponse(data = listOf(expectedStation), totalItemCount = 1)
         coEvery { mockDataSource.getNearestStationIdResponse(any(), any()) } returns mockResponse
 
-        val actualStation = repository.getNearestStationId(60.0, 10.0)
+        val actualStation = repository.fetchNearestStation(60.0, 10.0)
 
         assertEquals(expectedStation, actualStation)
     }
@@ -34,7 +34,7 @@ class FrostRepositoryTest {
         val mockResponse = FrostWeatherResponse(data = expectedObservations)
         coEvery { mockDataSource.getWeatherObservationsResponse(any(), any(), any(), any()) } returns mockResponse
 
-        val actualObservations = repository.getWeatherObservation("test_station", listOf("temp", "snow"), "2025-05-06", "2025-05-07")
+        val actualObservations = repository.fetchWeatherObservations("test_station", listOf("temp", "snow"), "2025-05-06", "2025-05-07")
 
         assertEquals(expectedObservations, actualObservations)
     }
@@ -71,7 +71,7 @@ class FrostRepositoryTest {
             "cloud_area_fraction" to mutableListOf(75.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN)
         )
 
-        val actualMonthlyData = repository.getMonthlyWeatherData("test_station", "2024-01-01", "2025-01-01")
+        val actualMonthlyData = repository.calculateMonthlyWeatherAverages("test_station", "2024-01-01", "2025-01-01")
 
         assertEquals(expectedMonthlyData["air_temperature"]?.get(0), actualMonthlyData["air_temperature"]?.get(0))
         assertEquals(expectedMonthlyData["snow_coverage_type"]?.get(0), actualMonthlyData["snow_coverage_type"]?.get(0))
@@ -108,7 +108,7 @@ class FrostRepositoryTest {
             expectedProduction.add(100.0 * 10.0 * adjustedEfficiencyDefault * (1 - 0.14) * snowFactorDefault.coerceAtLeast(0.0))
         }
 
-        val actualProduction = repository.getMonthlySolarData("test_station", "2024-01-01", "2025-01-01", 10.0, 0.20, 0.14, radiationList)
+        val actualProduction = repository.estimateMonthlySolarEnergy("test_station", "2024-01-01", "2025-01-01", 10.0, 0.20, 0.14, radiationList)
 
         for (i in 0..11) {
             assertEquals(expectedProduction[i], actualProduction[i], 0.001)

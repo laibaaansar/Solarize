@@ -34,7 +34,7 @@ class ProdscreenViewModel @Inject constructor(
             try {
                 // 1. Fetch solar data
                 val solarParams = SolarParams(lat = lat, lon = lon)
-                val solarData = pvgisRepository.getSolarData(solarParams).outputs.monthly.fixed
+                val solarData = pvgisRepository.fetchSolarData(solarParams).outputs.monthly.fixed
 
                 // 2. Fetch price data (loop over all days in year)
                 val allPrices = mutableListOf<Pair<Int, Double>>() // Pair<month, price>

@@ -27,7 +27,7 @@ class PVGISRepositoryTest {
         coEvery { mockDataSource.fetchSolarData(testParams) } returns expectedResponse
 
         // Act
-        val actualResponse = repository.getSolarData(testParams)
+        val actualResponse = repository.fetchSolarData(testParams)
 
         // Assert
         assertEquals(expectedResponse, actualResponse)
@@ -57,7 +57,7 @@ class PVGISRepositoryTest {
         )
 
         // Act
-        val monthlyRadiation = repository.getMonthlyRadiationData(testParams)
+        val monthlyRadiation = repository.fetchMonthlyRadiation(testParams)
 
         // Assert
         assertEquals(expectedRadiation, monthlyRadiation)
@@ -71,7 +71,7 @@ class PVGISRepositoryTest {
         val expectedRadiation = List(12) { 0.0 }
 
         // Act
-        val monthlyRadiation = repository.getMonthlyRadiationData(testParams)
+        val monthlyRadiation = repository.fetchMonthlyRadiation(testParams)
 
         // Assert
         assertEquals(expectedRadiation, monthlyRadiation)
