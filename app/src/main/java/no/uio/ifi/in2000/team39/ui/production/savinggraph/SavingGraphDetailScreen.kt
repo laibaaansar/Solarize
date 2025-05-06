@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import no.uio.ifi.in2000.team39.ui.production.ProdscreenViewModel
-import no.uio.ifi.in2000.team39.ui.production.charts.SavingGraph
 import no.uio.ifi.in2000.team39.ui.production.components.MonthlyDetailCard
 import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
 

@@ -13,7 +13,9 @@ import androidx.navigation.NavController
 //import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
 //import no.uio.ifi.in2000.team39.ui.production.components.MonthlyDetailCard
 import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
-import no.uio.ifi.in2000.team39.ui.production.charts.SavingGraph
+import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFactCard
+import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFactCardDeck
+import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingGraph
 
 
 @Composable
@@ -75,6 +77,25 @@ fun ProdScreen(
             )
         }
 
+        //FUNFACTS DECK HORISONTAL SWIPE
+        Spacer(modifier = Modifier.height(8.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(250.dp)
+        ) {
+            Column (){
+                FunFactCardDeck(viewModel)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("Dataene er hentet fra", style = MaterialTheme.typography.titleMedium)
+
+            }
+
+        }
+
+
+    }
+
         //
         //Spacer(modifier = Modifier.height(32.dp))
 
@@ -87,4 +108,3 @@ fun ProdScreen(
             //}
         //}
     }
-}

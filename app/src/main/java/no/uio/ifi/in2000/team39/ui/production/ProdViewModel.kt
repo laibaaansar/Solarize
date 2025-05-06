@@ -1,8 +1,12 @@
 package no.uio.ifi.in2000.team39.ui.production
 
+import android.app.Application
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,15 +15,22 @@ import no.uio.ifi.in2000.team39.data.hks.HKSRepository
 import no.uio.ifi.in2000.team39.data.pvgis.PVGISRepository
 import no.uio.ifi.in2000.team39.model.hks.HKSParams
 import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
+import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFact
 import no.uio.ifi.in2000.team39.ui.production.model.MonthlyCostData
 import javax.inject.Inject
 import java.util.*
+import androidx.lifecycle.AndroidViewModel
+
 
 @HiltViewModel
 class ProdscreenViewModel @Inject constructor(
+    application: Application,
     private val hksRepository: HKSRepository,
     private val pvgisRepository: PVGISRepository
-) : ViewModel() {
+) : AndroidViewModel(application) {
+
+    private val _funFacts = MutableStateFlow<List<FunFact>>(emptyList())
+    val funFacts: StateFlow<List<FunFact>> = _funFacts
 
     private val _monthlyCostData = MutableStateFlow<List<MonthlyCostData>>(emptyList())
     val monthlyCostData: StateFlow<List<MonthlyCostData>> = _monthlyCostData
@@ -79,6 +90,12 @@ class ProdscreenViewModel @Inject constructor(
                         costEquivalent = costEquivalent
                     )
                 }
+                // 5. fetch funfacts
+                // Hent og sett funfacts
+                val funfacts = loadFunFactFromAssets(getApplication())
+                _funFacts.value = funfacts
+
+
 
                 _monthlyCostData.value = combined
 
@@ -86,6 +103,19 @@ class ProdscreenViewModel @Inject constructor(
                 // Optionally handle or expose error state
                 _monthlyCostData.value = emptyList()
             }
+
         }
     }
+
+    private fun loadFunFactFromAssets(context: Context): List<FunFact> {
+        val json = context.assets.open("funfacts.json")
+            .bufferedReader()
+            .use { it.readText() }
+
+        val gson = Gson()
+        val type = object : TypeToken<List<FunFact>>() {}.type
+        return gson.fromJson(json, type)
+    }
+
+
 }

@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team39.ui.production.charts
+package no.uio.ifi.in2000.team39.ui.production.savinggraph
 
 import android.graphics.Color
 import android.view.ViewGroup
