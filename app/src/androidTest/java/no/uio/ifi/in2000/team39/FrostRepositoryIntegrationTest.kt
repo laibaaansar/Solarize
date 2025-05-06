@@ -6,8 +6,10 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.team39.data.frost.FrostRepository
+import no.uio.ifi.in2000.team39.data.hks.HKSRepository
 import no.uio.ifi.in2000.team39.data.pvgis.PVGISRepository
 import no.uio.ifi.in2000.team39.model.frost.Station
+import no.uio.ifi.in2000.team39.model.hks.HKSParams
 import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
 import org.junit.Assert.assertNotNull
 import org.junit.Before
@@ -28,6 +30,8 @@ class FrostRepositoryTest {
     lateinit var frostRepository: FrostRepository
     @Inject
     lateinit var PVGISRepository: PVGISRepository
+    @Inject
+    lateinit var hksRepository: HKSRepository
 
 
     @Before
@@ -86,9 +90,11 @@ class FrostRepositoryTest {
     fun PVGISResponsePrint() = runTest {
 
         try {
-            println(PVGISRepository.getSolarData(params = SolarParams(lat = 59.0, lon = 10.0)))
-            println(PVGISRepository.getMonthlyRadiationData(params = SolarParams(lat = 59.0, lon = 10.0)))
-            println(frostRepository.getMonthlySolarData(stationId = "SN18700", startDate = "2023-01-01", endDate = "2025-01-01", panelArea = 10.0, panelEfficiency = 0.2, systemLoss = 0.14, PVGISRepository.getMonthlyRadiationData(params = SolarParams(lat = 59.0, lon = 10.0))))
+           // println(PVGISRepository.getSolarData(params = SolarParams(lat = 59.0, lon = 10.0)))
+            //println(PVGISRepository.getMonthlyRadiationData(params = SolarParams(lat = 59.0, lon = 10.0)))
+            //println(frostRepository.getMonthlySolarData(stationId = "SN18700", startDate = "2023-01-01", endDate = "2025-01-01", panelArea = 10.0, panelEfficiency = 0.2, systemLoss = 0.14, PVGISRepository.getMonthlyRadiationData(params = SolarParams(lat = 59.0, lon = 10.0))))
+            println(hksRepository.getCalculatedMonthlyAveragePrices(params = HKSParams(year = "2023", month = "01", day = "01", area = "NO1")))
+
         }
 
         catch (e: Exception) {

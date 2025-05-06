@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team39.data.hks
 
+import android.util.Log
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.engine.cio.*
@@ -22,6 +23,7 @@ class HKSDataSource @Inject constructor() {
     suspend fun fetchElectricityPrices(params: HKSParams): List<HKSPriceData> {
         val url =
             "https://www.hvakosterstrommen.no/api/v1/prices/${params.year}/${params.month}-${params.day}_${params.area}.json"
+        Log.d("api", "Url er $url")
         return client.get(url).body()
     }
 }

@@ -6,6 +6,7 @@ import no.uio.ifi.in2000.team39.model.databaseEntities.FrostDataEntity
 import no.uio.ifi.in2000.team39.model.databaseEntities.FrostMonthlyDataEntity
 
 
+
 @Dao
 interface FrostDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -20,5 +21,9 @@ interface FrostDao {
 
     @Query("SELECT * FROM frost_monthly_data_table WHERE parentLatitude = :lat AND parentLongitude = :lon")
     suspend fun getMonthlyFrostDataForCoordinates(lat: Double, lon: Double): List<FrostMonthlyDataEntity>
+
+    @Query("SELECT * FROM frost_monthly_data_table WHERE homeId = :homeId")
+    suspend fun getMonthlyFrostDataFromHomeId(homeId: Int): List<FrostMonthlyDataEntity>
+
 
 }

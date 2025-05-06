@@ -23,4 +23,9 @@ interface PVGISDao {
 
     @Query("SELECT * FROM pvgis_monthly_data_table WHERE parentLatitude = :lat AND parentLongitude = :lon")
     suspend fun getMonthlyPVGISDataForCoordinates(lat: Double, lon: Double): List<PVGISMonthlyDataEntity>
+
+    @Query("SELECT * FROM pvgis_monthly_data_table WHERE homeId = :homeId")
+    suspend fun getMonthlyPVGISDataFromHomeId(homeId: Int): List<PVGISMonthlyDataEntity>
+
+
 }

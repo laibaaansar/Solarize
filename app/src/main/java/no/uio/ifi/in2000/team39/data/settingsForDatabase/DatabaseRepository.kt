@@ -2,11 +2,15 @@ package no.uio.ifi.in2000.team39.data.settingsForDatabase
 
 import android.util.Log
 import no.uio.ifi.in2000.team39.data.frost.FrostRepository
+import no.uio.ifi.in2000.team39.data.hks.HKSRepository
 import no.uio.ifi.in2000.team39.data.pvgis.PVGISRepository
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.FrostDao
+import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.HKSDao
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.HomeDao
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.PVGISDao
 import no.uio.ifi.in2000.team39.model.databaseEntities.*
+import no.uio.ifi.in2000.team39.model.hks.HKSParams
+import no.uio.ifi.in2000.team39.model.hks.PowerPriceArea
 import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
 import javax.inject.Inject
 
@@ -14,8 +18,10 @@ class DatabaseRepository @Inject constructor(
     private val homeDao: HomeDao,
     private val frostDataDao: FrostDao,
     private val pvgisDao: PVGISDao,
+    private val hksDao: HKSDao,
     private val frostRepository: FrostRepository,
-    private val pvgisRepository: PVGISRepository
+    private val pvgisRepository: PVGISRepository,
+    private val hksRepository: HKSRepository
 ) {
 
     suspend fun saveHome(home: Home) {
@@ -23,6 +29,7 @@ class DatabaseRepository @Inject constructor(
             val homeId = homeDao.insertHome(home)
             savePVGISDataForHome(home, homeId)
             saveFrostDataForHome(home, homeId)
+            checkOrFetchPowerPrices(home, 2023)
 
         } catch (e: Exception) {
             Log.e("DatabaseRepository", "Feil ved lagring av bolig og tilhørende data for ${home.latitude}, ${home.longitude}", e)
@@ -138,6 +145,38 @@ class DatabaseRepository @Inject constructor(
         }
     }
 
+    private suspend fun checkOrFetchPowerPrices(home: Home, year: Int) {
+        val powerPriceArea = home.priceArea
+        val existingPriceCount = hksDao.getAllMonthlyDataForYear(powerPriceArea, year)
+        if (existingPriceCount.count() < 12) {
+            Log.i("DatabaseRepository", "Henter strømpriser for $powerPriceArea da data mangler.")
+            val hksParams = HKSParams(year = year.toString(), area = powerPriceArea)
+            try {
+               val prices = hksRepository.getCalculatedMonthlyAveragePrices(hksParams)
+                val monthlyEntities = prices.mapIndexed { index, monthlyProduction ->
+                    val month = index + 1
+                    HKSMonthlyDataEntity(
+                        area = powerPriceArea,
+                        year = year,
+                        month = month,
+                        averagePrice = monthlyProduction
+                    )
+                }
+                if (monthlyEntities.isNotEmpty()) {
+                    hksDao.insertAllMonthlyData(monthlyEntities)
+                } else {
+                    Log.w("DatabaseRepository", "Månedlig Strøm-data manglet for $powerPriceArea")
+                }
+
+                Log.i("DatabaseRepository", "Strømpriser for $powerPriceArea hentet og lagret.")
+            } catch (e: Exception) {
+                Log.e("DatabaseRepository", "Feil ved henting av strømpriser", e)
+            }
+        } else {
+            Log.i("DatabaseRepository", "Strømpriser for $powerPriceArea finnes allerede.")
+        }
+    }
+
     suspend fun saveFrostData(frostData: FrostDataEntity) {
         frostDataDao.insertFrostData(frostData)
     }
@@ -146,6 +185,7 @@ class DatabaseRepository @Inject constructor(
         pvgisDao.insertPVGISData(pvgisData)
     }
 
+    // Hente home
     suspend fun getAllHomes(): List<Home> {
         return homeDao.getAllHomes()
     }
@@ -154,6 +194,7 @@ class DatabaseRepository @Inject constructor(
         return homeDao.getHome(lat, lon)
     }
 
+    // Hente årlig soldata
     suspend fun getFrostData(lat: Double, lon: Double): FrostDataEntity? {
         return frostDataDao.getFrostData(lat, lon)
     }
@@ -162,20 +203,43 @@ class DatabaseRepository @Inject constructor(
         return pvgisDao.getPVGISData(lat, lon)
     }
 
-    suspend fun getMonthlyPVGISData(lat: Double, lon: Double): List<PVGISMonthlyDataEntity> {
-        return pvgisDao.getMonthlyPVGISDataForCoordinates(lat, lon)
+
+    // Viktigste for grafene
+
+    suspend fun getAllMonthlyHKSData(area: String, year: Int): List<HKSMonthlyDataEntity> {
+        return hksDao.getAllMonthlyDataForYear(area, year)
     }
 
+    suspend fun getAllMonthlyPVGISDataFromHomeID(homeId: Int): List<PVGISMonthlyDataEntity> {
+
+        return pvgisDao.getMonthlyPVGISDataFromHomeId(homeId)
+    }
+
+    suspend fun getAllMonthlyFrostDataFromHomeID(homeId: Int): List<FrostMonthlyDataEntity> {
+
+        return frostDataDao.getMonthlyFrostDataFromHomeId(homeId)
+    }
+
+    // Hente med koordinater
+    suspend fun getAllMonthlyPVGISDataFromCoordinates(lat: Double, lon: Double): List<PVGISMonthlyDataEntity> {
+        return pvgisDao.getMonthlyPVGISDataForCoordinates(lat, lon)
+    }
+    suspend fun getAllMonthlyFrostData(lat: Double, lon: Double): List<FrostMonthlyDataEntity> {
+        return frostDataDao.getMonthlyFrostDataForCoordinates(lat, lon)
+    }
+
+
+    //For å slette Home
     suspend fun deleteHome(home: Home) {
         homeDao.deleteHome(home)
         // På grunn av onDelete = ForeignKey.CASCADE i Entity-klassene,
-        // vil tilhørende PVGIS- og frostdata automatisk bli slettet.
+        // vil også alle tilhørende PVGIS- og frostdata automatisk bli slettet.
         Log.i("DatabaseRepository", "Bolig med ID ${home.id} slettet.")
     }
 
     suspend fun deleteHomeById(homeId: Int) {
         homeDao.deleteHomeById(homeId)
-        // Samme som over, kaskadesletting håndteres av Room.
+        // Samme som over, sletting håndteres av Room.
         Log.i("DatabaseRepository", "Bolig med ID $homeId slettet.")
     }
 }

@@ -6,19 +6,12 @@ import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
 import javax.inject.Inject
 
 
-
-// repo for å  hente og cache solproduksjonsdata fra PVGIS i minne
 class PVGISRepository @Inject constructor(
     private val dataSource: PVGISDataSource
 ) {
-    private var cachedResponse: PVGISResponse? = null
 
     suspend fun getSolarData(params: SolarParams): PVGISResponse {
-        return cachedResponse ?: run {
-            val response = dataSource.fetchSolarData(params)
-            cachedResponse = response
-            response
-        }
+        return dataSource.fetchSolarData(params)
     }
 
     suspend fun getMonthlyRadiationData(params: SolarParams): List<Double> {
@@ -35,7 +28,7 @@ class PVGISRepository @Inject constructor(
                 println("Error parsing time: ${hourlyData.time} - ${e.message}")
             }
         }
-        // Konverter fra Wh/m²/måned til kWh/m²/måned for å få mer håndterbare tall
+        // Konverterer fra Wh/m²/måned til kWh/m²/måned
         return monthlyRadiationSum.map { it / numberOfYears / 1000.0 }
     }
 }

@@ -16,7 +16,7 @@ data class HKSPriceData(
 @Serializable
 data class HKSParams(
     val year: String,
-    val month: String,
-    val day: String,
+    val month: String = "01",
+    val day: String = "01",
     val area: String // f.eks "NO1", "NO2", "NO3", "NO4", "NO5"
 )

@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team39.ui.userprofile
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,225 +17,273 @@ import androidx.compose.ui.tooling.preview.Preview
 import no.uio.ifi.in2000.team39.R
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.hilt.navigation.compose.hiltViewModel
+import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
+import no.uio.ifi.in2000.team39.ui.components.HomeDropdownMenu
+import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBar
 
 
 @Composable
-fun UserProfileScreen() {
+fun UserProfileScreen(sharedHomeViewModel: SharedHomeViewModel = hiltViewModel()) {
+    val homes by sharedHomeViewModel.homes.collectAsState()
+    val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
+
+    var dropdownOpen by remember { mutableStateOf(false) }
+    var showInfoPopup by remember { mutableStateOf(false) }
 
 
-    LazyColumn(
+    // Kjør når skjermen åpnes
+    LaunchedEffect(Unit) {
+        sharedHomeViewModel.loadHomes()
+    }
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        item { TopBar() }
-        item { Spacer(modifier = Modifier.height(24.dp)) }
-            item { UserProfileCard() }
-            item { Spacer(modifier = Modifier.height(24.dp)) }
-            item { AddressCard() }
-            item { Spacer(modifier = Modifier.height(24.dp)) }
-            item { InsightsCard() }
-            item { Spacer(modifier = Modifier.height(24.dp)) }
-            item { ProductionAndSavingsCards() }
-        }
-}
+            .verticalScroll(rememberScrollState()) //dette gir scroll ved mange boliger
+            .padding(16.dp)
+    )
+  {
+      HomeSelectorBar(
+          currentHome = selectedHome?.address ?: "Velg bolig",
+          onClick = { dropdownOpen = true },
+          modifier = Modifier
+              .fillMaxWidth()
+              .height(64.dp) // Større bar øverst
+      )
 
-
-@Composable
-fun TopBar() {
-    Box (
-        modifier = Modifier
-            .fillMaxWidth()
-            . background(Color(0xFF1E3A8A))
-            .padding(16.dp),
-        contentAlignment = Alignment.Center
-
-    ){
-        Text("Watt Wise", color = Color.White, fontSize= 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-    }
-}
-
-
-@Composable
-fun UserProfileCard() { // Bruker profil
-    Card (
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
-    ){
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface ( // "profil bilde" kan godt fjernes, er bare for at det skal se finere ut nå
-                        modifier = Modifier.size (50.dp),
-                        shape = CircleShape,
-                        color = Color (0xFFE0E7FF)
-                    ){
-                        Box (contentAlignment = Alignment.Center) {
-                            Text("LA", color = Color (0xFF4F46E5))
-                        }
-                    }
-
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-                Column { // hardkodet profil for nå
-                    Text ("Laiba Ansar", fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                }
-
-                Spacer(modifier = Modifier.width(24.dp))
-
-                // dropdown meny for å bytte bolig
-                HomeSelectionDropdown(
-                    homes = listOf("Gaustadalléen 23B", "Storgata 45", "Bjørnveien 12"),
-                    selectedHome = "Gaudstadallèen 23B",
-                    onHomeSelected = { } // bolig må bli endret her
-                )
-            }
-
-
-        }
+      Spacer(modifier = Modifier.height(16.dp))
+      selectedHome?.let {
+          AddressCard(
+              home = it,
+              modifier = Modifier
+                  .fillMaxWidth()
+                  .height(300.dp) //  lik høyde som info-boks
+          )
+      }
+      Spacer(modifier = Modifier.height(16.dp))
+      InfoBox(
+          onClick = { showInfoPopup = true },
+          modifier = Modifier
+              .fillMaxWidth()
+              .height(300.dp)
+      )
     }
 
+    if (showInfoPopup) {
+        InfoPopup(onDismiss = { showInfoPopup = false })
+    }
+    if (dropdownOpen) {
+        HomeDropdownMenu(
+            expanded = dropdownOpen,
+            homes = homes,
+            onDismiss = { dropdownOpen = false },
+            onSelectHome = {
+                sharedHomeViewModel.selectHome(it)
+                dropdownOpen = false
+            },
+            onAddHome = { /* Naviger evt. til kartskjerm */ }
+        )
+    }
 
 }
 
 
+
 @Composable
-fun AddressCard() {
+
+fun AddressCard(home: Home, modifier : Modifier = Modifier) {
     Card(
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F8F8)) // Lys grå bakgrunn
+        shape = RoundedCornerShape(16.dp),
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-
-        Row (
-            modifier = Modifier.padding(16.dp),
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-        Image (
-            painter = painterResource(id = R.drawable.solarhouse),
-            contentDescription = "Hus bilde",
-            modifier = Modifier
-                .size(50.dp)
-                .clip(RoundedCornerShape(8.dp)) // Runde hjørner
-        )
-        Spacer(modifier = Modifier.width(12.dp))
+            Image(
+                painter = painterResource(id = R.drawable.solarhouse),
+                contentDescription = "Hus bilde",
+                modifier = Modifier
+                    .size(50.dp)
+                    .clip(RoundedCornerShape(8.dp))
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column {
+                Text(
+                    text = home.address,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("Areal: ${home.roofAreal} m²")
+                Text("Vinkel: ${home.roofAngle}°")
+                Text("Retning: ${home.roofDirection}")
+
+                Spacer(modifier = Modifier.height(8.dp))
+                LinearProgressIndicator(
+                    progress = { 0.66f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(10.dp),
+                    color = MaterialTheme.colorScheme.tertiary
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("66%", fontSize = 14.sp, color = MaterialTheme.colorScheme.tertiary)
+            }
+        }
+    }
+}
+
+
+@Composable
+fun InfoBox(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier
+            .clickable { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondary)
+    ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                "Gaustadalléen 23B, Oslo",
-                fontSize = 18.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                color = Color(0xFF1E3A8A)
+                text = "🌞 Om Solcellepaneler",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSecondary,
+                fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
-
-            Text("1600 m² tak areal", fontSize = 14.sp, color = Color.Gray)
-            Text("15.2 kWh/dag gjennomsnitt", fontSize = 14.sp, color = Color.Gray)
-
-            Spacer(modifier = Modifier.height(8.dp))
-            LinearProgressIndicator(
-                // harkodet nå, men skal vise hvor mye av ditt totale strømforburk som er dekket av solenergi FOR EKSMEPEL!
-                progress = { 0.66f },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(10.dp),
-                color = Color.Green,
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("66%", fontSize = 14.sp, color = Color(0xFF059669) // prosenten skal også endres, altså avhenign av boli
-            )
+            Text("Lær mer om hvordan solceller fungerer, støtteordninger og installasjon:")
         }
-            }
     }
 }
+
+
+
 @Composable
-fun  InsightsCard() {
-    Card (
-        shape = RoundedCornerShape(12.dp),
-        modifier= Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color( 0xFFF0FDF4))
+fun InfoPopup(onDismiss: () -> Unit) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .fillMaxHeight(0.95f),
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        tonalElevation = 8.dp,
+        color = MaterialTheme.colorScheme.background
     ) {
-        Column (modifier = Modifier.padding(16.dp)) { // displaye værdata fra Frosts API
-            Text ("Været nå",fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF047857) )
-            Text ("🌞 Sol • 18°C                           + 38%" ,fontSize = 16.sp, color = Color(0xFF059669),fontWeight = androidx.compose.ui.text.font.FontWeight.Bold )
-        // senere bruke enum klasser bytte melom sol, regn og snø emoji eller bilde basert på API'en
-
-        }
-    }
-}
-
-@Composable
-fun ProductionAndSavingsCards(){ // hvor mye sol prodosert + hvor mye bruker har spart
-
-    Row (modifier= Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Card (
-            modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Column (modifier = Modifier.padding(16.dp)) {
-                Text("Produksjon", fontSize = 18.sp,fontWeight =  androidx.compose.ui.text.font.FontWeight.Bold )
-                Spacer(modifier = Modifier.height(60.dp)) // her kan det ligge en faktisk graf. dette er bare plassholder nå
-            }
-        }
-
-        Card (
-            modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("💰 Spart hittil", fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                Text ("12 000 kr spart", fontSize = 16.sp, fontWeight =  androidx.compose.ui.text.font.FontWeight.Bold)
-            }
-        }
-    }
-}
-
-
-@Composable
-fun HomeSelectionDropdown( // en knapp med dropdown menu for å bytte bolig
-    homes: List<String>,
-    selectedHome: String,
-    onHomeSelected: (String) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    Box {
-        Button(
-            onClick = { expanded = true },
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF0F0F0)),
+        Column(
             modifier = Modifier
-                .height(42.dp)
-                .width(150.dp)
-        ) {
-            Text("Bytt bolig", fontSize = 12.sp, color = Color.Black)
-        }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            homes.forEach { home ->
-                DropdownMenuItem(
-                    text = { Text(home) },
-                    onClick = {
-                        onHomeSelected(home)
-                        expanded = false
-                    }
+                .verticalScroll(rememberScrollState())
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.surface,
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
+                        )
+                    )
                 )
+                .padding(20.dp)
+        ) {
+            Text(
+                text = "📘 Alt du trenger å vite om solcellepaneler",
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(Modifier.height(20.dp))
+
+            InfoSection(
+                title = "Fordeler i Norge",
+                emoji = "🌞",
+                items = listOf(
+                    "Solceller fungerer bedre i kaldt klima – optimalt ved -5°C.",
+                    "Lange, lyse sommerdager gir høy produksjon.",
+                    "Sør-Norge kan gi bedre effekt enn land nær ekvator, så lenge det ikke er snø på panelet."
+                )
+            )
+
+            InfoSection(
+                title = "Økonomi og støtteordninger",
+                emoji = "💸",
+                items = listOf(
+                    "Enova gir støtte opptil 32.500 kr for produksjon til strømnettet.",
+                    "Gjelder både helårs- og fritidsboliger.",
+                    "Du kan også få støtte til energilagring og batteriløsninger."
+                )
+            )
+
+            InfoSection(
+                title = "Kostnad og lønnsomhet",
+                emoji = "📉",
+                items = listOf(
+                    "Installering koster typisk mellom 60.000–140.000 kr.",
+                    "Lønnsomhet avhenger av strømpris, areal og innstråling.",
+                    "Virkningsgrad for paneler ligger ofte mellom 15–22 %."
+                )
+            )
+
+            InfoSection(
+                title = "Hva appen hjelper deg med",
+                emoji = "📱",
+                items = listOf(
+                    "Estimerer produksjon (kWh) basert på takdata og posisjon.",
+                    "Henter værdata fra Frost og PVGIS for nøyaktighet.",
+                    "Viser forventet årlig besparelse med strømpriser."
+                )
+            )
+
+            InfoSection(
+                title = "Vanlige solcellepaneler",
+                emoji = "⚡",
+                items = listOf(
+                    "Monokrystallinske paneler (Mono-Si): høy effekt og lang levetid.",
+                    "Perfekt for små tak med høyt energibehov.",
+                    "Takvinkel 30–40° og retning sør (180°) gir best resultat.",
+                    "Husk å vurdere snø, skygger og trær/nabobygg."
+                )
+            )
+
+            Spacer(Modifier.height(24.dp))
+
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text("Lukk")
             }
         }
     }
 }
 
-
-@Preview(showBackground = true)
 @Composable
-fun ProfilePreview () {
-    UserProfileScreen()
+fun InfoSection(title: String, emoji: String, items: List<String>) {
+    Column {
+        Text(
+            text = "$emoji $title",
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+        )
+        Spacer(Modifier.height(24   .dp))
+        items.forEach {
+            Text(
+                text = "• $it",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+    }
 }
+
+
+
