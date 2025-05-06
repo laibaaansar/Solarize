@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.data.hks.HKSRepository
 import no.uio.ifi.in2000.team39.data.pvgis.PVGISRepository
@@ -20,6 +21,7 @@ class ProdscreenViewModel @Inject constructor(
     private val hksRepository: HKSRepository,
     private val pvgisRepository: PVGISRepository
 ) : ViewModel() {
+
 
     private val _monthlyCostData = MutableStateFlow<List<MonthlyCostData>>(emptyList())
     val monthlyCostData: StateFlow<List<MonthlyCostData>> = _monthlyCostData
@@ -88,4 +90,13 @@ class ProdscreenViewModel @Inject constructor(
             }
         }
     }
+
+    private val _sendsBack = MutableStateFlow(true) // om man sender  tilbake til strømnettet eller ikke
+    val sendsBack: StateFlow<Boolean> = _sendsBack.asStateFlow()
+
+    fun toggleSendBack(value: Boolean) {
+        _sendsBack.value = value
+    }
+
+
 }
