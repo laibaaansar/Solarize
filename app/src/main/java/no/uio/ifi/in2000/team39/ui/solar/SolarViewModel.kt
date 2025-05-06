@@ -1,5 +1,5 @@
 package no.uio.ifi.in2000.team39.ui.solar
-
+/*
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -111,3 +111,4 @@ sealed interface SolarUIState {
     data class Success(val result: Double) : SolarUIState
     data class Error(val message: String) : SolarUIState
 }
+ */

@@ -10,7 +10,6 @@ import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.HomeDao
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.PVGISDao
 import no.uio.ifi.in2000.team39.model.databaseEntities.*
 import no.uio.ifi.in2000.team39.model.hks.HKSParams
-import no.uio.ifi.in2000.team39.model.hks.PowerPriceArea
 import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
 import javax.inject.Inject
 
@@ -115,9 +114,9 @@ class DatabaseRepository @Inject constructor(
                 homeId = homeId,
                 latitude = home.latitude,
                 longitude = home.longitude,
-                avgTemperature = 10.0, // TODO: Få faktiske verdier
-                avgSnowCoverage = 30.0, // TODO: Få faktiske verdier
-                avgCloudCoverage = 40.0, // TODO: Få faktiske verdier
+                avgTemperature = 10.0, // TODO: Få faktiske verdier, kan diskuteres om vi sløyfer
+                avgSnowCoverage = 30.0, // TODO: Få faktiske verdier, kan diskuteres om vi sløyfer
+                avgCloudCoverage = 40.0, // TODO: Få faktiske verdier, kan diskuteres om vi sløyfer
                 yearlyProduction = yearlyProduction
             )
             val frostYearlyId = frostDataDao.insertFrostData(frostData)

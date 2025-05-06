@@ -1,3 +1,5 @@
+
+
 package no.uio.ifi.in2000.team39
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -53,7 +55,7 @@ class FrostRepositoryTest {
             // Assert
             assertNotNull(station)
         } catch (e: Exception) {
-            // Hvis testen feiler pga nettverk, la den passere med en warning
+            // Hvis testen feiler pga nettverk, passerer med en warning
             println("Test skipped due to network issue: ${e.message}")
             assert(true) // For å la testen passere
         }
@@ -62,9 +64,9 @@ class FrostRepositoryTest {
     @Test
     fun getYearlySolarProduction_ReturnsProduction() = runTest {
         // Arrange
-        val stationId = "SN18700" // Bruk en kjent stasjon som eksisterer
+        val stationId = "SN18700"
         val startDate = "2024-01-01"
-        val endDate = "2024-01-02" // Kortere tidsrom for testing
+        val endDate = "2024-01-02"
         val panelArea = 10.0
         val panelEfficiency = 0.2
 

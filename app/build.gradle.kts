@@ -119,6 +119,9 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
+    testImplementation(libs.mockk)
+
+
     // Dagger Hilt
 
     implementation(libs.dagger.hilt.android)

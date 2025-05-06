@@ -19,7 +19,7 @@ class PVGISDataSource @Inject constructor(
     private val client: HttpClient
 ) {
 
-    suspend fun fetchSolarData(params: SolarParams): PVGISResponse {  // Gjør et API-kall til PVGIS med gitte parametere og returnerer parsede soldata
+    suspend fun fetchSolarData(params: SolarParams): PVGISResponse {
 
         return client.get("https://re.jrc.ec.europa.eu/api/v5_3/PVcalc") {
             url {
