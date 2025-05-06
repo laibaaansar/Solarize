@@ -1,15 +1,10 @@
 package no.uio.ifi.in2000.team39.data.pvgis
 
 
-import kotlinx.serialization.json.Json
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*
-import io.ktor.client.engine.cio.*
-import io.ktor.client.plugins.contentnegotiation.*
-import io.ktor.serialization.kotlinx.json.*
-import no.uio.ifi.in2000.team39.model.pvgis.PVGISResponse
-import no.uio.ifi.in2000.team39.model.pvgis.RadiationOutputs
+import no.uio.ifi.in2000.team39.model.pvgis.PVGISCalculatorResponse
 import no.uio.ifi.in2000.team39.model.pvgis.RadiationResponse
 import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
 import javax.inject.Inject
@@ -19,7 +14,7 @@ class PVGISDataSource @Inject constructor(
     private val client: HttpClient
 ) {
 
-    suspend fun fetchSolarData(params: SolarParams): PVGISResponse {
+    suspend fun fetchSolarData(params: SolarParams): PVGISCalculatorResponse {
 
         return client.get("https://re.jrc.ec.europa.eu/api/v5_3/PVcalc") {
             url {

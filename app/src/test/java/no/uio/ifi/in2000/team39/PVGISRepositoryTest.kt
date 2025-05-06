@@ -18,16 +18,16 @@ class PVGISRepositoryTest {
     @Test
     fun getSolarData_shouldReturnCorrectPVGISResponse() = runBlocking {
         // Arrange
-        val expectedResponse = PVGISResponse(
-            Outputs(
-                TotalsWrapper(FixedData(1000.0, 3.0, 100.0, 5.0, 150.0, 1800.0, 2.0, 25.0, 30.0, "test", 15.0, 2000.0)),
-                MonthlyWrapper(listOf(MonthlyData(1, 0.1, 3.0, 0.2, 5.0, 0.5)))
+        val expectedResponse = PVGISCalculatorResponse(
+            CalculatorOutputs(
+                TotalsWrapper(YearlySolarData(1000.0, 3.0, 100.0)),
+                MonthlyWrapper(listOf(MonthlyData(1, 0.1, 3.0)))
             )
         )
         coEvery { mockDataSource.fetchSolarData(testParams) } returns expectedResponse
 
         // Act
-        val actualResponse = repository.getSolarData(testParams)
+        val actualResponse = repository.fetchSolarData(testParams)
 
         // Assert
         assertEquals(expectedResponse, actualResponse)
@@ -39,12 +39,12 @@ class PVGISRepositoryTest {
         val mockRadiationResponse = RadiationResponse(
             RadiationOutputs(
                 listOf(
-                    DRCalcHourly("20230101T00:00+01:00", 100.0),
-                    DRCalcHourly("20230215T12:00+01:00", 300.0),
-                    DRCalcHourly("20230310T18:00+01:00", 250.0),
-                    DRCalcHourly("20240110T05:00+01:00", 150.0),
-                    DRCalcHourly("20240210T05:00+01:00", 150.0),
-                    DRCalcHourly("20240320T18:00+01:00", 250.0)
+                    HourlyData("20230101T00:00+01:00", 100.0),
+                    HourlyData("20230215T12:00+01:00", 300.0),
+                    HourlyData("20230310T18:00+01:00", 250.0),
+                    HourlyData("20240110T05:00+01:00", 150.0),
+                    HourlyData("20240210T05:00+01:00", 150.0),
+                    HourlyData("20240320T18:00+01:00", 250.0)
                 )
             )
         )
@@ -57,7 +57,7 @@ class PVGISRepositoryTest {
         )
 
         // Act
-        val monthlyRadiation = repository.getMonthlyRadiationData(testParams)
+        val monthlyRadiation = repository.fetchMonthlyRadiation(testParams)
 
         // Assert
         assertEquals(expectedRadiation, monthlyRadiation)
@@ -71,7 +71,7 @@ class PVGISRepositoryTest {
         val expectedRadiation = List(12) { 0.0 }
 
         // Act
-        val monthlyRadiation = repository.getMonthlyRadiationData(testParams)
+        val monthlyRadiation = repository.fetchMonthlyRadiation(testParams)
 
         // Assert
         assertEquals(expectedRadiation, monthlyRadiation)

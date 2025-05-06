@@ -44,7 +44,7 @@ class DatabaseRepository @Inject constructor(
                 angle = home.roofAngle.toInt(),
                 aspect = home.roofDirection.toIntOrNull() ?: 180
             )
-            val pvgisResponse = pvgisRepository.getSolarData(solarParamsForApi)
+            val pvgisResponse = pvgisRepository.fetchSolarData(solarParamsForApi)
             val outputs = pvgisResponse.outputs
             val roofArea = home.roofAreal
 
@@ -52,7 +52,7 @@ class DatabaseRepository @Inject constructor(
                 homeId = homeId,
                 latitude = home.latitude,
                 longitude = home.longitude,
-                yearlyProduction = outputs.totals.fixed.E_y * roofArea
+                yearlyProduction = outputs.totals.fixed.yearlyEnergyProduction * roofArea
             )
             val pvgisYearlyId = pvgisDao.insertPVGISData(pvgisYearlyData)
             Log.d("DatabaseRepository", "PVGIS Yearly ID: $pvgisYearlyId")
@@ -60,7 +60,7 @@ class DatabaseRepository @Inject constructor(
             val monthlyApiData = outputs.monthly.fixed
             val monthlyEntities = monthlyApiData.mapNotNull { monthlyEntry ->
                 val month = monthlyEntry.month
-                val monthlyProductionPerm2 = monthlyEntry.E_m ?: return@mapNotNull null
+                val monthlyProductionPerm2 = monthlyEntry.monthlyEnergyProduction ?: return@mapNotNull null
                 PVGISMonthlyDataEntity(
                     homeId = homeId,
                     pvgisDataId = pvgisYearlyId.toInt(),
@@ -92,19 +92,19 @@ class DatabaseRepository @Inject constructor(
                 aspect = home.roofDirection.toIntOrNull() ?: 180
             )
 
-            val station = frostRepository.getNearestStationId(home.latitude, home.longitude)
+            val station = frostRepository.fetchNearestStation(home.latitude, home.longitude)
 
-            val radiationList = pvgisRepository.getMonthlyRadiationData(solarParamsForApi)
+            val radiationList = pvgisRepository.fetchMonthlyRadiation(solarParamsForApi)
             Log.d("DatabaseRepository", "Verdien av radiationList etter API-kall: $radiationList")
 
-            val frostProduction = frostRepository.getMonthlySolarData(
+            val frostProduction = frostRepository.estimateMonthlySolarEnergy(
                 station.id,
                 startDate = "2024-01-01",
                 endDate = "2025-01-01",
-                panelArea = home.roofAreal,
-                panelEfficiency = 0.20,
+                solarPanelArea = home.roofAreal,
+                solarPanelEfficiency = 0.20,
                 systemLoss = 0.14,
-                radiationList = radiationList
+                radiationData = radiationList
             )
 
             Log.d("DatabaseRepository", "Verdien av frostProduction etter API-kall: $frostProduction")

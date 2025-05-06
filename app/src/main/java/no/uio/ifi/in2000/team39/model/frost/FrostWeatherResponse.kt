@@ -4,30 +4,6 @@ import kotlinx.serialization.Polymorphic
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// Finne stasjon id:
-@Serializable
-data class FrostStationResponse(
-    val data: List<Station>,
-    val totalItemCount: Int? = null
-)
-
-@Serializable
-data class Station(
-    val id: String,
-    val name: String,
-    val geometry: Geometry,
-    val distance: Double? = null,
-    val validFrom: String? = null,
-)
-
-// Kan sløyfes
-@Serializable
-data class Geometry(
-    val coordinates: List<Double>
-)
-
-// Få vær data:
-
 @Serializable
 data class FrostWeatherResponse(
     val data: List<Observation>
@@ -64,7 +40,6 @@ sealed class Element {
         val level: Level? = null
     ) : Element()
 
-    //Bytta navn og element
     @Serializable
     @SerialName("mean(snow_coverage_type P1M)")
     data class SnowCoverage(

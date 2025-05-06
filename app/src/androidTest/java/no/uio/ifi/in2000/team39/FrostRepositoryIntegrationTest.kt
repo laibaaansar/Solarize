@@ -3,7 +3,6 @@
 package no.uio.ifi.in2000.team39
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.test.runTest
@@ -12,14 +11,12 @@ import no.uio.ifi.in2000.team39.data.hks.HKSRepository
 import no.uio.ifi.in2000.team39.data.pvgis.PVGISRepository
 import no.uio.ifi.in2000.team39.model.frost.Station
 import no.uio.ifi.in2000.team39.model.hks.HKSParams
-import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
 import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import javax.inject.Inject
-import kotlin.text.Typography.dagger
 
 @RunWith(AndroidJUnit4::class)
 @HiltAndroidTest
@@ -49,7 +46,7 @@ class FrostRepositoryTest {
 
         try {
             // Act
-            val station: Station = frostRepository.getNearestStationId(lat, lon)
+            val station: Station = frostRepository.fetchNearestStation(lat, lon)
 
             println("Station: $station")
             // Assert
