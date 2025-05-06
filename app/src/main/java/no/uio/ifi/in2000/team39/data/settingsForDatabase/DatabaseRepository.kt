@@ -145,7 +145,6 @@ class DatabaseRepository @Inject constructor(
         }
     }
 
-
     private suspend fun checkOrFetchPowerPrices(home: Home, year: Int) {
         val powerPriceArea = home.priceArea
         val existingPriceCount = hksDao.getAllMonthlyDataForYear(powerPriceArea, year)
@@ -186,7 +185,6 @@ class DatabaseRepository @Inject constructor(
         pvgisDao.insertPVGISData(pvgisData)
     }
 
-
     // Hente home
     suspend fun getAllHomes(): List<Home> {
         return homeDao.getAllHomes()
@@ -207,7 +205,6 @@ class DatabaseRepository @Inject constructor(
 
 
     // Viktigste for grafene
-
 
     suspend fun getAllMonthlyHKSData(area: String, year: Int): List<HKSMonthlyDataEntity> {
         return hksDao.getAllMonthlyDataForYear(area, year)
@@ -233,7 +230,6 @@ class DatabaseRepository @Inject constructor(
 
 
     //For å slette Home
-
     suspend fun deleteHome(home: Home) {
         homeDao.deleteHome(home)
         // På grunn av onDelete = ForeignKey.CASCADE i Entity-klassene,

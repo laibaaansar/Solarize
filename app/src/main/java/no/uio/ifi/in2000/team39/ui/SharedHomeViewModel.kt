@@ -41,7 +41,7 @@ class SharedHomeViewModel @Inject constructor(
         _selectedHome.value = home
     }
 
-    fun getPriceArea(address: String): String {
+    private fun getPriceArea(address: String): String {
         val parts = address.split(",").map { it.trim() }
         if (parts.isNotEmpty()) {
             val county = parts.last()
