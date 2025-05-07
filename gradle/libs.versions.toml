@@ -22,6 +22,7 @@ mockk = "1.14.2"
 mpandroidchart = "v3.1.0"
 patrykandpatrickCompose = "1.12.0"
 
+slf4jSimple = "2.0.9"
 visionInternalVkp = "18.2.3"
 navigationCompose = "2.8.9"
 navigationRuntimeKtx = "2.8.9"
@@ -46,8 +47,10 @@ vico = "2.1.2"
 [libraries]
 # VICO
 
+ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktorClientCio" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 mpandroidchart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mpandroidchart" }
+slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4jSimple" }
 vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version.ref = "vico" }
 vico-compose-m2 = { group = "com.patrykandpatrick.vico", name = "compose-m2", version.ref = "vico" }
 vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version.ref = "vico" }

@@ -51,7 +51,7 @@ class ProdscreenViewModel @Inject constructor(
                             area = area
                         )
                         try {
-                            val prices = hksRepository.getElectricityPrices(params)
+                            val prices = hksRepository.fetchElectricityPrices(params)
                             Log.d("api","Gjort api kall, $prices" )
                             allPrices.addAll(prices.map { month to it.NOK_per_kWh })
                         } catch (_: Exception) {

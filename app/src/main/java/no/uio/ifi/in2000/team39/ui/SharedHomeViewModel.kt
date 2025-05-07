@@ -41,11 +41,11 @@ class SharedHomeViewModel @Inject constructor(
         _selectedHome.value = home
     }
 
-    private fun getPriceArea(address: String): String {
+    fun getPriceArea(address: String): String {
         val parts = address.split(",").map { it.trim() }
         if (parts.isNotEmpty()) {
             val county = parts.last()
-            return PowerPriceArea.entries.find { it.counties.contains(county) }?.name ?: "N01"
+            return PowerPriceArea.entries.find { it.counties.contains(county) }?.name ?: "NO1"
         }
         return PowerPriceArea.NO1.name
     }

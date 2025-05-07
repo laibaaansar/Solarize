@@ -16,17 +16,21 @@ class FrostRepositoryTest {
 
     @Test
     fun getNearestStationId_shouldReturnFirstStationId() = runBlocking {
+        // Arrange
         val expectedStation = Station(id = "SN18700", name = "OSLO - BLINDERN", geometry = Geometry(listOf(10.0, 60.0)))
         val mockResponse = FrostStationResponse(data = listOf(expectedStation), totalItemCount = 1)
         coEvery { mockDataSource.getNearestStationIdResponse(any(), any()) } returns mockResponse
 
+        // Act
         val actualStation = repository.fetchNearestStation(60.0, 10.0)
 
+        // Assert
         assertEquals(expectedStation, actualStation)
     }
 
     @Test
     fun getWeatherObservation_shouldReturnObservations() = runBlocking {
+        // Arrange
         val expectedObservations = listOf(
             Observation(sourceId = "test", referenceTime = "2025-05-06T10:00:00.000Z", observations = listOf(Element.AirTemperature(value = 15.5))),
             Observation(sourceId = "test", referenceTime = "2025-05-06T11:00:00.000Z", observations = listOf(Element.SnowCoverage(value = 0.0)))
@@ -34,13 +38,16 @@ class FrostRepositoryTest {
         val mockResponse = FrostWeatherResponse(data = expectedObservations)
         coEvery { mockDataSource.getWeatherObservationsResponse(any(), any(), any(), any()) } returns mockResponse
 
+        // Act
         val actualObservations = repository.fetchWeatherObservations("test_station", listOf("temp", "snow"), "2025-05-06", "2025-05-07")
 
+        // Assert
         assertEquals(expectedObservations, actualObservations)
     }
 
     @Test
     fun getMonthlyWeatherData_shouldAggregateAverages() = runBlocking {
+        // Arrange
         val mockResponse = FrostWeatherResponse(
             data = listOf(
                 Observation(
@@ -71,8 +78,10 @@ class FrostRepositoryTest {
             "cloud_area_fraction" to mutableListOf(75.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN)
         )
 
+        // Act
         val actualMonthlyData = repository.calculateMonthlyWeatherAverages("test_station", "2024-01-01", "2025-01-01")
 
+        // Assert
         assertEquals(expectedMonthlyData["air_temperature"]?.get(0), actualMonthlyData["air_temperature"]?.get(0))
         assertEquals(expectedMonthlyData["snow_coverage_type"]?.get(0), actualMonthlyData["snow_coverage_type"]?.get(0))
         assertEquals(expectedMonthlyData["cloud_area_fraction"]?.get(0), actualMonthlyData["cloud_area_fraction"]?.get(0))
@@ -85,7 +94,7 @@ class FrostRepositoryTest {
 
     @Test
     fun getMonthlySolarData_shouldCalculateProduction() = runBlocking {
-
+        // Arrange
         coEvery { mockDataSource.getWeatherObservationsResponse(any(), any(), any(), any()) } returns FrostWeatherResponse(
             data = listOf(
                 Observation(sourceId = "test", referenceTime = "2025-01-15T12:00:00.000Z", observations = listOf(Element.AirTemperature(value = 5.0), Element.SnowCoverage(value = 2.0), Element.CloudAreaFraction(value = 30.0)))
@@ -108,8 +117,10 @@ class FrostRepositoryTest {
             expectedProduction.add(100.0 * 10.0 * adjustedEfficiencyDefault * (1 - 0.14) * snowFactorDefault.coerceAtLeast(0.0))
         }
 
+        // Act
         val actualProduction = repository.estimateMonthlySolarEnergy("test_station", "2024-01-01", "2025-01-01", 10.0, 0.20, 0.14, radiationList)
 
+        // Assert
         for (i in 0..11) {
             assertEquals(expectedProduction[i], actualProduction[i], 0.001)
         }

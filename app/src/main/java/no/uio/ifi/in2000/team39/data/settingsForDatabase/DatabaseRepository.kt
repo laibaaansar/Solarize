@@ -151,7 +151,7 @@ class DatabaseRepository @Inject constructor(
             Log.i("DatabaseRepository", "Henter strømpriser for $powerPriceArea da data mangler.")
             val hksParams = HKSParams(year = year.toString(), area = powerPriceArea)
             try {
-               val prices = hksRepository.getCalculatedMonthlyAveragePrices(hksParams)
+               val prices = hksRepository.calculateMonthlyAveragePrices(hksParams)
                 val monthlyEntities = prices.mapIndexed { index, monthlyProduction ->
                     val month = index + 1
                     HKSMonthlyDataEntity(

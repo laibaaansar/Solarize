@@ -37,7 +37,7 @@ object DatabaseModule {
             "wattWise_database"
 
         )
-            .fallbackToDestructiveMigration() // ← Legg til denne linjen
+            .fallbackToDestructiveMigration(false)
             .build()
     }
 
