@@ -36,22 +36,5 @@ class MapDataSource @Inject constructor() {
 
         return Pair(osmLayer, esriLayer)
     }
-/*
-    fun setupMarkerLayer(style: Style, context: Context) {
-        val markerSource = GeoJsonSource("marker-source")
-        val markerLayer = SymbolLayer("marker-layer", "marker-source").withProperties(
-            iconImage("marker-icon"),
-            iconAllowOverlap(true),
-            iconIgnorePlacement(true)
-        )
-
-        style.addSource(markerSource)
-        style.addLayer(markerLayer)
-
-        AppCompatResources.getDrawable(context, R.drawable.location)?.let { drawable ->
-            val bitmap = drawable.toBitmap(width = 96, height = 96)
-            style.addImage("marker-icon", bitmap)
-        }
-    } */
 }
 
