@@ -31,73 +31,73 @@ import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBar
 
 
 @Composable
-fun UserProfileScreen(sharedHomeViewModel: SharedHomeViewModel) {
+fun UserProfileScreen(sharedHomeViewModel: SharedHomeViewModel,
+                      userViewModel: UserScreenViewModel = hiltViewModel()) {
     val homes by sharedHomeViewModel.homes.collectAsState()
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
 
-    var dropdownOpen by remember { mutableStateOf(false) }
-    var showInfoPopup by remember { mutableStateOf(false) }
+    val dropdownOpen by userViewModel.isDropdownOpen.collectAsState()
+    val showInfoPopup by userViewModel.isInfoPopupVisible.collectAsState()
 
 
     // Kjør når skjermen åpnes
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
     }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()) //dette gir scroll ved mange boliger
             .padding(16.dp)
     )
-  {
-      HomeSelectorBar(
-          currentHome = selectedHome?.address ?: "Velg bolig",
-          onClick = { dropdownOpen = true },
-          modifier = Modifier
-              .fillMaxWidth()
-              .height(64.dp) // Større bar øverst
-      )
+    {
+        HomeSelectorBar(
+            currentHome = selectedHome?.address ?: "Velg bolig",
+            onClick = { userViewModel.showDropdown() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp) // Større bar øverst
+        )
 
-      Spacer(modifier = Modifier.height(16.dp))
-      selectedHome?.let {
-          AddressCard(
-              home = it,
-              modifier = Modifier
-                  .fillMaxWidth()
-                  .height(300.dp) //  lik høyde som info-boks
-          )
-      }
-      Spacer(modifier = Modifier.height(16.dp))
-      InfoBox(
-          onClick = { showInfoPopup = true },
-          modifier = Modifier
-              .fillMaxWidth()
-              .height(300.dp)
-      )
+        Spacer(modifier = Modifier.height(16.dp))
+        selectedHome?.let {
+            AddressCard(
+                home = it,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(300.dp) //  lik høyde som info-boks
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        InfoBox(
+            onClick = { userViewModel.toggleInfoPopup() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(300.dp)
+        )
     }
 
     if (showInfoPopup) {
-        InfoPopup(onDismiss = { showInfoPopup = false })
+        InfoPopup(onDismiss = { userViewModel.toggleInfoPopup() })
     }
     if (dropdownOpen) {
         HomeDropdownMenu(
             expanded = dropdownOpen,
             homes = homes,
-            onDismiss = { dropdownOpen = false },
+            onDismiss = { userViewModel.hideDropdown() },
             onSelectHome = {
-                sharedHomeViewModel.selectHome(it)
-                dropdownOpen = false
+                userViewModel.selectHome(it) { selected ->
+                    sharedHomeViewModel.selectHome(selected)
+                }
             },
             onAddHome = { /* Naviger evt. til kartskjerm */ }
         )
     }
-
 }
 
 
-
-@Composable
-
+    @Composable
 fun AddressCard(home: Home, modifier : Modifier = Modifier) {
     Card(
         shape = RoundedCornerShape(16.dp),
