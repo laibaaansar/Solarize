@@ -1,8 +1,8 @@
 package no.uio.ifi.in2000.team39.data.map
 
-
 import android.content.Context
 import no.uio.ifi.in2000.team39.model.map.GeocodingResult
+import no.uio.ifi.in2000.team39.model.map.MapSettings
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.RasterLayer
 import javax.inject.Inject
@@ -16,9 +16,8 @@ class MapRepository @Inject constructor(
         return mapSearchDataSource.geocodeAddress(address)
     }
 
-    fun initializeMapStyle(style: Style, context: Context): MapLayers {
+    fun initializeMapStyle(style: Style, context: Context, mapSettings: MapSettings): MapLayers {
         val (osmLayer, esriLayer) = mapDataSource.setupRasterLayers(style)
-        //mapDataSource.setupMarkerLayer(style, context)
         return MapLayers(osmLayer, esriLayer)
     }
 

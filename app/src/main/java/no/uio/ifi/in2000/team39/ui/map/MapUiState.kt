@@ -11,7 +11,6 @@ data class MapUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val isOsmVisible: Boolean = true,
-    val zoom: Double = 0.0,
     val currentZoom: Double = 0.0,
     val fromSearch: Boolean = false,
     val cameraPosition: CameraPosition? = null,
