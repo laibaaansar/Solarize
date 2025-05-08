@@ -16,16 +16,29 @@ import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
 import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFactCard
 import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFactCardDeck
 import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingGraph
-
+import androidx.hilt.navigation.compose.hiltViewModel
+import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBar
+import no.uio.ifi.in2000.team39.ui.components.HomeDropdownMenu
+import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 
 @Composable
 fun ProdScreen(
     viewModel: ProdscreenViewModel,
-    navController: NavController
+    navController: NavController,
+    sharedHomeViewModel: SharedHomeViewModel = hiltViewModel()
+
 ) {
     val monthlyData by viewModel.monthlyCostData.collectAsState()
 
+    val homes by sharedHomeViewModel.homes.collectAsState()
+    val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
+
+
+    var dropdownOpen by remember { mutableStateOf(false) }
+
+
     LaunchedEffect(Unit) {
+        sharedHomeViewModel.loadHomes()
         viewModel.fetchCombinedSolarAndPriceData(
             lat = 59.91, lon = 10.75, year = 2025, area = "NO1"
         )
@@ -37,6 +50,27 @@ fun ProdScreen(
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
+        HomeSelectorBar(
+            currentHome = selectedHome?.address ?: "Velg bolig",
+            onClick = { dropdownOpen = true },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (dropdownOpen) {
+            HomeDropdownMenu(
+                expanded = dropdownOpen,
+                homes = homes,
+                onDismiss = { dropdownOpen = false },
+                onSelectHome = { home ->
+                    sharedHomeViewModel.selectHome(home)
+                    dropdownOpen = false
+                },
+                onAddHome = { /* Gå evt. til kartskjerm */ }
+            )
+        }
         Text("Energioversikt", style = MaterialTheme.typography.titleLarge)
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -79,12 +113,10 @@ fun ProdScreen(
 
         //FUNFACTS DECK HORISONTAL SWIPE
         Spacer(modifier = Modifier.height(8.dp))
-        Box(
-            modifier = Modifier
+
+            Column (modifier = Modifier
                 .fillMaxWidth()
-                .height(250.dp)
-        ) {
-            Column (){
+                .heightIn(min = 180.dp, max = 250.dp)){
                 FunFactCardDeck(viewModel)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("Dataene er hentet fra", style = MaterialTheme.typography.titleMedium)
@@ -107,4 +139,5 @@ fun ProdScreen(
                 //MonthlyDetailCard(monthlyData[index])
             //}
         //}
-    }
+
+

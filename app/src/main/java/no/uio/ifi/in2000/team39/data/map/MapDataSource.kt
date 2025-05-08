@@ -36,5 +36,6 @@ class MapDataSource @Inject constructor() {
 
         return Pair(osmLayer, esriLayer)
     }
+
 }
 
