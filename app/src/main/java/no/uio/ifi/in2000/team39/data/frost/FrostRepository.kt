@@ -5,34 +5,30 @@ import no.uio.ifi.in2000.team39.model.frost.Station
 import no.uio.ifi.in2000.team39.model.frost.Element
 import javax.inject.Inject
 
-
 class FrostRepository @Inject constructor(
-    private val dataSource : FrostDataSource
+    private val frostDataSource : FrostDataSource
 ) {
+    suspend fun fetchNearestStation(lat: Double, lon: Double): Station =
+        frostDataSource.getNearestStationIdResponse(lat, lon).data.first()
 
-    // Henter den første station id, kan endres når/om vi skal implementere polygon search
-    suspend fun getNearestStationId(lat:Double, lon : Double) : Station {
-        return dataSource.getNearestStationIdResponse(lat, lon).data.first()
-    }
-
-    suspend fun getWeatherObservation(
+    suspend fun fetchWeatherObservations(
         stationId: String,
-        elements: List<String>,
+        elementTypes: List<String>,
         startDate: String,
         endDate: String
-    ) : List<Observation> {
-        return dataSource.getWeatherObservationsResponse(stationId, elements, startDate, endDate).data
-    }
+    ): List<Observation> =
+        frostDataSource.getWeatherObservationsResponse(stationId, elementTypes, startDate, endDate).data
 
-    suspend fun getMonthlyWeatherData(
+    suspend fun calculateMonthlyWeatherAverages(
         stationId: String,
         startDate: String,
         endDate: String,
     ) : MutableMap<String, MutableList<Double>> {
 
-        val observationsResponse = dataSource.getWeatherObservationsResponse(
+        val elements = listOf("air_temperature", "snow_coverage_type", "cloud_area_fraction")
+        val observationsResponse = frostDataSource.getWeatherObservationsResponse(
             stationId,
-            listOf("mean(air_temperature P1M)", "mean(snow_coverage_type P1M)", "mean(cloud_area_fraction P1M)"),
+            elements,
             startDate,
             endDate
         ).data
@@ -40,7 +36,7 @@ class FrostRepository @Inject constructor(
         val monthlyDataSums = mutableMapOf<String, MutableList<Double>>()
         val monthlyDataCounts = mutableMapOf<String, MutableList<Int>>()
 
-        listOf("air_temperature", "snow_coverage_type", "cloud_area_fraction").forEach { element ->
+        elements.forEach { element ->
             monthlyDataSums[element] = MutableList(12) { 0.0 }
             monthlyDataCounts[element] = MutableList(12) { 0 }
         }
@@ -73,123 +69,35 @@ class FrostRepository @Inject constructor(
             }.toMutableList()
             monthlyAverages[elementType] = averages
         }
-
         return monthlyAverages
-
     }
 
-    suspend fun getMonthlySolarData(
+    suspend fun estimateMonthlySolarEnergy(
         stationId: String,
         startDate: String,
         endDate: String,
-        panelArea: Double,
-        panelEfficiency: Double,
+        solarPanelArea: Double,
+        solarPanelEfficiency: Double,
         systemLoss: Double,
-        radiationList: List<Double>
+        radiationData: List<Double>
     ) : List <Double> {
 
-        val weatherData = getMonthlyWeatherData(stationId, startDate, endDate)
-        val monthlyProduction = MutableList(12) { 0.0 }
+        val weatherData = calculateMonthlyWeatherAverages(stationId, startDate, endDate)
+        val temperatureCoefficient = -0.004
+        return List(12) { monthIndex ->
+            val monthlyRadiation = radiationData.getOrElse(monthIndex) { 0.0 }
+            val averageTemperature = checkNaN(weatherData["air_temperature"]?.getOrElse(monthIndex) { 6.0 }, 6.0)
+            val averageSnowCoverage = checkNaN(weatherData["snow_coverage_type"]?.getOrElse(monthIndex) { 0.2 }, 0.2)
 
-        for (monthIndex in 0..11) {
-            val averageMonthlyRadiation = radiationList.getOrNull(monthIndex) ?: 0.0 // kWh/m²/måned (gjennomsnitt over år)
-            val temperatureFromData = weatherData["air_temperature"]?.getOrNull(monthIndex)
-            val averageTemperature = if (temperatureFromData?.isNaN() == true || temperatureFromData == null) {
-                6.0
-            } else {
-                temperatureFromData
-            }
+            val temperatureAdjustment = 1 + temperatureCoefficient * (averageTemperature - 25)
+            val effectivePanelEfficiency = solarPanelEfficiency * temperatureAdjustment.coerceAtLeast(0.0)
+            val snowCoverageImpact = 1 - (averageSnowCoverage / 10.0)
 
-            val snowCoverageFromData = weatherData["snow_coverage_type"]?.getOrNull(monthIndex)
-            val averageSnowCoverage = if (snowCoverageFromData?.isNaN() == true || snowCoverageFromData == null) {
-                0.2
-            } else {
-                snowCoverageFromData
-            }
-
-            val cloudCoverageFromData = weatherData["cloud_area_fraction"]?.getOrNull(monthIndex)
-            val averageCloudCoverage = if (cloudCoverageFromData?.isNaN() == true || cloudCoverageFromData == null) {
-                0.0
-            } else {
-                cloudCoverageFromData
-            }
-
-
-            val temperatureCoefficient = -0.004
-            val panelTemperatureEffect = 1 + temperatureCoefficient * (averageTemperature - 25)
-            val adjustedPanelEfficiency = panelEfficiency * panelTemperatureEffect.coerceAtLeast(0.0)
-
-            // Reduksjon i produksjon på grunn av skydekke
-           // val cloudFactor = 1 - (averageCloudCoverage / 100.0) * 0.6
-
-            // Reduksjon i produksjon på grunn av snødekke
-            val snowFactor = 1 - (averageSnowCoverage / 10.0)
-
-            // Beregner gjennomsnittlig månedlig energiproduksjon i kWh
-            val averageMonthlyEnergy = averageMonthlyRadiation * // kWh/m²/måned
-                    panelArea *
-                    adjustedPanelEfficiency *
-                    (1 - systemLoss) *
-                    //cloudFactor.coerceAtLeast(0.0)
-                    snowFactor.coerceAtLeast(0.0)
-
-            monthlyProduction[monthIndex] = averageMonthlyEnergy
+            monthlyRadiation * solarPanelArea * effectivePanelEfficiency * (1 - systemLoss) * snowCoverageImpact.coerceAtLeast(0.0)
         }
-
-        return monthlyProduction
-
     }
 
-    suspend fun getYearlySolarProduction(
-        stationId: String,
-        startDate: String,
-        endDate: String,
-        panelArea: Double,
-        panelEfficiency: Double
-    ): Double {
-        val observations = dataSource.getWeatherObservationsResponse(
-            stationId,
-            listOf("mean(air_temperature P1M)", "mean(snow_coverage_type P1M)", "mean(cloud_area_fraction P1M)"),
-            startDate,
-            endDate
-        ).data
-
-        val airTemperatures = observations.flatMap { it.observations }
-            .filterIsInstance<Element.AirTemperature>()
-            .map { it.value }
-
-        val avgSnowCoverage = observations.flatMap { it.observations }
-            .filterIsInstance<Element.SnowCoverage>()
-            .map { it.value }
-            .takeIf { it.isNotEmpty() }
-            ?.average() ?: 0.0
-
-        val avgCloudCoverage = observations.flatMap { it.observations }
-            .filterIsInstance<Element.CloudAreaFraction>()
-            .map { it.value}
-            .takeIf { it.isNotEmpty() }
-            ?.average() ?: 0.0
-
-        //formel fra chatgpt
-        val avgSolarIrradiance = 3.5
-
-        val avgTemp = airTemperatures.takeIf { it.isNotEmpty() }?.average() ?: 10.0 // Anta 10°C hvis ingen data
-        // Juster for skydekke og snø
-        val cloudFactor = 1 - (avgCloudCoverage / 100) * 0.75 // Skydekke reduserer med opptil 75%
-        val snowFactor = 1 - (avgSnowCoverage / 100) * 0.90 // Snødekke reduserer med opptil 90%
-
-        // Antall dager i året
-        val daysInYear = 365.0
-
-
-        val adjustedEfficiency = panelEfficiency * (1 + (-0.004) * (avgTemp - 25))
-        val systemLossFactor = 0.86 // Fra PVGIS' loss = 14%
-
-        // Beregn årlig produksjon
-        val yearlyProduction = systemLossFactor * avgSolarIrradiance * adjustedEfficiency * panelArea * daysInYear * cloudFactor * snowFactor
-        return yearlyProduction
-    }
-
-
+    private fun checkNaN(value: Double?, defaultValue: Double): Double =
+        if (value == null || value.isNaN()) defaultValue else value
 }
 

@@ -10,7 +10,6 @@ import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.HomeDao
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.PVGISDao
 import no.uio.ifi.in2000.team39.model.databaseEntities.*
 import no.uio.ifi.in2000.team39.model.hks.HKSParams
-import no.uio.ifi.in2000.team39.model.hks.PowerPriceArea
 import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
 import javax.inject.Inject
 
@@ -45,7 +44,7 @@ class DatabaseRepository @Inject constructor(
                 angle = home.roofAngle.toInt(),
                 aspect = home.roofDirection.toIntOrNull() ?: 180
             )
-            val pvgisResponse = pvgisRepository.getSolarData(solarParamsForApi)
+            val pvgisResponse = pvgisRepository.fetchSolarData(solarParamsForApi)
             val outputs = pvgisResponse.outputs
             val roofArea = home.roofAreal
 
@@ -53,7 +52,7 @@ class DatabaseRepository @Inject constructor(
                 homeId = homeId,
                 latitude = home.latitude,
                 longitude = home.longitude,
-                yearlyProduction = outputs.totals.fixed.E_y * roofArea
+                yearlyProduction = outputs.totals.fixed.yearlyEnergyProduction * roofArea
             )
             val pvgisYearlyId = pvgisDao.insertPVGISData(pvgisYearlyData)
             Log.d("DatabaseRepository", "PVGIS Yearly ID: $pvgisYearlyId")
@@ -61,7 +60,7 @@ class DatabaseRepository @Inject constructor(
             val monthlyApiData = outputs.monthly.fixed
             val monthlyEntities = monthlyApiData.mapNotNull { monthlyEntry ->
                 val month = monthlyEntry.month
-                val monthlyProductionPerm2 = monthlyEntry.E_m ?: return@mapNotNull null
+                val monthlyProductionPerm2 = monthlyEntry.monthlyEnergyProduction ?: return@mapNotNull null
                 PVGISMonthlyDataEntity(
                     homeId = homeId,
                     pvgisDataId = pvgisYearlyId.toInt(),
@@ -93,19 +92,19 @@ class DatabaseRepository @Inject constructor(
                 aspect = home.roofDirection.toIntOrNull() ?: 180
             )
 
-            val station = frostRepository.getNearestStationId(home.latitude, home.longitude)
+            val station = frostRepository.fetchNearestStation(home.latitude, home.longitude)
 
-            val radiationList = pvgisRepository.getMonthlyRadiationData(solarParamsForApi)
+            val radiationList = pvgisRepository.fetchMonthlyRadiation(solarParamsForApi)
             Log.d("DatabaseRepository", "Verdien av radiationList etter API-kall: $radiationList")
 
-            val frostProduction = frostRepository.getMonthlySolarData(
+            val frostProduction = frostRepository.estimateMonthlySolarEnergy(
                 station.id,
                 startDate = "2024-01-01",
                 endDate = "2025-01-01",
-                panelArea = home.roofAreal,
-                panelEfficiency = 0.20,
+                solarPanelArea = home.roofAreal,
+                solarPanelEfficiency = 0.20,
                 systemLoss = 0.14,
-                radiationList = radiationList
+                radiationData = radiationList
             )
 
             Log.d("DatabaseRepository", "Verdien av frostProduction etter API-kall: $frostProduction")
@@ -115,9 +114,9 @@ class DatabaseRepository @Inject constructor(
                 homeId = homeId,
                 latitude = home.latitude,
                 longitude = home.longitude,
-                avgTemperature = 10.0, // TODO: Få faktiske verdier
-                avgSnowCoverage = 30.0, // TODO: Få faktiske verdier
-                avgCloudCoverage = 40.0, // TODO: Få faktiske verdier
+                avgTemperature = 10.0, // TODO: Få faktiske verdier, kan diskuteres om vi sløyfer
+                avgSnowCoverage = 30.0, // TODO: Få faktiske verdier, kan diskuteres om vi sløyfer
+                avgCloudCoverage = 40.0, // TODO: Få faktiske verdier, kan diskuteres om vi sløyfer
                 yearlyProduction = yearlyProduction
             )
             val frostYearlyId = frostDataDao.insertFrostData(frostData)
@@ -152,7 +151,7 @@ class DatabaseRepository @Inject constructor(
             Log.i("DatabaseRepository", "Henter strømpriser for $powerPriceArea da data mangler.")
             val hksParams = HKSParams(year = year.toString(), area = powerPriceArea)
             try {
-               val prices = hksRepository.getCalculatedMonthlyAveragePrices(hksParams)
+               val prices = hksRepository.calculateMonthlyAveragePrices(hksParams)
                 val monthlyEntities = prices.mapIndexed { index, monthlyProduction ->
                     val month = index + 1
                     HKSMonthlyDataEntity(

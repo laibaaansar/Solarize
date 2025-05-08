@@ -1,16 +1,14 @@
 package no.uio.ifi.in2000.team39.model.hks
 
-
-
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class HKSPriceData(
-    val NOK_per_kWh: Double,
-    val EUR_per_kWh: Double,
-    val EXR: Double,
-    val time_start: String,
-    val time_end: String
+    val NOK_per_kWh: Double ,
+    val EUR_per_kWh: Double = NOK_per_kWh / 10.0,
+    val EXR: Double ? = null,
+    val time_start: String? = null,
+    val time_end: String? = null
 )
 
 @Serializable

@@ -45,7 +45,7 @@ class ProdscreenViewModel @Inject constructor(
             try {
                 // 1. Fetch solar data
                 val solarParams = SolarParams(lat = lat, lon = lon)
-                val solarData = pvgisRepository.getSolarData(solarParams).outputs.monthly.fixed
+                val solarData = pvgisRepository.fetchSolarData(solarParams).outputs.monthly.fixed
 
                 // 2. Fetch price data (loop over all days in year)
                 val allPrices = mutableListOf<Pair<Int, Double>>() // Pair<month, price>
@@ -62,7 +62,7 @@ class ProdscreenViewModel @Inject constructor(
                             area = area
                         )
                         try {
-                            val prices = hksRepository.getElectricityPrices(params)
+                            val prices = hksRepository.fetchElectricityPrices(params)
                             Log.d("api","Gjort api kall, $prices" )
                             allPrices.addAll(prices.map { month to it.NOK_per_kWh })
                         } catch (_: Exception) {
@@ -79,7 +79,7 @@ class ProdscreenViewModel @Inject constructor(
                 // 4. Combine into MonthlyCostData
                 val combined = solarData.map { monthlyData ->
                     val month = monthlyData.month
-                    val energy = monthlyData.E_m
+                    val energy = monthlyData.monthlyEnergyProduction
                     val avgPrice = avgPricesPerMonth[month] ?: 0.0
                     val costEquivalent = energy * avgPrice
 

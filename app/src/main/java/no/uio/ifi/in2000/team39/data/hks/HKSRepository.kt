@@ -10,11 +10,11 @@ class HKSRepository @Inject constructor(
     private val dataSource: HKSDataSource
 ) {
 
-    suspend fun getElectricityPrices(params: HKSParams): List<HKSPriceData> {
+    suspend fun fetchElectricityPrices(params: HKSParams): List<HKSPriceData> {
         return dataSource.fetchElectricityPrices(params)
     }
 
-    suspend fun getCalculatedMonthlyAveragePrices(params: HKSParams): List<Double> {
+    suspend fun calculateMonthlyAveragePrices(params: HKSParams): List<Double> {
         val year = params.year.toInt()
 
         val monthlyPrices = MutableList(12) { mutableListOf<Double>() }
@@ -28,11 +28,8 @@ class HKSRepository @Inject constructor(
                     day = 10.toString(),
                     area = params.area
                 )
-                Log.d("api", "Sender dayParams: $dayParams")
                 try {
-                    val prices = getElectricityPrices(dayParams)
-                    Log.d("api", "Resultat $prices")
-                    Log.d("api", "Gjort api kall for $year-${"%02d".format(month)}-15")
+                    val prices = fetchElectricityPrices(dayParams)
                     prices.forEach { monthlyPrices[month - 1].add(it.NOK_per_kWh) }
                 } catch (e: Exception) {
                     Log.e("HKSRepository", "Feil ved henting av priser for $year-${"%02d".format(month)}-15}: ${e.message}")
