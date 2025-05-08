@@ -24,12 +24,14 @@ import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.model.map.SearchState
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
+import no.uio.ifi.in2000.team39.ui.components.LoadingScreen
 import org.maplibre.android.maps.MapView
 import no.uio.ifi.in2000.team39.ui.map.components.SearchBar
 import no.uio.ifi.in2000.team39.ui.map.components.MapViewComponent
 import no.uio.ifi.in2000.team39.ui.map.components.LayerToggleButton
 import no.uio.ifi.in2000.team39.ui.map.components.AddHouseButton
 import no.uio.ifi.in2000.team39.ui.map.components.AddressBottomSheet
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,125 +49,130 @@ fun MapScreen(
     var showBottomSheet by remember { mutableStateOf(false) }
     var showSuggestions by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        MapViewComponent(
-            mapViewModel = mapViewModel,
-            onMapClick = {
-                keyboardController?.hide()
-                showSuggestions = false
-            }
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.TopCenter)
-                .padding(16.dp)
-        ) {
-            SearchBar(
-                query = searchQuery,
-                onQueryChange = {
-                    searchQuery = it
-                    mapViewModel.fetchSuggestions(it)
-                    showSuggestions = true
-                },
-                onSearch = {
-                    if (searchQuery.isNotBlank()) {
-                        mapViewModel.searchAddress(searchQuery)
-                        keyboardController?.hide()
-                        showSuggestions = false
-                    }
-                },
-                searchState = uiState.searchState,
-                displayName = uiState.address
-            )
+    if (uiState.isLoading) {
+        LoadingScreen()
+    } else {
 
-            // Suggestions
-            if(showSuggestions) {
-                suggestions.takeIf { it.isNotEmpty() }?.let { list ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 30.dp)
-                            .background(
-                                Color.White.copy(alpha = 0.95f),
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                    ) {
-                        Column(modifier = Modifier.padding(8.dp)) {
-                            list.forEach { suggestion ->
-                                Text(
-                                    text = suggestion,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 4.dp)
-                                        .clickable {
-                                            searchQuery = suggestion
-                                            mapViewModel.searchAddress(suggestion)
-                                            showSuggestions = false
-                                            keyboardController?.hide()
-                                        }
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            AddHouseButton(
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                address = uiState.address,
-                onClick = {
-                    if (uiState.address.isNullOrBlank()) {
-                        coroutineScope.launch {
-                            snackbarHostState.showSnackbar("Mangler gyldig adresse")
-                        }
-                    } else {
-                        showBottomSheet = true
-                    }
+        Box(modifier = Modifier.fillMaxSize()) {
+            MapViewComponent(
+                mapViewModel = mapViewModel,
+                onMapClick = {
+                    keyboardController?.hide()
+                    showSuggestions = false
                 }
             )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            LayerToggleButton(
-                onClick = { mapViewModel.toggleLayer() },
-                modifier = Modifier.align(Alignment.End)
-                    .size(48.dp)
-            )
-        }
-
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter)
-        )
-
-        if (showBottomSheet) {
-            ModalBottomSheet(onDismissRequest = { showBottomSheet = false }) {
-                AddressBottomSheet(
-                    address = uiState.address,
-                    onSave = { takareal, vinkel, retning ->
-                        uiState.coordinates?.let { coordinates ->
-                            sharedHomeViewModel.saveNewHome(
-                                address = uiState.address ?: "",
-                                latitude = coordinates.latitude,
-                                longitude = coordinates.longitude,
-                                roofAreal = takareal,
-                                roofAngle = vinkel,
-                                roofDirection = retning
-                            )
-                            showBottomSheet = false
-                            coroutineScope.launch {
-                                snackbarHostState.showSnackbar("Bolig lagret!")
-                            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.TopCenter)
+                    .padding(16.dp)
+            ) {
+                SearchBar(
+                    query = searchQuery,
+                    onQueryChange = {
+                        searchQuery = it
+                        mapViewModel.fetchSuggestions(it)
+                        showSuggestions = true
+                    },
+                    onSearch = {
+                        if (searchQuery.isNotBlank()) {
+                            mapViewModel.searchAddress(searchQuery)
+                            keyboardController?.hide()
+                            showSuggestions = false
                         }
                     },
-                    onDismiss = {
-                        showBottomSheet = false
+                    searchState = uiState.searchState,
+                    displayName = uiState.address
+                )
+
+                // Suggestions
+                if (showSuggestions) {
+                    suggestions.takeIf { it.isNotEmpty() }?.let { list ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 30.dp)
+                                .background(
+                                    Color.White.copy(alpha = 0.95f),
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                        ) {
+                            Column(modifier = Modifier.padding(8.dp)) {
+                                list.forEach { suggestion ->
+                                    Text(
+                                        text = suggestion,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 4.dp)
+                                            .clickable {
+                                                searchQuery = suggestion
+                                                mapViewModel.searchAddress(suggestion)
+                                                showSuggestions = false
+                                                keyboardController?.hide()
+                                            }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                AddHouseButton(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    address = uiState.address,
+                    onClick = {
+                        if (uiState.address.isNullOrBlank()) {
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar("Mangler gyldig adresse")
+                            }
+                        } else {
+                            showBottomSheet = true
+                        }
                     }
                 )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                LayerToggleButton(
+                    onClick = { mapViewModel.toggleLayer() },
+                    modifier = Modifier.align(Alignment.End)
+                        .size(48.dp)
+                )
+            }
+
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+
+            if (showBottomSheet) {
+                ModalBottomSheet(onDismissRequest = { showBottomSheet = false }) {
+                    AddressBottomSheet(
+                        address = uiState.address,
+                        onSave = { takareal, vinkel, retning ->
+                            uiState.coordinates?.let { coordinates ->
+                                sharedHomeViewModel.saveNewHome(
+                                    address = uiState.address ?: "",
+                                    latitude = coordinates.latitude,
+                                    longitude = coordinates.longitude,
+                                    roofAreal = takareal,
+                                    roofAngle = vinkel,
+                                    roofDirection = retning
+                                )
+                                showBottomSheet = false
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar("Bolig lagret!")
+                                }
+                            }
+                        },
+                        onDismiss = {
+                            showBottomSheet = false
+                        }
+                    )
+                }
             }
         }
     }

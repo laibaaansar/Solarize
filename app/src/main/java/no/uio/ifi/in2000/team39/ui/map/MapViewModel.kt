@@ -93,6 +93,7 @@ class MapViewModel @Inject constructor(
 
 
     fun setMapLibreMap(map: MapLibreMap, context: Context) {
+        _uiState.update { it.copy(isLoading = true) }
         mapLibreMap = map
         setupMap(context)
     }
@@ -116,6 +117,7 @@ class MapViewModel @Inject constructor(
             setStyle(Style.Builder().fromUri("asset://map/empty.json")) { style ->
                 initializeMap(style, context)
                 initializeMarkerLayer(style, context)
+                _uiState.update { it.copy(isLoading = false) }
             }
         }
     }
@@ -143,7 +145,7 @@ class MapViewModel @Inject constructor(
 
 
     fun searchAddress(address: String) {
-        _uiState.update { it.copy(searchState = SearchState.Loading) }
+        _uiState.update { it.copy(isLoading = true, searchState = SearchState.Loading) }
 
         viewModelScope.launch {
             try {
@@ -152,12 +154,12 @@ class MapViewModel @Inject constructor(
                     handleSearchSuccess(result)
                 } else {
                     _uiState.update {
-                        it.copy(searchState = SearchState.Error("No results found"))
+                        it.copy(searchState = SearchState.Error("No results found"), isLoading = false)
                     }
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(searchState = SearchState.Error(e.message ?: "Unknown error"))
+                    it.copy(searchState = SearchState.Error(e.message ?: "Unknown error"), isLoading = false)
                 }
             }
         }
@@ -185,7 +187,8 @@ class MapViewModel @Inject constructor(
                 coordinates = location,
                 address = displayName,
                 fromSearch = true,
-                searchState = SearchState.Success(location)
+                searchState = SearchState.Success(location),
+                isLoading = false
             )
         }
 

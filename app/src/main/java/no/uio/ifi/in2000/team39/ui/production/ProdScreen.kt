@@ -20,6 +20,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBar
 import no.uio.ifi.in2000.team39.ui.components.HomeDropdownMenu
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
+import no.uio.ifi.in2000.team39.ui.components.LoadingScreen
 
 @Composable
 fun ProdScreen(
@@ -35,7 +36,7 @@ fun ProdScreen(
 
 
     var dropdownOpen by remember { mutableStateOf(false) }
-
+    val isLoading by viewModel.isLoading.collectAsState()
 
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
@@ -44,83 +45,87 @@ fun ProdScreen(
         selectedHome?.let { viewModel.loadDataForHome(it) } ?: viewModel.resetData()
     }
 
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp)
-    ) {
-        HomeSelectorBar(
-            currentHome = selectedHome?.address ?: "Velg bolig",
-            onClick = { dropdownOpen = true },
+    if (isLoading) {
+        LoadingScreen()
+    } else {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp)
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        if (dropdownOpen) {
-            HomeDropdownMenu(
-                expanded = dropdownOpen,
-                homes = homes,
-                onDismiss = { dropdownOpen = false },
-                onSelectHome = { home ->
-                    sharedHomeViewModel.selectHome(home)
-                    dropdownOpen = false
-                },
-                onAddHome = { /* Gå evt. til kartskjerm */ },
-                onDeleteHome = { homeToDelete ->
-                    sharedHomeViewModel.deleteHome(homeToDelete)
-                }
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(16.dp)
+        ) {
+            HomeSelectorBar(
+                currentHome = selectedHome?.address ?: "Velg bolig",
+                onClick = { dropdownOpen = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
             )
-        }
-        Text("Energioversikt", style = MaterialTheme.typography.titleLarge)
+            Spacer(modifier = Modifier.height(16.dp))
 
-        Spacer(modifier = Modifier.height(16.dp))
+            if (dropdownOpen) {
+                HomeDropdownMenu(
+                    expanded = dropdownOpen,
+                    homes = homes,
+                    onDismiss = { dropdownOpen = false },
+                    onSelectHome = { home ->
+                        sharedHomeViewModel.selectHome(home)
+                        dropdownOpen = false
+                    },
+                    onAddHome = { /* Gå evt. til kartskjerm */ },
+                    onDeleteHome = { homeToDelete ->
+                        sharedHomeViewModel.deleteHome(homeToDelete)
+                    }
+                )
+            }
+            Text("Energioversikt", style = MaterialTheme.typography.titleLarge)
 
-        // Summary stats
-        val yearlySavings = monthlyData.sumOf { it.costEquivalent }
-        val avgPrice = monthlyData.map { it.avgPrice }.takeIf { it.isNotEmpty() }?.average()
+            Spacer(modifier = Modifier.height(16.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            SmallStatCard("Snittpris", avgPrice?.let { "%.2f kr/kWh".format(it) } ?: "Laster…")
-            Spacer(modifier = Modifier.width(16.dp))
-            SmallStatCard("Årlig besparelse", "%.0f kr".format(yearlySavings))
-        }
+            // Summary stats
+            val yearlySavings = monthlyData.sumOf { it.costEquivalent }
+            val avgPrice = monthlyData.map { it.avgPrice }.takeIf { it.isNotEmpty() }?.average()
 
-        Spacer(modifier = Modifier.height(24.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                SmallStatCard("Snittpris", avgPrice?.let { "%.2f kr/kWh".format(it) } ?: "Laster…")
+                Spacer(modifier = Modifier.width(16.dp))
+                SmallStatCard("Årlig besparelse", "%.0f kr".format(yearlySavings))
+            }
 
-        // Clickable graph
-        Text("Besparelse per måned", style = MaterialTheme.typography.titleMedium)
-        Spacer(modifier = Modifier.height(8.dp))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(250.dp)
-        ) {
-            SavingGraph(data = monthlyData)
+            Spacer(modifier = Modifier.height(24.dp))
 
-            // Transparent overlay that captures taps
+            // Clickable graph
+            Text("Besparelse per måned", style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(8.dp))
             Box(
                 modifier = Modifier
-                    .matchParentSize()
-                    .clickable {
-                        println("Overlay clicked!")
-                        navController.navigate("savingGraphDetails")
-                    }
-            )
-        }
+                    .fillMaxWidth()
+                    .height(250.dp)
+            ) {
+                SavingGraph(data = monthlyData)
 
-        //FUNFACTS DECK HORISONTAL SWIPE
-        Spacer(modifier = Modifier.height(8.dp))
+                // Transparent overlay that captures taps
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clickable {
+                            println("Overlay clicked!")
+                            navController.navigate("savingGraphDetails")
+                        }
+                )
+            }
 
-            Column (modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 180.dp, max = 250.dp)){
+            //FUNFACTS DECK HORISONTAL SWIPE
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 180.dp, max = 250.dp)
+            ) {
                 FunFactCardDeck(viewModel)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("Dataene er hentet fra", style = MaterialTheme.typography.titleMedium)
@@ -131,6 +136,7 @@ fun ProdScreen(
 
 
     }
+}
 
         //
         //Spacer(modifier = Modifier.height(32.dp))

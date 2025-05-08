@@ -20,6 +20,7 @@ import no.uio.ifi.in2000.team39.ui.production.model.MonthlyCostData
 import javax.inject.Inject
 import java.util.*
 import androidx.lifecycle.AndroidViewModel
+import kotlinx.coroutines.flow.asStateFlow
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.DatabaseRepository
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
@@ -38,9 +39,15 @@ class ProdscreenViewModel @Inject constructor(
     private val _monthlyCostData = MutableStateFlow<List<MonthlyCostData>>(emptyList())
     val monthlyCostData: StateFlow<List<MonthlyCostData>> = _monthlyCostData
 
+    private val _isLoading = MutableStateFlow(true)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+
     fun loadDataForHome(home: Home) {
         viewModelScope.launch {
+            _isLoading.value = true
             try {
+
                 // Hent månedlig PVGIS-data fra databasen
                 val pvgisMonthlyDataEntities = databaseRepository.getAllMonthlyPVGISDataFromHomeID(home.id.toInt())
 
@@ -66,6 +73,9 @@ class ProdscreenViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.e("ProdscreenViewModel", "Feil ved henting av data fra database: ${e.message}")
                 _monthlyCostData.value = emptyList()
+            }
+            finally{
+                _isLoading.value = false
             }
         }
     }
