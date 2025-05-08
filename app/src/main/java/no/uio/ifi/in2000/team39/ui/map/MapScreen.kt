@@ -152,6 +152,9 @@ fun MapScreen(
                                 roofDirection = retning
                             )
                             showBottomSheet = false
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar("Bolig lagret!")
+                            }
                         }
                     },
                     onDismiss = {
