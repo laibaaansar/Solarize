@@ -103,10 +103,11 @@ fun AppNavigation() {
                 }
                 composable("userProfile") { backStackEntry ->
                     if (selectedIndex == 2) {
-                        UserProfileScreen()
+                        UserProfileScreen(sharedHomeViewModel = sharedHomeViewModel)
                     }
                 }
+
+            }
             }
         }
     }
-}

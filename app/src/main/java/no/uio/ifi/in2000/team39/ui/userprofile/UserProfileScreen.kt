@@ -31,7 +31,7 @@ import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBar
 
 
 @Composable
-fun UserProfileScreen(sharedHomeViewModel: SharedHomeViewModel = hiltViewModel()) {
+fun UserProfileScreen(sharedHomeViewModel: SharedHomeViewModel) {
     val homes by sharedHomeViewModel.homes.collectAsState()
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
 
