@@ -9,13 +9,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
 
 @Composable
-fun AnalysisSummaryCard(
+fun ProfitSummaryCard(
     navController: NavController,
-    savedAmount: Double // f.eks. 45.0
+    savedAmount: Double // hentet fra grafen
 ) {
     Card(
         modifier = Modifier

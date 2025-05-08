@@ -23,6 +23,8 @@ import no.uio.ifi.in2000.team39.ui.userprofile.UserProfileScreen
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.*
+import  no.uio.ifi.in2000.team39.ui.production.ProfitabilityScreen
+
 
 
 @Composable
@@ -93,7 +95,6 @@ fun AppNavigation() {
                     }
                 }
 
-                // Add this OUTSIDE the Crossfade tab condition
                 composable("savingGraphDetails") { backStackEntry ->
                     val parentEntry = remember(backStackEntry) {
                         navController.getBackStackEntry("production")
@@ -106,6 +107,16 @@ fun AppNavigation() {
                         UserProfileScreen(sharedHomeViewModel = sharedHomeViewModel)
                     }
                 }
+                composable("profitability") { backStackEntry ->
+                    val parentEntry = remember(backStackEntry) {
+                        navController.getBackStackEntry("production")
+                    }
+                    val prodViewModel: ProdscreenViewModel = hiltViewModel(parentEntry)
+                    ProfitabilityScreen(viewModel = prodViewModel, navController = navController)
+                }
+
+
+
 
             }
             }
