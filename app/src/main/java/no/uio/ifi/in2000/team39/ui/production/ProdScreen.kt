@@ -39,10 +39,11 @@ fun ProdScreen(
 
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
-        viewModel.fetchCombinedSolarAndPriceData(
-            lat = 59.91, lon = 10.75, year = 2025, area = "NO1"
-        )
     }
+    LaunchedEffect(selectedHome) {
+        selectedHome?.let { viewModel.loadDataForHome(it) } ?: viewModel.resetData()
+    }
+
 
     Column(
         modifier = Modifier

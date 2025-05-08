@@ -89,7 +89,7 @@ fun AppNavigation() {
                             navController.getBackStackEntry("production")
                         }
                         val prodViewModel: ProdscreenViewModel = hiltViewModel(parentEntry)
-                        ProdScreen(viewModel = prodViewModel, navController = navController)
+                        ProdScreen(viewModel = prodViewModel, navController = navController, sharedHomeViewModel = sharedHomeViewModel)
                     }
                 }
 

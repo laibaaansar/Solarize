@@ -1,12 +1,7 @@
 package no.uio.ifi.in2000.team39.data.map
 
-import android.content.Context
-import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.graphics.drawable.toBitmap
-import no.uio.ifi.in2000.team39.R
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.RasterLayer
-import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.android.style.sources.RasterSource
 import org.maplibre.android.style.sources.TileSet
 import javax.inject.Inject
