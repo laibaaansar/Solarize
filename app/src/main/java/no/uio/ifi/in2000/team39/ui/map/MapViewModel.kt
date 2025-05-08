@@ -1,6 +1,8 @@
 package no.uio.ifi.in2000.team39.ui.map
 
 import android.content.Context
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -9,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team39.R
 import no.uio.ifi.in2000.team39.data.map.MapLayers
 import no.uio.ifi.in2000.team39.data.map.MapRepository
 import no.uio.ifi.in2000.team39.model.map.GeocodingResult
@@ -19,9 +22,16 @@ import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.layers.Property.ICON_ANCHOR_BOTTOM
 import org.maplibre.android.style.layers.Property.NONE
 import org.maplibre.android.style.layers.Property.VISIBLE
+import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
+import org.maplibre.android.style.layers.PropertyFactory.iconAnchor
+import org.maplibre.android.style.layers.PropertyFactory.iconIgnorePlacement
+import org.maplibre.android.style.layers.PropertyFactory.iconImage
+import org.maplibre.android.style.layers.PropertyFactory.iconOffset
 import org.maplibre.android.style.layers.PropertyFactory.visibility
+import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import javax.inject.Inject
 
@@ -32,15 +42,58 @@ class MapViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(MapUiState())
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
+    private val _suggestions = MutableStateFlow<List<String>>(emptyList())
+    val suggestions: StateFlow<List<String>> = _suggestions.asStateFlow()
 
     val mapSettings = MapSettings()
 
     private var _mapLayers: MapLayers? = null
     private var mapLibreMap: MapLibreMap? = null
 
+    private fun initializeMarkerLayer(style: Style, context: Context) {
+        val markerSource = GeoJsonSource("marker-source")
+        val markerLayer = SymbolLayer("marker-layer", "marker-source").withProperties(
+            iconImage("marker-icon"),
+            iconAllowOverlap(true),
+            iconIgnorePlacement(true),
+            iconAnchor(ICON_ANCHOR_BOTTOM),
+            iconOffset(arrayOf(0f, -15f))
+        )
+
+        style.addSource(markerSource)
+        style.addLayer(markerLayer)
+
+        AppCompatResources.getDrawable(context, R.drawable.location)?.let { drawable ->
+            val bitmap = drawable.toBitmap(width = 48, height = 48)
+            style.addImage("marker-icon", bitmap)
+        }
+    }
+
+
+    fun fetchSuggestions(query: String) {
+        viewModelScope.launch {
+            if (query.isBlank()) {
+                _suggestions.value = emptyList()
+                return@launch
+            }
+
+            try {
+                val results = mapRepository.getSuggestions(query)
+                _suggestions.value = results
+
+                android.util.Log.d("MapViewModel", "Received suggestions: $results")
+                _suggestions.value = results
+            } catch (e: Exception) {
+                _suggestions.value = emptyList()
+            }
+        }
+    }
+
+
 
 
     fun setMapLibreMap(map: MapLibreMap, context: Context) {
+        _uiState.update { it.copy(isLoading = true) }
         mapLibreMap = map
         setupMap(context)
     }
@@ -60,13 +113,11 @@ class MapViewModel @Inject constructor(
                     currentState.copy(cameraPosition = cameraPosition)
                 }
             }
-                    addOnMapClickListener { point ->
-                setTappedLocation(point.latitude, point.longitude)
-                true
-            }
 
             setStyle(Style.Builder().fromUri("asset://map/empty.json")) { style ->
                 initializeMap(style, context)
+                initializeMarkerLayer(style, context)
+                _uiState.update { it.copy(isLoading = false) }
             }
         }
     }
@@ -92,19 +143,9 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    fun setTappedLocation(lat: Double, lng: Double) {
-        val newCoordinates = LatLng(lat, lng)
-        _uiState.update {
-            it.copy(
-                coordinates = newCoordinates,
-                fromSearch = false
-            )
-        }
-        updateMarker()
-    }
 
     fun searchAddress(address: String) {
-        _uiState.update { it.copy(searchState = SearchState.Loading) }
+        _uiState.update { it.copy(isLoading = true, searchState = SearchState.Loading) }
 
         viewModelScope.launch {
             try {
@@ -113,12 +154,12 @@ class MapViewModel @Inject constructor(
                     handleSearchSuccess(result)
                 } else {
                     _uiState.update {
-                        it.copy(searchState = SearchState.Error("No results found"))
+                        it.copy(searchState = SearchState.Error("No results found"), isLoading = false)
                     }
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(searchState = SearchState.Error(e.message ?: "Unknown error"))
+                    it.copy(searchState = SearchState.Error(e.message ?: "Unknown error"), isLoading = false)
                 }
             }
         }
@@ -146,7 +187,8 @@ class MapViewModel @Inject constructor(
                 coordinates = location,
                 address = displayName,
                 fromSearch = true,
-                searchState = SearchState.Success(location)
+                searchState = SearchState.Success(location),
+                isLoading = false
             )
         }
 

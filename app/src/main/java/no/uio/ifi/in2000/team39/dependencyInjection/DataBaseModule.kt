@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team39.dependencyInjection
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.Room.databaseBuilder
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -30,11 +31,14 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase {
-        return Room.databaseBuilder(
+        return databaseBuilder(
             context,
             AppDatabase::class.java,
             "wattWise_database"
-        ).build()
+
+        )
+            .fallbackToDestructiveMigration(false)
+            .build()
     }
 
     @Provides

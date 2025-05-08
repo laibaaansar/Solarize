@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -17,17 +18,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
+import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 
 
 @Composable
 fun HomeSelectorBar(
     currentHome: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier : Modifier
 ) {
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .height(56.dp),
         color = Color(0xFFEFF3F4)
     ) {
@@ -69,10 +70,11 @@ fun HomeSelectorBar(
 @Composable
 fun HomeDropdownMenu(
     expanded: Boolean,
-    homes: List<String>, // TODO: Bytt til List<Home> når det er klart. Det er boliger som er lagt til
+    homes: List<Home>,
     onDismiss: () -> Unit,
-    onSelectHome: (String) -> Unit, // TODO: Bytt til onSelectHome(Home)
-    onAddHome: () -> Unit
+    onSelectHome: (Home) -> Unit,
+    onAddHome: () -> Unit,
+    onDeleteHome: (Home) -> Unit //fjerne bolig
 ) {
     DropdownMenu(
         expanded = expanded,
@@ -81,13 +83,35 @@ fun HomeDropdownMenu(
     ) {
         homes.forEach { home ->
             DropdownMenuItem(
-                text = { Text(home) },
-                onClick = {
-                    onSelectHome(home)
-                    onDismiss()
+                text = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    {
+                        Text(
+                            text = home.address,
+                    modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = {
+                            onDeleteHome(home)
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Slett bolig"
+                        )
+                    }
                 }
-            )
+        },
+        onClick = {
+            onSelectHome(home)
+            onDismiss()
         }
+        )
+    }
 
         HorizontalDivider()
 
@@ -109,6 +133,8 @@ fun HomeDropdownMenu(
         )
     }
 }
+
+/*
 @Preview(showBackground = true)
 @Composable
 fun HomeSelectorWithDropdownPreview() {
@@ -118,7 +144,10 @@ fun HomeSelectorWithDropdownPreview() {
     Column {
         HomeSelectorBar(
             currentHome = selectedHome,
-            onClick = { showDropdown = !showDropdown }
+            onClick = { showDropdown = !showDropdown },
+                    modifier = Modifier
+                    .fillMaxWidth()
+                .weight(0.2f) // Større bar øverst
         )
 
         HomeDropdownMenu(
@@ -130,3 +159,4 @@ fun HomeSelectorWithDropdownPreview() {
         )
     }
 }
+*/

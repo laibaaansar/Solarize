@@ -22,7 +22,7 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "no.uio.ifi.in2000.team39.HiltTestRunner"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -47,7 +47,7 @@ android {
 }
 
 dependencies {
-    implementation ("com.github.PhilJay:MPAndroidChart:v3.1.0")
+    implementation (libs.mpandroidchart)
 
     implementation(libs.vico.compose)
     implementation(libs.vico.compose.m2)
@@ -80,6 +80,7 @@ dependencies {
     implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.kotlinx.serialization.json)
+    testImplementation(libs.ktor.client.mock)
 
 
     // MapLibre
@@ -119,6 +120,9 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
+    testImplementation(libs.mockk)
+
+
     // Dagger Hilt
 
     implementation(libs.dagger.hilt.android)
@@ -129,5 +133,5 @@ dependencies {
     androidTestImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.android.compiler)
 
-
+    implementation(libs.slf4j.simple)
 }

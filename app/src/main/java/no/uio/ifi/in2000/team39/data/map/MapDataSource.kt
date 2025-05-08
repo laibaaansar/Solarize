@@ -1,12 +1,7 @@
 package no.uio.ifi.in2000.team39.data.map
 
-import android.content.Context
-import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.graphics.drawable.toBitmap
-import no.uio.ifi.in2000.team39.R
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.RasterLayer
-import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.android.style.sources.RasterSource
 import org.maplibre.android.style.sources.TileSet
 import javax.inject.Inject
@@ -36,22 +31,6 @@ class MapDataSource @Inject constructor() {
 
         return Pair(osmLayer, esriLayer)
     }
-/*
-    fun setupMarkerLayer(style: Style, context: Context) {
-        val markerSource = GeoJsonSource("marker-source")
-        val markerLayer = SymbolLayer("marker-layer", "marker-source").withProperties(
-            iconImage("marker-icon"),
-            iconAllowOverlap(true),
-            iconIgnorePlacement(true)
-        )
 
-        style.addSource(markerSource)
-        style.addLayer(markerLayer)
-
-        AppCompatResources.getDrawable(context, R.drawable.location)?.let { drawable ->
-            val bitmap = drawable.toBitmap(width = 96, height = 96)
-            style.addImage("marker-icon", bitmap)
-        }
-    } */
 }
 

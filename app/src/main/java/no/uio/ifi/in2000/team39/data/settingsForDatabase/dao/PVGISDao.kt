@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team39.data.settingsForDatabase.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -23,4 +24,7 @@ interface PVGISDao {
 
     @Query("SELECT * FROM pvgis_monthly_data_table WHERE parentLatitude = :lat AND parentLongitude = :lon")
     suspend fun getMonthlyPVGISDataForCoordinates(lat: Double, lon: Double): List<PVGISMonthlyDataEntity>
+
+    @Query("SELECT * FROM pvgis_monthly_data_table WHERE homeId = :homeId")
+    suspend fun getMonthlyPVGISDataFromHomeId(homeId: Int): List<PVGISMonthlyDataEntity>
 }

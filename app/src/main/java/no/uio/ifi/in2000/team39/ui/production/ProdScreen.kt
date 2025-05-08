@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team39.ui.production
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -22,25 +21,27 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import no.uio.ifi.in2000.team39.ui.production.charts.SavingGraph
+import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingGraph
 import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
+import androidx.hilt.navigation.compose.hiltViewModel
 import no.uio.ifi.in2000.team39.R
+import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 
 
 @Composable
 fun ProdScreen(
-    viewModel: ProdscreenViewModel,
+    viewModel: ProdscreenViewModel = hiltViewModel(),
+    sharedHomeViewModel: SharedHomeViewModel = hiltViewModel(),
     navController: NavController
 ) {
     val monthlyData by viewModel.monthlyCostData.collectAsState()
+    val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
 
-    LaunchedEffect(Unit) {
-        viewModel.fetchCombinedSolarAndPriceData(
-            lat = 59.91, lon = 10.75, year = 2025, area = "NO1"
-        )
+    LaunchedEffect(selectedHome) {
+        selectedHome?.let { viewModel.loadDataForHome(it) } ?: viewModel.resetData()
     }
 
     Column(
