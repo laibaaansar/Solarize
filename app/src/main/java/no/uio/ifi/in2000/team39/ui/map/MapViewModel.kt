@@ -1,7 +1,6 @@
 package no.uio.ifi.in2000.team39.ui.map
 
 import android.content.Context
-import android.widget.Toast
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.ViewModel
@@ -143,6 +142,7 @@ class MapViewModel @Inject constructor(
         }
     }
 
+    // Clears the current snackbar message
     fun clearSnackbarMessage() {
         _snackbarMessage.value = null
     }
@@ -163,6 +163,7 @@ class MapViewModel @Inject constructor(
         }
     }
 
+    // Handles the address search and updates the UI state accordingly
     fun searchAddress(address: String) {
         _uiState.update { it.copy(isLoading = true, searchState = SearchState.Loading) }
 
@@ -184,15 +185,30 @@ class MapViewModel @Inject constructor(
         }
     }
 
+    // Handles successful address search results, updating map and marker
     private fun handleSearchSuccess(result: GeocodingResult) {
         val lat = result.lat.toDoubleOrNull() ?: 0.0
         val lon = result.lon.toDoubleOrNull() ?: 0.0
         val location = LatLng(lat, lon)
 
+        // Build the address more reliably
+        val displayName = result.displayName ?: buildString {
+            result.address?.let { addr ->
+                listOfNotNull(
+                    addr.road,
+                    addr.house_number,
+                    addr.postcode,
+                    addr.city ?: addr.town ?: addr.village,
+                    addr.county
+                ).joinTo(this, ", ")
+            }
+        }.ifBlank { "Unknown location" }
+
+        // Update the UI state
         _uiState.update {
             it.copy(
                 coordinates = location,
-                address = result.displayName ?: "Unknown location",
+                address = displayName,
                 fromSearch = true,
                 searchState = SearchState.Success(location),
                 isLoading = false
@@ -200,6 +216,7 @@ class MapViewModel @Inject constructor(
         }
 
         moveToLocation(location)
+        updateMarker()
     }
 
     private fun moveToLocation(latLng: LatLng) {
@@ -209,5 +226,26 @@ class MapViewModel @Inject constructor(
             .build()
         _uiState.update { it.copy(cameraPosition = newCameraPosition) }
         mapLibreMap?.animateCamera(CameraUpdateFactory.newCameraPosition(newCameraPosition))
+    }
+
+    private fun updateMarker() {
+        getMarkerGeoJson()?.let { geoJson ->
+            mapLibreMap?.getStyle()?.getSourceAs<GeoJsonSource>("marker-source")?.setGeoJson(geoJson)
+        }
+    }
+
+    // Generates the GeoJSON representation for the current marker position
+    private fun getMarkerGeoJson(): String? {
+        return uiState.value.coordinates?.let {
+            """
+        {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [${it.longitude}, ${it.latitude}]
+            }
+        }
+        """.trimIndent()
+        }
     }
 }
