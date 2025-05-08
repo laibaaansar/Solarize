@@ -69,7 +69,10 @@ fun ProdScreen(
                     sharedHomeViewModel.selectHome(home)
                     dropdownOpen = false
                 },
-                onAddHome = { /* Gå evt. til kartskjerm */ }
+                onAddHome = { /* Gå evt. til kartskjerm */ },
+                onDeleteHome = { homeToDelete ->
+                    sharedHomeViewModel.deleteHome(homeToDelete)
+                }
             )
         }
         Text("Energioversikt", style = MaterialTheme.typography.titleLarge)

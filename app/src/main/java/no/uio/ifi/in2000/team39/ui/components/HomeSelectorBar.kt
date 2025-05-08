@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -69,10 +70,11 @@ fun HomeSelectorBar(
 @Composable
 fun HomeDropdownMenu(
     expanded: Boolean,
-    homes: List<Home>, // TODO: Bytt til List<Home> når det er klart. Det er boliger som er lagt til
+    homes: List<Home>,
     onDismiss: () -> Unit,
-    onSelectHome: (Home) -> Unit, // TODO: Bytt til onSelectHome(Home)
-    onAddHome: () -> Unit
+    onSelectHome: (Home) -> Unit,
+    onAddHome: () -> Unit,
+    onDeleteHome: (Home) -> Unit //fjerne bolig
 ) {
     DropdownMenu(
         expanded = expanded,
@@ -81,13 +83,35 @@ fun HomeDropdownMenu(
     ) {
         homes.forEach { home ->
             DropdownMenuItem(
-                text = { Text(home.address) },
-                onClick = {
-                    onSelectHome(home)
-                    onDismiss()
+                text = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    {
+                        Text(
+                            text = home.address,
+                    modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = {
+                            onDeleteHome(home)
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Slett bolig"
+                        )
+                    }
                 }
-            )
+        },
+        onClick = {
+            onSelectHome(home)
+            onDismiss()
         }
+        )
+    }
 
         HorizontalDivider()
 

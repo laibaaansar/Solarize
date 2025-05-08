@@ -94,7 +94,10 @@ fun UserProfileScreen(sharedHomeViewModel: SharedHomeViewModel,
                     sharedHomeViewModel.selectHome(selected)
                 }
             },
-            onAddHome = { /* Naviger evt. til kartskjerm */ }
+            onAddHome = { /* Naviger evt. til kartskjerm */ },
+            onDeleteHome = { homeToDelete ->
+                sharedHomeViewModel.deleteHome(homeToDelete)
+            }
         )
     }
 }

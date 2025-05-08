@@ -82,4 +82,22 @@ class SharedHomeViewModel @Inject constructor(
             _selectedHome.value = updatedHomes.last()
         }
     }
+
+    fun deleteHome(home: Home) {
+        viewModelScope.launch {
+            //slett bolig fra databasen
+            homeRepo.deleteHome(home)
+
+            // Last oppdatert liste
+            val updatedHomes = homeRepo.getAllHomes()
+            _homes.value = updatedHomes
+
+            // Nullstill valgt bolig hvis den ble slettet
+            if (_selectedHome.value?.id == home.id) {
+                _selectedHome.value = updatedHomes.lastOrNull()
+            }
+        }
+    }
+
+
 }
