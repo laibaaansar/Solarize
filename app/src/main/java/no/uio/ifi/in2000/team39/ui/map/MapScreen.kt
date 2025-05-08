@@ -40,12 +40,14 @@ fun MapScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     var showBottomSheet by remember { mutableStateOf(false) }
+    var showSuggestions by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         MapViewComponent(
             mapViewModel = mapViewModel,
-            onMapLongClick = { lat, lng ->
-                mapViewModel.setTappedLocation(lat, lng)
+            onMapClick = {
+                keyboardController?.hide()
+                showSuggestions = false
             }
         )
         Column(
@@ -59,11 +61,13 @@ fun MapScreen(
                 onQueryChange = {
                     searchQuery = it
                     mapViewModel.fetchSuggestions(it)
+                    showSuggestions = true
                 },
                 onSearch = {
                     if (searchQuery.isNotBlank()) {
                         mapViewModel.searchAddress(searchQuery)
                         keyboardController?.hide()
+                        showSuggestions = false
                     }
                 },
                 searchState = uiState.searchState,
@@ -71,26 +75,32 @@ fun MapScreen(
             )
 
             // Suggestions
-            suggestions.takeIf { it.isNotEmpty() }?.let { list ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 30.dp)
-                        .background(Color.White.copy(alpha = 0.95f), shape = RoundedCornerShape(12.dp))
-                ) {
-                    Column(modifier = Modifier.padding(8.dp)) {
-                        list.forEach { suggestion ->
-                            Text(
-                                text = suggestion,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 4.dp)
-                                    .clickable {
-                                        searchQuery = suggestion
-                                        mapViewModel.searchAddress(suggestion)
-                                        keyboardController?.hide()
-                                    }
+            if(showSuggestions) {
+                suggestions.takeIf { it.isNotEmpty() }?.let { list ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 30.dp)
+                            .background(
+                                Color.White.copy(alpha = 0.95f),
+                                shape = RoundedCornerShape(12.dp)
                             )
+                    ) {
+                        Column(modifier = Modifier.padding(8.dp)) {
+                            list.forEach { suggestion ->
+                                Text(
+                                    text = suggestion,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 4.dp)
+                                        .clickable {
+                                            searchQuery = suggestion
+                                            mapViewModel.searchAddress(suggestion)
+                                            showSuggestions = false
+                                            keyboardController?.hide()
+                                        }
+                                )
+                            }
                         }
                     }
                 }
@@ -239,7 +249,7 @@ private fun SearchBar(
 @Composable
 private fun MapViewComponent(
     mapViewModel: MapViewModel,
-    onMapLongClick: (Double, Double) -> Unit
+    onMapClick: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -248,12 +258,10 @@ private fun MapViewComponent(
             onCreate(null)
             getMapAsync { map ->
                 mapViewModel.setMapLibreMap(map, context)
-                map.addOnMapLongClickListener { point ->
-                    android.util.Log.d("MapScreen", "Long click på kartet: lat=${point.latitude}, lon=${point.longitude}")
-                    onMapLongClick(point.latitude, point.longitude)
+                map.addOnMapClickListener { _ ->
+                    onMapClick()
                     true
                 }
-                map.addOnMapClickListener { false }
             }
         }
     }
