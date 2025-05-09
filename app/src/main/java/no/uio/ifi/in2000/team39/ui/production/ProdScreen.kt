@@ -92,7 +92,7 @@ fun ProdScreen(
                 )
             }
 //tilpasses for å passe under huset i bakgrunnsbilde
-            Spacer(modifier = Modifier.height(240.dp))
+            Spacer(modifier = Modifier.height(260.dp))
 
 
             // Clickable graph
