@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-05-03T14:31:06.300106Z">
+        <DropdownSelection timestamp="2025-05-09T16:27:45.565111100Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="PhysicalDevice" identifier="serial=RF8N6244SRZ" />
+              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\fatim\.android\avd\Resizable_Experimental_API_Baklava_2.avd" />
             </handle>
           </Target>
         </DropdownSelection>

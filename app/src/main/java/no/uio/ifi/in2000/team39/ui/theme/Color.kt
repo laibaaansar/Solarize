@@ -12,5 +12,5 @@ val Pink40 = Color(0xFF7D5260)
 
 //farger for appen:
 val OrangePrimary = Color(0xFFFF9800) // Hovedoransje
-val OrangeLight = Color(0xFFFFF3E0)   // Lys bakgrunn
+val OrangeLight = Color(0xFFF5D58B)   // Lys bakgrunn
 val OrangeDark = Color(0xFFEF6C00)    // Mørk oransje for tekst// Fremdriftslinje / prosent
