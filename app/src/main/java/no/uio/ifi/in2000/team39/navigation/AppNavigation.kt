@@ -20,9 +20,6 @@ import no.uio.ifi.in2000.team39.ui.production.ProdScreen
 import no.uio.ifi.in2000.team39.ui.production.ProdscreenViewModel
 import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingGraphDetailScreen
 import no.uio.ifi.in2000.team39.ui.userprofile.UserProfileScreen
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.*
 import  no.uio.ifi.in2000.team39.ui.production.ProfitabilityScreen
 
 
