@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import no.uio.ifi.in2000.team39.R
+import no.uio.ifi.in2000.team39.ui.theme.BrownText
 
 @Composable
 fun ProfitabilityScreen(
@@ -171,14 +172,14 @@ fun ProfitabilityScreen(
                 onClick = { /* lenke til støtteordning */ },
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Les om Enova støtte")
+                Text("Les om Enova støtte", color = BrownText)
             }
 
             OutlinedButton(
                 onClick = { /* lenke til info */ },
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Les mer om solceller")
+                Text("Les mer om solceller", color = BrownText)
             }
         }
 
@@ -188,7 +189,7 @@ fun ProfitabilityScreen(
         if (showInfo) {
             AlertDialog(
                 onDismissRequest = { showInfo = false },
-                title = { Text("Hva betyr det å sende strøm tilbake?") },
+                title = { Text("Hva betyr det å sende strøm tilbake?", color = BrownText) },
                 text = {
                     Text(
                         "Hvis du produserer mer strøm enn du bruker (f.eks. på solrike dager), " +
@@ -196,12 +197,13 @@ fun ProfitabilityScreen(
                                 "• Ha et solcelleanlegg koblet til strømnettet\n" +
                                 "• Inngå en plusskunde-avtale med nettselskapet\n" +
                                 "• Ha en digital (AMS) strømmåler\n\n" +
-                                "Da får du betalt for strømmen du deler, og kan få støtte fra Enova (opptil 27 500 kr)."
+                                "Da får du betalt for strømmen du deler, og kan få støtte fra Enova (opptil 27 500 kr).",
+                        color = BrownText
                     )
                 },
                 confirmButton = {
                     TextButton(onClick = { showInfo = false }) {
-                        Text("Skjønner")
+                        Text("Skjønner", color = BrownText)
                     }
                 }
             )
@@ -236,21 +238,18 @@ private fun ResultRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (isHighlighted)
-                    MaterialTheme.colorScheme.primary
-                else
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                color = BrownText
             )
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = BrownText
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                color = BrownText
             )
         }
     }

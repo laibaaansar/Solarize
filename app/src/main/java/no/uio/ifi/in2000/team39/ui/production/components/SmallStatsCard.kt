@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import no.uio.ifi.in2000.team39.ui.theme.BrownText
 
 
 @Composable
@@ -31,8 +32,8 @@ fun SmallStatCard(title: String, value: String) {
                 .padding(12.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            Text(title, style = MaterialTheme.typography.bodySmall)
-            Text(value, style = MaterialTheme.typography.titleMedium)
+            Text(title, style = MaterialTheme.typography.bodySmall, color = BrownText)
+            Text(value, style = MaterialTheme.typography.titleMedium, color = BrownText)
         }
     }
 }

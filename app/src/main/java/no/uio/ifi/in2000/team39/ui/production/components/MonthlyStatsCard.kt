@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team39.ui.production.model.MonthlyCostData
+import no.uio.ifi.in2000.team39.ui.theme.BrownText
 
 @Composable
 fun MonthlyDetailCard(data: MonthlyCostData) {
@@ -38,12 +39,12 @@ fun MonthlyDetailCard(data: MonthlyCostData) {
                 "Januar", "Februar", "Mars", "April", "Mai", "Juni",
                 "Juli", "August", "September", "Oktober", "November", "Desember"
             )
-            Text(monthNames[data.month - 1])
+            Text(monthNames[data.month - 1],color = BrownText)
 
             Column(horizontalAlignment = Alignment.End) {
-                Text("${"%.1f".format(data.energyProduced)} kWh")
-                Text("${"%.2f".format(data.avgPrice)} kr/kWh")
-                Text("${"%.0f".format(data.costEquivalent)} kr spart")
+                Text("${"%.1f".format(data.energyProduced)} kWh", color = BrownText)
+                Text("${"%.2f".format(data.avgPrice)} kr/kWh", color = BrownText)
+                Text("${"%.0f".format(data.costEquivalent)} kr spart", color = BrownText)
             }
         }
     }

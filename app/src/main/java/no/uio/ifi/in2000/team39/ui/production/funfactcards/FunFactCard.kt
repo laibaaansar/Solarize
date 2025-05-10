@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import no.uio.ifi.in2000.team39.ui.theme.BrownText
 
 @Composable
 fun FunFactCard(title: String, fact: String) {
@@ -27,9 +28,9 @@ fun FunFactCard(title: String, fact: String) {
         colors = CardDefaults.cardColors(containerColor = Color(0xFFE0F7FA))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF625b71))
+            Text(text = title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = BrownText)
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = fact, fontSize = 14.sp, color = Color(0xFF625b71))
+            Text(text = fact, fontSize = 14.sp, color = BrownText)
         }
     }
 }
