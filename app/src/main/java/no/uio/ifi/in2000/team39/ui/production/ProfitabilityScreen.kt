@@ -1,13 +1,11 @@
 package no.uio.ifi.in2000.team39.ui.production
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,6 +28,11 @@ fun ProfitabilityScreen(
     // henter direkte fra grafen og displayer
     val yearlySavings by viewModel.monthlyCostData.collectAsState().let {
         derivedStateOf { it.value.sumOf { item -> item.costEquivalent } }
+    }
+
+    // henter årlig innkommende energi fra viewmodel som henter fra pvgis...
+    val yearlyProduction by viewModel.monthlyCostData.collectAsState().let {
+        derivedStateOf { it.value.sumOf { month -> month.energyProduced } }
     }
 
     // om du sender overskuddsstrøm tilbake til strømnettet eller ikke
@@ -120,7 +123,7 @@ fun ProfitabilityScreen(
         ResultRow(
             iconRes = painterResource(id = R.drawable.sun),
             title = "Forventet årlig produksjon",
-            value = "6600 kWh/år",
+            value = "${yearlyProduction.toInt()} kWh/år",
             subtitle = "Basert på din lokasjon"
         )
 
@@ -164,26 +167,6 @@ fun ProfitabilityScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Button(
-                onClick = { /* lenke til støtteordning */ },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Les om Enova støtte", color = BrownText)
-            }
-
-            OutlinedButton(
-                onClick = { /* lenke til info */ },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Les mer om solceller", color = BrownText)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
 
         // Popup forklaring
         if (showInfo) {

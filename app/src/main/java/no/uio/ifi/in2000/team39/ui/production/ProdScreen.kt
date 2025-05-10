@@ -31,7 +31,6 @@ import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 import no.uio.ifi.in2000.team39.ui.production.components.ProfitSummaryCard
 import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBar
 import no.uio.ifi.in2000.team39.ui.components.HomeDropdownMenu
-import no.uio.ifi.in2000.team39.ui.theme.BrownText
 
 @Composable
 fun ProdScreen(
@@ -59,10 +58,7 @@ fun ProdScreen(
             painter = painterResource(id = R.drawable.background_house),
             contentDescription = "Bakgrunn med hus",
             contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .height(380.dp)
-                .align(Alignment.TopCenter)
+            modifier = Modifier.fillMaxSize()
         )
 
         Column(
@@ -100,10 +96,7 @@ fun ProdScreen(
 
 
             // Clickable graph
-            Text("Besparelse per måned",
-                style = MaterialTheme.typography.titleMedium,
-                color = BrownText
-            )
+            Text("Besparelse per måned", style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(8.dp))
             Box(
                 modifier = Modifier
@@ -123,10 +116,7 @@ fun ProdScreen(
             }
 
             Spacer(modifier = Modifier.height(32.dp))
-            Text("Energioversikt",
-                style = MaterialTheme.typography.titleLarge,
-                        color = BrownText
-            )
+            Text("Energioversikt", style = MaterialTheme.typography.titleLarge)
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -148,30 +138,19 @@ fun ProdScreen(
                 savedAmount = yearlySavings
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { navController.navigate("profitability") },
-                shape = RoundedCornerShape(12.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = "Se lønnsomhetsanalyse",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = BrownText
-                    )
-                    Text(
-                        text = "Spar potensielt ${yearlySavings.toInt()} kr per år",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = BrownText
-                    )
-                }
-            }
+
+
+            //
+            //Spacer(modifier = Modifier.height(32.dp))
+
+            //Text("Detaljer", style = MaterialTheme.typography.titleMedium)
+            //Spacer(modifier = Modifier.height(12.dp))
+
+            //LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            //items(monthlyData.size) { index ->
+            //MonthlyDetailCard(monthlyData[index])
+            //}
+            //}
         }
     }
 }
