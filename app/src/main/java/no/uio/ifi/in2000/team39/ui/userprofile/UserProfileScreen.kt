@@ -12,8 +12,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.hilt.navigation.compose.hiltViewModel
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
-import no.uio.ifi.in2000.team39.ui.components.HomeDropdownMenu
-import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBar
+//import no.uio.ifi.in2000.team39.ui.components.HomeDropdownMenu
+//import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBar
 import no.uio.ifi.in2000.team39.ui.userprofile.components.AddressCard
 import no.uio.ifi.in2000.team39.ui.userprofile.components.InfoBox
 import no.uio.ifi.in2000.team39.ui.userprofile.components.InfoPopup
@@ -60,7 +60,7 @@ fun UserProfileScreen(
                     .height(300.dp)
             )
         }
-
+        /*
         //  HomeSelectorBar øverst, som ikke er scrollable
         HomeSelectorBar(
             currentHome = selectedHome?.address ?: "Velg bolig",
@@ -73,11 +73,11 @@ fun UserProfileScreen(
                 .padding(horizontal = 16.dp)
         )
     }
-
-    if (showInfoPopup) {
-        InfoPopup(onDismiss = { userViewModel.toggleInfoPopup() })
-    }
-
+*/
+        if (showInfoPopup) {
+            InfoPopup(onDismiss = { userViewModel.toggleInfoPopup() })
+        }
+        /*
     if (dropdownOpen) {
         HomeDropdownMenu(
             expanded = dropdownOpen,
@@ -93,5 +93,7 @@ fun UserProfileScreen(
                 sharedHomeViewModel.deleteHome(homeToDelete)
             }
         )
+    }
+    */
     }
 }

@@ -1,7 +1,10 @@
 package no.uio.ifi.in2000.team39.ui.components
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -20,118 +23,112 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 import no.uio.ifi.in2000.team39.ui.theme.BrownText
-
+import no.uio.ifi.in2000.team39.ui.theme.White
 
 @Composable
-fun HomeSelectorBar(
-    currentHome: String,
-    onClick: () -> Unit,
-    modifier : Modifier
+fun HomeSelectorBarDropdown(
+    selectedHome: Home?,
+    homes: List<Home>,
+    onHomeSelected: (Home) -> Unit,
+    onAddHome: () -> Unit,
+    onDeleteHome: (Home) -> Unit
 ) {
-    Surface(
-        modifier = modifier
-            .height(56.dp),
-        color = Color(0xFFEFF3F4)
-    ) {
-        Box(
+    var expanded by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        Surface(
+            color = White,
+            border = BorderStroke(2.dp, BrownText),
             modifier = Modifier
-                .fillMaxSize()
-                .clickable { onClick() },
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .height(56.dp)
+                .padding(horizontal = 8.dp)
+                .clickable { expanded = true }
         ) {
             Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     imageVector = Icons.Default.Home,
                     contentDescription = "Hus",
-                    tint = Color(0xFF5F6368)
+                    tint = BrownText
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = currentHome,
+                    text = selectedHome?.address ?: "Velg bolig",
                     color = BrownText,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 16.sp
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f)
                 )
-                Spacer(modifier = Modifier.width(4.dp))
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = "Velg bolig",
-                    tint = Color(0xFF5F6368)
+                    contentDescription = "Åpne meny",
+                    tint = BrownText
                 )
             }
         }
-    }
-}
-/**
- * Dropdown-meny som vises når bruker trykker på HomeSelectorBar.
- * Skal kobles til HomeRepository og vise faktiske Home-objekter.
- */
-@Composable
-fun HomeDropdownMenu(
-    expanded: Boolean,
-    homes: List<Home>,
-    onDismiss: () -> Unit,
-    onSelectHome: (Home) -> Unit,
-    onAddHome: () -> Unit,
-    onDeleteHome: (Home) -> Unit //fjerne bolig
-) {
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismiss,
-        modifier = Modifier.width(280.dp)
-    ) {
-        homes.forEach { home ->
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier
+                .fillMaxWidth(0.9f)
+                .background(White, shape = RoundedCornerShape(12.dp))
+        ) {
+            homes.forEach { home ->
+                DropdownMenuItem(
+                    text = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = home.address,
+                                modifier = Modifier.weight(1f),
+                                color = BrownText
+                            )
+                            IconButton(onClick = {
+                                onDeleteHome(home)
+                                expanded = false
+                            }) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Slett",
+                                    tint = BrownText
+                                )
+                            }
+                        }
+                    },
+                    onClick = {
+                        onHomeSelected(home)
+                        expanded = false
+                    }
+                )
+            }
+
+            HorizontalDivider(color = BrownText.copy(alpha = 0.3f))
+
             DropdownMenuItem(
                 text = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    {
-                        Text(
-                            text = home.address,
-                            modifier = Modifier.weight(1f),
-                            color = BrownText
-                    )
-                    IconButton(
-                        onClick = {
-                            onDeleteHome(home)
-                        }
-                    ) {
+                    Row {
                         Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "Slett bolig"
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            tint = BrownText
                         )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Legg til bolig", color = BrownText)
                     }
+                },
+                onClick = {
+                    onAddHome()
+                    expanded = false
                 }
-        },
-        onClick = {
-            onSelectHome(home)
-            onDismiss()
+            )
         }
-        )
-    }
-
-        HorizontalDivider()
-
-        DropdownMenuItem(
-            text = {
-                Row {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = "Legg til bolig"
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Legg til bolig", color = BrownText)
-                }
-            },
-            onClick = {
-                onDismiss()
-                onAddHome()
-            }
-        )
     }
 }

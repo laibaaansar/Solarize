@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team39.ui.production
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
@@ -21,6 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingGraph
@@ -29,8 +33,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import no.uio.ifi.in2000.team39.R
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 import no.uio.ifi.in2000.team39.ui.production.components.ProfitSummaryCard
-import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBar
-import no.uio.ifi.in2000.team39.ui.components.HomeDropdownMenu
+import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBarDropdown
+import no.uio.ifi.in2000.team39.ui.production.components.GraphPreviewCard
 
 @Composable
 fun ProdScreen(
@@ -42,7 +46,6 @@ fun ProdScreen(
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
     val homes by sharedHomeViewModel.homes.collectAsState()
 
-    var dropdownOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
@@ -68,52 +71,23 @@ fun ProdScreen(
                 .padding(horizontal = 16.dp)
         ) {
             Spacer(modifier = Modifier.height(32.dp))
-            HomeSelectorBar(
-                currentHome = selectedHome?.address ?: "Velg bolig",
-                onClick = { dropdownOpen = true },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp)
+            HomeSelectorBarDropdown(
+                selectedHome = selectedHome,
+                homes = homes,
+                onHomeSelected = { sharedHomeViewModel.selectHome(it) },
+                onAddHome = { /* Naviger til kartskjerm om ønskelig */ },
+                onDeleteHome = { sharedHomeViewModel.deleteHome(it) }
             )
-
-            if (dropdownOpen) {
-                HomeDropdownMenu(
-                    expanded = dropdownOpen,
-                    homes = homes,
-                    onDismiss = { dropdownOpen = false },
-                    onSelectHome = { home ->
-                        sharedHomeViewModel.selectHome(home)
-                        dropdownOpen = false
-                    },
-                    onAddHome = {},
-                    onDeleteHome = { homeToDelete ->
-                        sharedHomeViewModel.deleteHome(homeToDelete)
-                    }
-                )
-            }
 //tilpasses for å passe under huset i bakgrunnsbilde
             Spacer(modifier = Modifier.height(260.dp))
 
 
-            // Clickable graph
-            Text("Besparelse per måned", style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.height(8.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(250.dp)
-            ) {
-                SavingGraph(data = monthlyData)
+            GraphPreviewCard(
+                onClick = {
+                    navController.navigate("savingGraphDetails")
+                }
+            )
 
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .clickable {
-                            println("Overlay clicked!")
-                            navController.navigate("savingGraphDetails")
-                        }
-                )
-            }
 
             Spacer(modifier = Modifier.height(32.dp))
             Text("Energioversikt", style = MaterialTheme.typography.titleLarge)
@@ -140,17 +114,7 @@ fun ProdScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
 
-            //
-            //Spacer(modifier = Modifier.height(32.dp))
-
-            //Text("Detaljer", style = MaterialTheme.typography.titleMedium)
-            //Spacer(modifier = Modifier.height(12.dp))
-
-            //LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            //items(monthlyData.size) { index ->
-            //MonthlyDetailCard(monthlyData[index])
-            //}
-            //}
         }
     }
 }
+
