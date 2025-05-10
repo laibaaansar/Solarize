@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
+import no.uio.ifi.in2000.team39.ui.theme.BrownText
 
 
 @Composable
@@ -49,7 +50,7 @@ fun HomeSelectorBar(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = currentHome,
-                    color = Color(0xFF5F6368),
+                    color = BrownText,
                     fontWeight = FontWeight.Medium,
                     fontSize = 16.sp
                 )
@@ -92,7 +93,8 @@ fun HomeDropdownMenu(
                     {
                         Text(
                             text = home.address,
-                    modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            color = BrownText
                     )
                     IconButton(
                         onClick = {
@@ -123,7 +125,7 @@ fun HomeDropdownMenu(
                         contentDescription = "Legg til bolig"
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Legg til bolig")
+                    Text("Legg til bolig", color = BrownText)
                 }
             },
             onClick = {
@@ -133,30 +135,3 @@ fun HomeDropdownMenu(
         )
     }
 }
-
-/*
-@Preview(showBackground = true)
-@Composable
-fun HomeSelectorWithDropdownPreview() {
-    var showDropdown by remember { mutableStateOf(true) }
-    var selectedHome by remember { mutableStateOf("Bolig") }
-
-    Column {
-        HomeSelectorBar(
-            currentHome = selectedHome,
-            onClick = { showDropdown = !showDropdown },
-                    modifier = Modifier
-                    .fillMaxWidth()
-                .weight(0.2f) // Større bar øverst
-        )
-
-        HomeDropdownMenu(
-            expanded = showDropdown,
-            homes = listOf("Solveien 12", "Haugenstien 3", "Energigata 45"),
-            onDismiss = { showDropdown = false },
-            onSelectHome = { home -> selectedHome = home },
-            onAddHome = { /* TODO: Naviger til boligregistrering */ }
-        )
-    }
-}
-*/
