@@ -13,11 +13,11 @@ class PVGISRepository @Inject constructor(
     suspend fun fetchSolarData(params: SolarParams): PVGISCalculatorResponse =
         dataSource.fetchSolarData(params)
 
-    suspend fun fetchMonthlyRadiation(params: SolarParams): List<Double> {
+    suspend fun fetchMonthlyRadiation(params: SolarParams): List<List<Double>> {
         val hourlyDataList = retrieveHourlyData(params)
-        val monthlyRadiationTotals = calculateMonthlyRadiationTotals(hourlyDataList, params)
+        val monthlyList = mergeHourlyDataToMonthlyList(hourlyDataList)
 
-        return convertRadiationToKWh(monthlyRadiationTotals, params)
+        return (monthlyList)
     }
 
     private suspend fun retrieveHourlyData(params: SolarParams): List<HourlyData> {
@@ -25,39 +25,16 @@ class PVGISRepository @Inject constructor(
         return response.outputs.hourly
     }
 
-    private fun calculateMonthlyRadiationTotals(hourlyDataList: List<HourlyData>, params: SolarParams): List<Double> {
-        val monthlyTotals = MutableList(12) { 0.0 }
+    private fun mergeHourlyDataToMonthlyList(hourlyDataList: List<HourlyData>): List<List<Double>> {
+        val monthlyList = MutableList<MutableList<Double>>(12) { mutableListOf() }
 
         hourlyDataList.forEach { hourlyData ->
-            addMonthlyRadiationData(monthlyTotals, hourlyData)
+            val month = hourlyData.month - 1
+            if (month in 0..11) {
+                monthlyList[month].add(hourlyData.irradianceOnTiltedSurface)
+            }
         }
 
-        return monthlyTotals
-    }
-
-    private fun addMonthlyRadiationData(monthlyTotals: MutableList<Double>, hourlyData: HourlyData) {
-        val monthIndex = extractMonthIndex(hourlyData.time)
-        if (monthIndex != null) {
-            monthlyTotals[monthIndex] += hourlyData.irradianceOnTiltedSurface
-        }
-    }
-
-    private fun extractMonthIndex(dateTimeString: String): Int? {
-        return try {
-            val monthString = dateTimeString.substring(4, 6)
-            monthString.toInt() - 1
-        } catch (e: Exception) {
-            println("Error parsing dateTimeString: $dateTimeString - ${e.message}")
-            null
-        }
-    }
-
-    private fun convertRadiationToKWh(monthlyTotals: List<Double>, params: SolarParams): List<Double> {
-        val years = calculateNumberOfYears(params)
-        return monthlyTotals.map { it / years / 1000.0 }
-    }
-
-    private fun calculateNumberOfYears(params: SolarParams): Int {
-        return params.endyear - params.startyear + 1
+        return monthlyList
     }
 }

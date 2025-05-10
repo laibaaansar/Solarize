@@ -33,14 +33,14 @@ class PVGISDataSource @Inject constructor(
 
     suspend fun fetchMonthlyRadiationData(params: SolarParams): RadiationResponse {
 
-        return client.get("https://re.jrc.ec.europa.eu/api/v5_3/seriescalc") {
+        return client.get("https://re.jrc.ec.europa.eu/api/v5_3/DRcalc") {
             url {
                 parameters.append("lat", params.lat.toString())
                 parameters.append("lon", params.lon.toString())
                 parameters.append("angle", params.angle.toString())
                 parameters.append("aspect", params.aspect.toString())
-                parameters.append("startyear", params.startyear.toString())
-                parameters.append("endyear", params.endyear.toString())
+                parameters.append("month", params.month.toString())
+                parameters.append("global", 1.toString())
                 parameters.append("outputformat", "json")
             }
         }.body()

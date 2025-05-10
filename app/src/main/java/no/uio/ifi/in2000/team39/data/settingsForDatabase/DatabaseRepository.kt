@@ -97,14 +97,24 @@ class DatabaseRepository @Inject constructor(
             val radiationList = pvgisRepository.fetchMonthlyRadiation(solarParamsForApi)
             Log.d("DatabaseRepository", "Verdien av radiationList etter API-kall: $radiationList")
 
+            var weatherData: MutableMap<String, MutableList<Double>> =  mutableMapOf()
+            try {
+                    weatherData = frostRepository.calculateMonthlyWeatherAverages(
+                    station.id,
+                    startDate = "2024-01-01",
+                    endDate = "2025-01-01"
+                )
+            }
+            catch (e: Exception) {
+                Log.e("DatabaseRepository", "Feil ved henting av userdata for ${home.latitude}, ${home.longitude}", e)
+            }
+
             val frostProduction = frostRepository.estimateMonthlySolarEnergy(
-                station.id,
-                startDate = "2024-01-01",
-                endDate = "2025-01-01",
                 solarPanelArea = home.roofAreal,
                 solarPanelEfficiency = 0.20,
                 systemLoss = 0.14,
-                radiationData = radiationList
+                radiationData = radiationList,
+                weatherData = weatherData
             )
 
             Log.d("DatabaseRepository", "Verdien av frostProduction etter API-kall: $frostProduction")
