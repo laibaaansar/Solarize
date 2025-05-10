@@ -34,13 +34,26 @@ class MapSearchDataSource @Inject constructor(private val client: HttpClient) {
             val response = client.get("https://photon.komoot.io/api/") {
                 parameter("q", query)
                 parameter("limit", 5)
-                // parameter("lang", "no") funker ikke
-                parameter("bbox", "4.0,57.9,31.0,71.5") // Norges geografiske grenser
-
+                parameter("bbox", "4.0,57.9,31.0,71.5") // Norge
             }
 
             val results = response.body<PhotonResponse>()
-            results.features.mapNotNull { it.properties.name }
+
+            // Filtrer treff som kun er i Norge
+            val norwegianResults = results.features.filter { feature ->
+                feature.properties.country == "Norway" ||
+                        feature.properties.country == "Norge" ||
+                        feature.properties.country == "NO"
+            }
+
+            // Bygg opp forslagene basert på navn og by
+            norwegianResults.map { feature ->
+                listOfNotNull(
+                    feature.properties.name,
+                    feature.properties.city
+                ).joinToString(", ")
+            }
+
         } catch (e: Exception) {
             emptyList()
         }
