@@ -44,14 +44,25 @@ fun AppNavigation() {
                         selected = (index == navBarSelectedItemIndex),
                         onClick = {
                             viewModel.updateNavBarSelectedIndex(index)
-                            navController.navigate(item.title) {
-                                popUpTo(navController.graph.startDestinationId) {
-                                    saveState = true
+
+                            if (item.title == "production") {
+                                navController.navigate("production") {
+                                    popUpTo(navController.graph.startDestinationId) {
+                                        inclusive = false
+                                    }
+                                    launchSingleTop = true
                                 }
-                                launchSingleTop = true
-                                restoreState = true
+                            } else {
+                                navController.navigate(item.title) {
+                                    popUpTo(navController.graph.startDestinationId) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
                             }
-                        },
+                        }
+                        ,
                         icon = {
                             Icon(
                                 imageVector = if (index == navBarSelectedItemIndex) item.selectedIcon
