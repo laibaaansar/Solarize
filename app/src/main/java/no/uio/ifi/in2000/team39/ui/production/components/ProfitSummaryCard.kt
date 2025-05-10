@@ -34,7 +34,7 @@ fun ProfitSummaryCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text("Analyse", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Spart ${savedAmount.toInt()} kr så langt",
+                    "Spar potensielt ${savedAmount.toInt()} per år",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Normal
                 )
