@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavController
+import no.uio.ifi.in2000.team39.ui.theme.BrownText
 
 @Composable
 fun ProfitSummaryCard(
@@ -32,11 +33,12 @@ fun ProfitSummaryCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Analyse", style = MaterialTheme.typography.titleMedium)
+                Text("Analyse", style = MaterialTheme.typography.titleMedium, color = BrownText)
                 Text(
                     "Spart ${savedAmount.toInt()} kr så langt",
                     style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Normal
+                    fontWeight = FontWeight.Normal,
+                    color = BrownText
                 )
             }
 

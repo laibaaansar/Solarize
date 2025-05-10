@@ -13,6 +13,7 @@ import androidx.navigation.NavController
 import no.uio.ifi.in2000.team39.ui.production.ProdscreenViewModel
 import no.uio.ifi.in2000.team39.ui.production.components.MonthlyDetailCard
 import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
+import no.uio.ifi.in2000.team39.ui.theme.BrownText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -28,7 +29,7 @@ fun SavingGraphDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Besparelsesgraf") },
+                title = { Text("Besparelsesgraf", color = BrownText) },
                 navigationIcon = {
                     IconButton(onClick = { // Dette er for at man ikke skal spamme tilbakeknappen og få hvit skjerm
                         if (!navController.popBackStack()) {
@@ -49,7 +50,7 @@ fun SavingGraphDetailScreen(
                 .padding(innerPadding)
                 .padding(16.dp)
         ) {
-            Text("Detaljert besparelse", style = MaterialTheme.typography.titleLarge)
+            Text("Detaljert besparelse", style = MaterialTheme.typography.titleLarge, color = BrownText)
             Spacer(modifier = Modifier.height(16.dp))
 
             SavingGraph(data = monthlyData)
@@ -70,7 +71,7 @@ fun SavingGraphDetailScreen(
             }
 
             Spacer(modifier = Modifier.height(24.dp))
-            Text("Detaljer per måned", style = MaterialTheme.typography.titleMedium)
+            Text("Detaljer per måned", style = MaterialTheme.typography.titleMedium, color = BrownText)
             Spacer(modifier = Modifier.height(12.dp))
 
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
