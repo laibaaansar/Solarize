@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team39.ui.production.funfactcards
 
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,6 +17,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team39.ui.theme.BrownText
+import no.uio.ifi.in2000.team39.ui.theme.White
+import androidx.compose.foundation.border
+
 
 @Composable
 fun FunFactCard(title: String, fact: String) {
@@ -23,9 +27,13 @@ fun FunFactCard(title: String, fact: String) {
         modifier = Modifier
             .padding(8.dp)
             .width(240.dp)
-            .shadow(4.dp, RoundedCornerShape(16.dp)),
+            .shadow(4.dp, RoundedCornerShape(16.dp))
+            .border(
+                BorderStroke(2.dp, BrownText),
+                shape = RoundedCornerShape(16.dp)
+            ),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFE0F7FA))
+        colors = CardDefaults.cardColors(containerColor = White)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = BrownText)
@@ -41,3 +49,7 @@ fun FunFactCard(title: String, fact: String) {
 fun cardpreveiw(){
     FunFactCard("hei", "info")
 }
+
+
+
+

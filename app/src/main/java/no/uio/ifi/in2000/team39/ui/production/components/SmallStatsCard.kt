@@ -3,6 +3,7 @@ package no.uio.ifi.in2000.team39.ui.production.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -20,7 +21,7 @@ import no.uio.ifi.in2000.team39.ui.theme.BrownText
 fun SmallStatCard(title: String, value: String) {
     Card(
         modifier = Modifier
-            .width(160.dp)
+            .fillMaxWidth(0.45f)
             .height(80.dp),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -37,3 +38,5 @@ fun SmallStatCard(title: String, value: String) {
         }
     }
 }
+
+

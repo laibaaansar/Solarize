@@ -1,110 +1,127 @@
-    package no.uio.ifi.in2000.team39.ui.production
+package no.uio.ifi.in2000.team39.ui.production
 
-    import androidx.compose.foundation.Image
-    import androidx.compose.ui.res.painterResource
-    import androidx.compose.ui.layout.ContentScale
-    import androidx.compose.foundation.layout.*
-    import androidx.compose.foundation.rememberScrollState
-    import androidx.compose.foundation.verticalScroll
-    import androidx.compose.material3.*
-    import androidx.compose.runtime.Composable
-    import androidx.compose.runtime.LaunchedEffect
-    import androidx.compose.runtime.collectAsState
-    import androidx.compose.runtime.getValue
-    import androidx.compose.ui.Modifier
-    import androidx.compose.ui.unit.dp
-    import androidx.navigation.NavController
-    import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
-    import androidx.hilt.navigation.compose.hiltViewModel
-    import no.uio.ifi.in2000.team39.R
-    import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
-    import no.uio.ifi.in2000.team39.ui.production.components.ProfitSummaryCard
-    import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBarDropdown
-    import no.uio.ifi.in2000.team39.ui.production.components.GraphPreviewCard
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
+import androidx.hilt.navigation.compose.hiltViewModel
+import no.uio.ifi.in2000.team39.R
+import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
+import no.uio.ifi.in2000.team39.ui.production.components.ProfitSummaryCard
+import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBarDropdown
+import no.uio.ifi.in2000.team39.ui.production.components.GraphPreviewCard
+import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFactCardDeck
 
 
-    @Composable
-    fun ProdScreen(
-        viewModel: ProdscreenViewModel = hiltViewModel(),
-        sharedHomeViewModel: SharedHomeViewModel = hiltViewModel(),
-        navController: NavController
-    ) {
-        val monthlyData by viewModel.monthlyCostData.collectAsState()
-        val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
-        val homes by sharedHomeViewModel.homes.collectAsState()
+@Composable
+fun ProdScreen(
+    viewModel: ProdscreenViewModel = hiltViewModel(),
+    sharedHomeViewModel: SharedHomeViewModel = hiltViewModel(),
+    navController: NavController
+) {
+    val monthlyData by viewModel.monthlyCostData.collectAsState()
+    val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
+    val homes by sharedHomeViewModel.homes.collectAsState()
 
-        val scrollState = rememberScrollState()
+    val scrollState = rememberScrollState()
 
-        LaunchedEffect(Unit) {
-            sharedHomeViewModel.loadHomes()
+    LaunchedEffect(Unit) {
+        sharedHomeViewModel.loadHomes()
+    }
+
+    LaunchedEffect(selectedHome) {
+        selectedHome?.let { viewModel.loadDataForHome(it) } ?: viewModel.resetData()
+    }
+
+    // Layout med bakgrunn + scrollbart innhold over
+    Box(modifier = Modifier.fillMaxSize()) {
+
+        // Scrollbart bilde i bunn
+        Column(modifier = Modifier.verticalScroll(scrollState)) {
+            Image(
+                painter = painterResource(id = R.drawable.background_house),
+                contentDescription = "Bakgrunnsbilde",
+                contentScale = ContentScale.None, // <- viktig for original visning
+                modifier = Modifier.wrapContentSize()
+            )
         }
 
-        LaunchedEffect(selectedHome) {
-            selectedHome?.let { viewModel.loadDataForHome(it) } ?: viewModel.resetData()
-        }
+        // Innhold over bildet, som følger samme scroll
+        Column(
+            modifier = Modifier
+                .verticalScroll(scrollState)
+                .fillMaxSize()
+                .padding(horizontal = 16.dp)
+        ) {
+            Spacer(modifier = Modifier.height(32.dp))
 
-        // Layout med bakgrunn + scrollbart innhold over
-        Box(modifier = Modifier.fillMaxSize()) {
+            HomeSelectorBarDropdown(
+                selectedHome = selectedHome,
+                homes = homes,
+                onHomeSelected = { sharedHomeViewModel.selectHome(it) },
+                onAddHome = {},
+                onDeleteHome = { sharedHomeViewModel.deleteHome(it) }
+            )
 
-            // Scrollbart bilde i bunn
-            Column(modifier = Modifier.verticalScroll(scrollState)) {
-                Image(
-                    painter = painterResource(id = R.drawable.background_house),
-                    contentDescription = "Bakgrunnsbilde",
-                    contentScale = ContentScale.None, // <- viktig for original visning
-                    modifier = Modifier.wrapContentSize()
-                )
+            Spacer(modifier = Modifier.height(240.dp))
+
+            GraphPreviewCard {
+                navController.navigate("savingGraphDetails")
             }
 
-            // Innhold over bildet, som følger samme scroll
-            Column(
-                modifier = Modifier
-                    .verticalScroll(scrollState)
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp)
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text("Energioversikt", style = MaterialTheme.typography.titleLarge)
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            val yearlySavings = monthlyData.sumOf { it.costEquivalent }
+            val avgPrice = monthlyData.map { it.avgPrice }.takeIf { it.isNotEmpty() }?.average()
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+
             ) {
-                Spacer(modifier = Modifier.height(32.dp))
-
-                HomeSelectorBarDropdown(
-                    selectedHome = selectedHome,
-                    homes = homes,
-                    onHomeSelected = { sharedHomeViewModel.selectHome(it) },
-                    onAddHome = {},
-                    onDeleteHome = { sharedHomeViewModel.deleteHome(it) }
-                )
-
-                Spacer(modifier = Modifier.height(300.dp))
-
-                GraphPreviewCard {
-                    navController.navigate("savingGraphDetails")
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                Text("Energioversikt", style = MaterialTheme.typography.titleLarge)
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                val yearlySavings = monthlyData.sumOf { it.costEquivalent }
-                val avgPrice = monthlyData.map { it.avgPrice }.takeIf { it.isNotEmpty() }?.average()
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    SmallStatCard("Snittpris", avgPrice?.let { "%.2f kr/kWh".format(it) } ?: "Laster…")
-                    Spacer(modifier = Modifier.width(16.dp))
-                    SmallStatCard("Årlig besparelse", "%.0f kr".format(yearlySavings))
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                ProfitSummaryCard(
-                    navController = navController,
-                    savedAmount = yearlySavings
-                )
-
-                Spacer(modifier = Modifier.height(32.dp))
+                SmallStatCard("Snittpris", avgPrice?.let { "%.2f kr/kWh".format(it) } ?: "Laster…")
+                Spacer(modifier = Modifier.width(16.dp))
+                SmallStatCard("Årlig besparelse", "%.0f kr".format(yearlySavings))
             }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(250.dp)
+            ) {
+                Column (){
+                    FunFactCardDeck(viewModel)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Dataene er hentet fra", style = MaterialTheme.typography.titleMedium)
+
+                }
+
+
+
+            }
+
+            ProfitSummaryCard(
+                navController = navController,
+                savedAmount = yearlySavings
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
+}
