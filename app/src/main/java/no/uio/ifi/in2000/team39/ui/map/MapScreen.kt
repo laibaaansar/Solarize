@@ -1,9 +1,11 @@
 package no.uio.ifi.in2000.team39.ui.map
 
+import PolygonDrawingScreen
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+//import androidx.compose.foundation.layout.BoxScopeInstance.align
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -26,12 +28,18 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.model.map.SearchState
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 import no.uio.ifi.in2000.team39.ui.components.LoadingScreen
-import org.maplibre.android.maps.MapView
+import org.maplibre.android.geometry.LatLng
 import no.uio.ifi.in2000.team39.ui.map.components.SearchBar
 import no.uio.ifi.in2000.team39.ui.map.components.MapViewComponent
 import no.uio.ifi.in2000.team39.ui.map.components.LayerToggleButton
 import no.uio.ifi.in2000.team39.ui.map.components.AddHouseButton
 import no.uio.ifi.in2000.team39.ui.map.components.AddressBottomSheet
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import org.maplibre.android.annotations.MarkerOptions
+import org.maplibre.android.annotations.PolygonOptions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,6 +59,10 @@ fun MapScreen(
     var showSuggestions by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
+    // Polygon Points State
+    val points = remember { mutableStateListOf<LatLng>() }
+    var isDrawingMode by remember { mutableStateOf(false) }
+
     // Snackbar Handling
     val snackbarMessage by mapViewModel.snackbarMessage.collectAsState()
     LaunchedEffect(snackbarMessage) {
@@ -68,20 +80,54 @@ fun MapScreen(
 
     // Main Map and UI
     Box(modifier = Modifier.fillMaxSize()) {
-        // Map Component
+        // Main Map Component
         MapViewComponent(
             mapViewModel = mapViewModel,
-            onMapClick = {
-                keyboardController?.hide()
-                showSuggestions = false
+            onMapClick = { latLng ->
+                if (isDrawingMode) {
+                    points.add(latLng)
+                }
             }
         )
 
-        // Search and Suggestions
+        // Polygon Drawing Controls
+        if (isDrawingMode || points.isNotEmpty()) {
+            PolygonDrawingScreen(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                points = points,
+                onClear = {
+                    points.clear()
+                    isDrawingMode = false
+                }
+            )
+        }
+
+        // Start/Stop Drawing Button
+        Button(
+            onClick = {
+                isDrawingMode = !isDrawingMode
+                if (!isDrawingMode) {
+                    points.clear()
+                }
+            },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 100.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (isDrawingMode) Color.Red else Color.Green
+            )
+        ) {
+            Text(text = if (isDrawingMode) "Stop Drawing" else "Start Drawing")
+        }
+
+// Search and Suggestions
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .align(Alignment.TopCenter)
+                //.align(Alignment.TopCenter)
                 .padding(16.dp)
         ) {
             SearchBar(

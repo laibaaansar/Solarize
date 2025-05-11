@@ -56,6 +56,18 @@ dependencies {
     implementation(libs.vico.views)
     implementation(libs.vico.core)
 
+        // MapLibre Native
+    //implementation (libs.android.plugin.annotation)
+    //implementation ("org.maplibre.gl:android-plugin-annotation:10.17.0")
+    //implementation ("com.github.maplibre:turf-jvm:6.5.0")
+
+    //implementation (libs.jts.core)
+    //implementation(libs.android-plugin-annotation)
+    implementation(libs.jtscore)
+
+
+
+
 
 
     //implementation("com.patrykandpatrick.vico:compose:2.1.2")
@@ -65,6 +77,15 @@ dependencies {
     //implementation(libs.vico.compose)       // For Compose charts
     //implementation(libs.vico.compose.m3)   // For Material 3 support
     //implementation(libs.vico.core)         // Core VICO functionality
+    implementation (libs.android.plugin.annotation.v9)
+
+    implementation ("org.maplibre.gl:android-sdk:11.5.1")
+
+    // MapLibre Annotation Plugin
+    //implementation (libs.android.plugin.annotation)
+
+    // Mapbox Gestures (Required for Annotation Plugin)
+    implementation ("com.mapbox.mapboxsdk:mapbox-android-gestures:0.7.0")
 
 
 
