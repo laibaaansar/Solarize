@@ -80,7 +80,7 @@ fun ProdScreen(
                 navController.navigate("savingGraphDetails")
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             Text("Energioversikt", style = MaterialTheme.typography.titleLarge)
 
@@ -91,37 +91,45 @@ fun ProdScreen(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
 
             ) {
-                SmallStatCard("Snittpris", avgPrice?.let { "%.2f kr/kWh".format(it) } ?: "Laster…")
-                Spacer(modifier = Modifier.width(16.dp))
-                SmallStatCard("Årlig besparelse", "%.0f kr".format(yearlySavings))
+                SmallStatCard(
+                    "Snittpris",
+                    avgPrice?.let { "%.2f kr/kWh".format(it) } ?: "Laster…",
+                    modifier = Modifier.weight(1f))
+                SmallStatCard(
+                    "Årlig besparelse",
+                    "%.0f kr".format(yearlySavings),
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-            Box(
-                modifier = Modifier
+
+                Column(  modifier = Modifier
                     .fillMaxWidth()
-                    .height(250.dp)
-            ) {
-                Column (){
+                    .padding(horizontal = 4.dp)
+                ){ // evt. match kortpadding) {
+
                     FunFactCardDeck(viewModel)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text("Dataene er hentet fra", style = MaterialTheme.typography.titleMedium)
+
+                        Text(
+                            "Dataene er hentet fra: kilde",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(bottom = 16.dp) // gir lik spacing
+                        )
+                        ProfitSummaryCard(
+                            navController = navController,
+                            savedAmount = yearlySavings
+                        )
 
                 }
 
 
+                }
+
 
             }
-
-            ProfitSummaryCard(
-                navController = navController,
-                savedAmount = yearlySavings
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
         }
-    }
-}
+

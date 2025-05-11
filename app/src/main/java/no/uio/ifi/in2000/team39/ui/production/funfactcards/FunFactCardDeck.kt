@@ -26,18 +26,18 @@ fun FunFactCardDeck(viewModel: ProdscreenViewModel){
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(180.dp)
+            .height(120.dp)
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
 
     ) {
-        Spacer(modifier = Modifier.width(8.dp)) // Start padding
+        Spacer(modifier = Modifier.width(4.dp)) // Start padding
 
         funFacts.value.forEach {
             FunFactCard(title = it.title, fact = it.fact)
         }
-        Spacer(modifier = Modifier.width(8.dp)) // End padding
+        Spacer(modifier = Modifier.width(4.dp)) // End padding
 
     }
 }

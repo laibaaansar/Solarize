@@ -22,6 +22,7 @@ fun ProfitSummaryCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .height(80.dp) //  gjør høyden lik som SmallStatCard
             .border(
                 width = 2.dp,
                 color = BrownText,
@@ -29,10 +30,9 @@ fun ProfitSummaryCard(
             )
             .clickable { navController.navigate("profitability") },
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        )
-    ) {
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+
+        ) {
         Row(
             modifier = Modifier
                 .padding(16.dp)

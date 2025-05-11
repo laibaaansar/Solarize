@@ -2,8 +2,10 @@ package no.uio.ifi.in2000.team39.ui.production.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,7 +40,12 @@ fun GraphPreviewCard(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(180.dp)
-            .clickable { onClick() },
+            .clickable { onClick() }
+            .border(
+                width = 2.dp,
+                color = BrownText,
+                shape = MaterialTheme.shapes.medium),
+
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
@@ -59,20 +66,40 @@ fun GraphPreviewCard(onClick: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.chart),
-                    contentDescription = "Søylegraf",
-                    modifier = Modifier.size(160.dp)
-                )
-                Image(
-                    painter = painterResource(id = R.drawable.graph),
-                    contentDescription = "Linjegraf",
-                    modifier = Modifier.size(160.dp)
-                )
+                val translucentBrown = BrownText.copy(alpha = 0.4f) // Gjennomsiktig brun
+
+                // Første bilde med brun ramme
+                Box(
+                    modifier = Modifier
+                        .size(160.dp)
+                        .border(2.dp, translucentBrown, RoundedCornerShape(8.dp)) // Brun kant
+                        .padding(8.dp) // Innvendig padding (valgfritt)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.chart),
+                        contentDescription = "Søylegraf",
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                // Andre bilde med brun ramme
+                Box(
+                    modifier = Modifier
+                        .size(160.dp)
+                        .border(2.dp, translucentBrown, RoundedCornerShape(8.dp))
+                        .padding(8.dp)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.graph),
+                        contentDescription = "Linjegraf",
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
+
         }
     }
 }
