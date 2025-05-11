@@ -40,7 +40,6 @@ class DatabaseRepository @Inject constructor(
             val solarParamsForApi = SolarParams(
                 lat = home.latitude,
                 lon = home.longitude,
-                peakPower = 1.0,
                 angle = home.roofAngle.toInt(),
                 aspect = home.roofDirection.toIntOrNull() ?: 180
             )
@@ -87,7 +86,6 @@ class DatabaseRepository @Inject constructor(
             val solarParamsForApi = SolarParams(
                 lat = home.latitude,
                 lon = home.longitude,
-                peakPower = 1.0,
                 angle = home.roofAngle.toInt(),
                 aspect = home.roofDirection.toIntOrNull() ?: 180
             )
@@ -98,6 +96,7 @@ class DatabaseRepository @Inject constructor(
             Log.d("DatabaseRepository", "Verdien av radiationList etter API-kall: $radiationList")
 
             var weatherData: MutableMap<String, MutableList<Double>> =  mutableMapOf()
+
             try {
                     weatherData = frostRepository.calculateMonthlyWeatherAverages(
                     station.id,
@@ -110,23 +109,27 @@ class DatabaseRepository @Inject constructor(
             }
 
             val frostProduction = frostRepository.estimateMonthlySolarEnergy(
-                solarPanelArea = home.roofAreal,
-                solarPanelEfficiency = 0.20,
-                systemLoss = 0.14,
+                peakPower = 0.4,
+                systemLoss = 0.09,
                 radiationData = radiationList,
                 weatherData = weatherData
-            )
+            ).map { it * home.roofAreal }
 
             Log.d("DatabaseRepository", "Verdien av frostProduction etter API-kall: $frostProduction")
             val yearlyProduction = frostProduction.sum()
+
+
+            val avgTemperature = weatherData["air_temperature"]?.average()?.takeIf { it.isFinite() }
+            val avgSnowCoverage = weatherData["snow_coverage_type"]?.average()?.takeIf { it.isFinite() }
+            val avgCloudCoverage = weatherData["cloud_area_fraction"]?.average()?.takeIf { it.isFinite() }
 
             val frostData = FrostDataEntity(
                 homeId = homeId,
                 latitude = home.latitude,
                 longitude = home.longitude,
-                avgTemperature = 10.0, // TODO: Få faktiske verdier, kan diskuteres om vi sløyfer
-                avgSnowCoverage = 30.0, // TODO: Få faktiske verdier, kan diskuteres om vi sløyfer
-                avgCloudCoverage = 40.0, // TODO: Få faktiske verdier, kan diskuteres om vi sløyfer
+                avgTemperature = avgTemperature,
+                avgSnowCoverage = avgSnowCoverage,
+                avgCloudCoverage = avgCloudCoverage,
                 yearlyProduction = yearlyProduction
             )
             val frostYearlyId = frostDataDao.insertFrostData(frostData)
