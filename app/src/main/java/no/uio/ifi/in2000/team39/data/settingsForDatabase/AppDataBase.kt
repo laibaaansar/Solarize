@@ -24,7 +24,7 @@ import no.uio.ifi.in2000.team39.model.databaseEntities.PVGISMonthlyDataEntity
 
     entities = [Home::class, FrostDataEntity::class, FrostMonthlyDataEntity::class, PVGISDataEntity::class, PVGISMonthlyDataEntity::class, HKSMonthlyDataEntity::class], //Alle modellene (tabellene) som skal være i databasen
 
-    version = 3,  //Versjonering av databasen
+    version = 4,  //Versjonering av databasen
 
     exportSchema = false
 )

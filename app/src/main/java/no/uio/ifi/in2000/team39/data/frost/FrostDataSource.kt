@@ -45,7 +45,7 @@ class FrostDataSource @Inject constructor(
 
             if (response.status.isSuccess()) {
                 return response.body()
-            } else {
+              } else {
                 Log.w(TAG, "FROST API returnerte feil (${response.status}): ${response.request.url}")
                 return null
             }
