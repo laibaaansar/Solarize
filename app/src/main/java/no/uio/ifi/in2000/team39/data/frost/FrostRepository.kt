@@ -99,31 +99,35 @@ class FrostRepository @Inject constructor(
             
             val averageSnowCoverageForMonth =
                 checkNaN(weatherData["snow_coverage_type"]?.getOrElse(monthIndex) { 1.2 }, 0.2)
-           
+
+            val averageCloudCoverageForMonth =
+                checkNaN(weatherData["cloud_area_fraction"]?.getOrElse(monthIndex) { 2.0 }, 2.0)
+
             var monthlyEnergy = 0.0
 
             for (hourlyG in hourlyRadiationList) {
-                
-                val solarIrridiance = hourlyG //
-                val solarKwh = solarIrridiance / 1000.0
-                val temperatureModule = averageTemperatureForMonth + 20.0 // PVGIS approx: Tmodule ≈ Tair + 20 (bruk månedlig gjennomsnitt for Tair som en forenkling per time)
+
+                val solarKwh = hourlyG / 1000.0
+                val temperatureModule = averageTemperatureForMonth + 20.0
                 val temperatureForFormula = temperatureModule - 25.0
 
-                val lnSolarKwh = kotlin.math.ln(solarKwh.coerceAtLeast(0.001)) // avoid log(0)
+                val lnSolarKwh = kotlin.math.ln(solarKwh.coerceAtLeast(0.001))
 
-                val effrel = 1.0 +
+                val effrel = (1.0 +
                         k1 * lnSolarKwh +
                         k2 * lnSolarKwh * lnSolarKwh +
                         k3 * temperatureForFormula +
                         k4 * temperatureForFormula * lnSolarKwh +
                         k5 * temperatureForFormula * lnSolarKwh * lnSolarKwh +
-                        k6 * temperatureForFormula * temperatureForFormula
+                        k6 * temperatureForFormula * temperatureForFormula).coerceAtLeast(0.0)
 
 
-                val effectivePanelEfficiency = effrel.coerceAtLeast(0.0)
                 val snowCoverageImpact = 1 - (averageSnowCoverageForMonth / 4.0)
+                val cloudCoverageImpact = 1 - (averageCloudCoverageForMonth / 100.0)
 
-                val hourlyEnergy = (solarIrridiance / 1000.0) * peakPower * effectivePanelEfficiency * snowCoverageImpact * (1 - systemLoss)
+                val losses = snowCoverageImpact * cloudCoverageImpact * (1 - systemLoss)
+
+                val hourlyEnergy = solarKwh * peakPower * effrel * losses
 
                 monthlyEnergy += hourlyEnergy
             }
