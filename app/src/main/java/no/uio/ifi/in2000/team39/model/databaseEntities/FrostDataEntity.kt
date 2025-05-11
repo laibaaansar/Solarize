@@ -22,8 +22,8 @@ data class FrostDataEntity(
     val homeId: Long,
     val latitude: Double,
     val longitude: Double,
-    val avgTemperature: Double,
-    val avgSnowCoverage: Double,
-    val avgCloudCoverage: Double,
-    val yearlyProduction: Double
+    val avgTemperature: Double?,
+    val avgSnowCoverage: Double?,
+    val avgCloudCoverage: Double?,
+    val yearlyProduction: Double?
 )

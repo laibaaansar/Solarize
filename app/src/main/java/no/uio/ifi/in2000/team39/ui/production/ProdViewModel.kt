@@ -1,9 +1,7 @@
 package no.uio.ifi.in2000.team39.ui.production
 
 import android.app.Application
-import android.content.Context
 import android.util.Log
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -11,20 +9,13 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team39.data.hks.HKSRepository
-import no.uio.ifi.in2000.team39.data.pvgis.PVGISRepository
-import no.uio.ifi.in2000.team39.model.hks.HKSParams
-import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
 import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFact
 import no.uio.ifi.in2000.team39.ui.production.model.MonthlyCostData
 import javax.inject.Inject
-import java.util.*
 import androidx.lifecycle.AndroidViewModel
 import kotlinx.coroutines.flow.asStateFlow
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.DatabaseRepository
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
-import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
-
 
 @HiltViewModel
 class ProdscreenViewModel @Inject constructor(
@@ -55,7 +46,7 @@ class ProdscreenViewModel @Inject constructor(
             try {
 
                 // Hent månedlig PVGIS-data fra databasen
-                val pvgisMonthlyDataEntities = databaseRepository.getAllMonthlyPVGISDataFromHomeID(home.id.toInt())
+                val pvgisMonthlyDataEntities = databaseRepository.getAllMonthlyPVGISDataFromHomeID(home.id)
 
                 // Hent månedlig strømprisdata fra databasen, endre etterhvert år
                 val hksMonthlyDataEntities = databaseRepository.getAllMonthlyHKSData(home.priceArea, 2023)
