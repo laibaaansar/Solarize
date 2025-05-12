@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team39.data.map
 
-import android.util.Log
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*

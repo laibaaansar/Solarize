@@ -12,11 +12,22 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.hilt.navigation.compose.hiltViewModel
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
+import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBarDropdown
 //import no.uio.ifi.in2000.team39.ui.components.HomeDropdownMenu
 //import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBar
 import no.uio.ifi.in2000.team39.ui.userprofile.components.AddressCard
 import no.uio.ifi.in2000.team39.ui.userprofile.components.InfoBox
 import no.uio.ifi.in2000.team39.ui.userprofile.components.InfoPopup
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import no.uio.ifi.in2000.team39.R
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.BorderStroke
+import no.uio.ifi.in2000.team39.ui.theme.BrownText
+
 
 @Composable
 fun UserProfileScreen(
@@ -25,34 +36,52 @@ fun UserProfileScreen(
 ) {
     val homes by sharedHomeViewModel.homes.collectAsState()
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
-    val dropdownOpen by userViewModel.isDropdownOpen.collectAsState()
     val showInfoPopup by userViewModel.isInfoPopupVisible.collectAsState()
 
-    // Kjør når skjermen åpnes
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        // Scrollbart innhold
+        // 📷 Bakgrunnsbildet
+        Image(
+            painter = painterResource(id = R.drawable.background_userscreen), // Pass på at filen ligger i res/drawable
+            contentDescription = "Bakgrunn",
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop // eller .FillBounds hvis du vil tvinge størrelse
+        )
+
+        // 📜 Scrollbart innhold oppå bildet
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = 80.dp) // Plass til homeselectobar
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(32.dp))
+
+            HomeSelectorBarDropdown(
+                selectedHome = selectedHome,
+                homes = homes,
+                onHomeSelected = { sharedHomeViewModel.selectHome(it) },
+                onAddHome = { },
+                onDeleteHome = { sharedHomeViewModel.deleteHome(it) }
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
             selectedHome?.let {
                 AddressCard(
                     home = it,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(300.dp) //  lik høyde som info-boks
+                        .height(300.dp)
                 )
             }
+
             Spacer(modifier = Modifier.height(16.dp))
+
             InfoBox(
                 onClick = { userViewModel.toggleInfoPopup() },
                 modifier = Modifier
@@ -60,40 +89,9 @@ fun UserProfileScreen(
                     .height(300.dp)
             )
         }
-        /*
-        //  HomeSelectorBar øverst, som ikke er scrollable
-        HomeSelectorBar(
-            currentHome = selectedHome?.address ?: "Velg bolig",
-            onClick = { userViewModel.showDropdown() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp) // Større bar øverst
-                .background(MaterialTheme.colorScheme.background)
-                .align(Alignment.TopCenter)
-                .padding(horizontal = 16.dp)
-        )
-    }
-*/
+
         if (showInfoPopup) {
             InfoPopup(onDismiss = { userViewModel.toggleInfoPopup() })
         }
-        /*
-    if (dropdownOpen) {
-        HomeDropdownMenu(
-            expanded = dropdownOpen,
-            homes = homes,
-            onDismiss = { userViewModel.hideDropdown() },
-            onSelectHome = {
-                userViewModel.selectHome(it) { selected ->
-                    sharedHomeViewModel.selectHome(selected)
-                }
-            },
-            onAddHome = { /* Naviger evt. til kartskjerm */ },
-            onDeleteHome = { homeToDelete ->
-                sharedHomeViewModel.deleteHome(homeToDelete)
-            }
-        )
-    }
-    */
     }
 }

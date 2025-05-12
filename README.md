@@ -1,5 +1,7 @@
 # README.md
 
+
+
 ## Om prosjektet
 
 Dette er en Android-applikasjon utviklet i Kotlin med Jetpack Compose.

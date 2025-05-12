@@ -122,6 +122,7 @@ fun HomeSelectorBarDropdown(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Legg til bolig", color = BrownText)
+
                     }
                 },
                 onClick = {
