@@ -8,7 +8,7 @@ val Pink80 = Color(0xFFEFB8C8)
 
 //farger for appen:
 val OrangePrimary = Color(0xFFEAB45E) // Hovedoransje
-val OrangeLight = Color(0xFFFDECC6) // Lys bakgrunn
+val OrangeLight = Color(0xFFFAD78A) // Lys bakgrunn
 val OrangeDark = Color(0xFFB76C31)    // Mørk oransje for tekst// Fremdriftslinje / prosent
 val BrownText = Color(0xFF150000)
 val White = Color(0xFFFFFFFF)

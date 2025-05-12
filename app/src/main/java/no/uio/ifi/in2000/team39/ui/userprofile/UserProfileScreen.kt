@@ -27,6 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.BorderStroke
 import no.uio.ifi.in2000.team39.ui.theme.BrownText
+import no.uio.ifi.in2000.team39.ui.theme.OrangeLight
+import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedSolarImage
 
 
 @Composable
@@ -42,22 +44,16 @@ fun UserProfileScreen(
         sharedHomeViewModel.loadHomes()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .background(OrangeLight)) {
 
-        // 📷 Bakgrunnsbildet
-        Image(
-            painter = painterResource(id = R.drawable.background_userscreen), // Pass på at filen ligger i res/drawable
-            contentDescription = "Bakgrunn",
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop // eller .FillBounds hvis du vil tvinge størrelse
-        )
 
-        // 📜 Scrollbart innhold oppå bildet
+        // Scrollbart innhold oppå bildet
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
         ) {
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -69,7 +65,7 @@ fun UserProfileScreen(
                 onDeleteHome = { sharedHomeViewModel.deleteHome(it) }
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            AnimatedSolarImage()
 
             selectedHome?.let {
                 AddressCard(
@@ -80,7 +76,6 @@ fun UserProfileScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
 
             InfoBox(
                 onClick = { userViewModel.toggleInfoPopup() },
