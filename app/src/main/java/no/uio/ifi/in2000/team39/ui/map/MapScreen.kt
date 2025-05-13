@@ -83,10 +83,10 @@ fun MapScreen(
         // Main Map Component
         MapViewComponent(
             mapViewModel = mapViewModel,
+            isDrawingMode = isDrawingMode,
             onMapClick = { latLng ->
-                if (isDrawingMode) {
-                    points.add(latLng)
-                }
+                points.add(latLng)
+                mapViewModel.drawPolygon(points)
             }
         )
 
@@ -101,16 +101,32 @@ fun MapScreen(
                 onClear = {
                     points.clear()
                     isDrawingMode = false
+                    mapViewModel.clearAllSymbols()
+                    mapViewModel.clearPolygon()
+                    mapViewModel.clearFill()
+
+                },
+                onUndo = {
+                    if (points.isNotEmpty()) {
+                        points.removeAt(points.size - 1)
+                        mapViewModel.removeLastPolygonPoint()
+                        mapViewModel.removeLastSymbol()
+                        mapViewModel.drawPolygon(points)
+                    }
                 }
             )
+
         }
 
         // Start/Stop Drawing Button
         Button(
             onClick = {
+                // Toggle drawing mode
                 isDrawingMode = !isDrawingMode
                 if (!isDrawingMode) {
                     points.clear()
+                    mapViewModel.clearAllSymbols()
+                    mapViewModel.clearPolygon()
                 }
             },
             modifier = Modifier
@@ -122,6 +138,7 @@ fun MapScreen(
         ) {
             Text(text = if (isDrawingMode) "Stop Drawing" else "Start Drawing")
         }
+
 
 // Search and Suggestions
         Column(

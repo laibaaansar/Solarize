@@ -3,9 +3,12 @@ package no.uio.ifi.in2000.team39.ui.map.components
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.util.Log
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -16,49 +19,68 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.plugins.annotation.SymbolManager
 import org.maplibre.android.plugins.annotation.SymbolOptions
-import org.maplibre.android.utils.BitmapUtils
+import androidx.compose.runtime.rememberUpdatedState
+import org.maplibre.android.annotations.PolygonOptions
+import org.maplibre.android.plugins.annotation.FillManager
+
 
 @Composable
 fun MapViewComponent(
     mapViewModel: MapViewModel,
+    isDrawingMode: Boolean,
     onMapClick: (LatLng) -> Unit
 ) {
     val context = LocalContext.current
+    val currentDrawingMode by rememberUpdatedState(isDrawingMode) // tracks latest value
 
-    // Remember the MapView to preserve its state across recompositions
     val mapView = remember {
         MapView(context).apply {
             onCreate(null)
             getMapAsync { map ->
                 mapViewModel.setMapLibreMap(map, context)
 
-                // Set up the SymbolManager for markers
                 map.getStyle { style ->
                     val symbolManager = SymbolManager(this, map, style).apply {
-                        iconAllowOverlap = true
-                        iconIgnorePlacement = true
-                    }
+                    iconAllowOverlap = true
+                    iconIgnorePlacement = true
+                }
+                    mapViewModel.setSymbolManager(symbolManager)
 
-                    // Load the vector drawable as a bitmap
+                    val fillManager = FillManager(this, map, style)
+                    mapViewModel.setFillManager(fillManager)
+
+
+
                     val markerBitmap = vectorToBitmap(context, R.drawable.marker)
                     if (markerBitmap != null) {
+                        Log.d("MapViewComponent", "Bitmap loaded successfully, adding to style.")
                         style.addImage("custom_marker", markerBitmap)
                     }
 
-                    // Handle map clicks
                     map.addOnMapClickListener { latLng ->
                         val point = LatLng(latLng.latitude, latLng.longitude)
+                        Log.d("MapViewComponent", "Map clicked at: $point")
 
-                        // Add a marker for each point
-                        symbolManager.create(
-                            SymbolOptions()
-                                .withLatLng(point)
-                                .withIconImage("custom_marker")
-                                .withIconSize(0.8f)
-                        )
+                        if (currentDrawingMode) {
+                            Log.d("MapViewComponent", "Drawing mode is active. Adding marker.")
+                            symbolManager.create(
+                                SymbolOptions()
+                                    .withLatLng(point)
+                                    .withIconImage("custom_marker")
+                                    .withIconSize(0.8f)
+                            )
 
-                        // Call the map click handler
-                        onMapClick(point)
+                            // Store the point
+                            mapViewModel.addPolygonPoint(point)
+                            onMapClick(point)
+
+                            // Clear and draw polygon if enough points
+                            if (mapViewModel.getCurrentPolygonPoints().size >= 3) {
+                                mapViewModel.drawPolygonWithFill(mapViewModel.getCurrentPolygonPoints())
+                            }
+                        } else {
+                            Log.d("MapViewComponent", "Drawing mode is NOT active. Ignoring click.")
+                        }
                         true
                     }
                 }

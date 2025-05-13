@@ -1,6 +1,3 @@
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -17,12 +14,12 @@ import org.locationtech.jts.geom.Polygon as JTSPolygon
 fun PolygonDrawingScreen(
     modifier: Modifier = Modifier,
     points: MutableList<LatLng>,
-    onClear: () -> Unit
+    onClear: () -> Unit,
+    onUndo: () -> Unit // ← Add this line
 ) {
     var area by remember { mutableStateOf(0.0) }
 
-    // Update the area whenever the points change
-    LaunchedEffect(points) {
+    LaunchedEffect(points.size) {
         area = calculateArea(points)
     }
 
@@ -32,16 +29,15 @@ fun PolygonDrawingScreen(
     ) {
         Text(text = "Area: ${"%.2f".format(area)} m²", modifier = Modifier.padding(8.dp))
 
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            Button(onClick = {
-                if (points.isNotEmpty()) points.removeAt(points.size - 1)
-            }) {
-                Text(text = "Undo Last Point")
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            Button(onClick = onUndo) {
+                Text("Undo Last Point")
             }
-            Button(onClick = {
-                onClear()
-            }) {
-                Text(text = "Finish Drawing")
+            Button(onClick = onClear) {
+                Text("Finish Drawing")
             }
         }
     }
@@ -53,7 +49,7 @@ fun calculateArea(points: List<LatLng>): Double {
     val factory = GeometryFactory()
     val coordinates = points.map { Coordinate(it.longitude, it.latitude) }.toTypedArray()
 
-    // Close the polygon by repeating the first point
+    // Close the polygon loop
     val closedCoordinates = coordinates + coordinates.first()
 
     val polygon: JTSPolygon = factory.createPolygon(closedCoordinates)

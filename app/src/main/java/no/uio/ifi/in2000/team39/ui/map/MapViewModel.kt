@@ -17,11 +17,15 @@ import no.uio.ifi.in2000.team39.data.map.MapRepository
 import no.uio.ifi.in2000.team39.model.map.GeocodingResult
 import no.uio.ifi.in2000.team39.model.map.MapSettings
 import no.uio.ifi.in2000.team39.model.map.SearchState
+import org.maplibre.android.annotations.Polygon
+import org.maplibre.android.annotations.PolygonOptions
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
+import org.maplibre.android.plugins.annotation.Symbol
+import org.maplibre.android.plugins.annotation.SymbolManager
 import org.maplibre.android.style.layers.Property.ICON_ANCHOR_BOTTOM
 import org.maplibre.android.style.layers.Property.NONE
 import org.maplibre.android.style.layers.Property.VISIBLE
@@ -34,6 +38,10 @@ import org.maplibre.android.style.layers.PropertyFactory.visibility
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import javax.inject.Inject
+
+import org.maplibre.android.plugins.annotation.Fill
+import org.maplibre.android.plugins.annotation.FillManager
+import org.maplibre.android.plugins.annotation.FillOptions
 
 @HiltViewModel
 class MapViewModel @Inject constructor(
@@ -248,4 +256,100 @@ class MapViewModel @Inject constructor(
         """.trimIndent()
         }
     }
+    private val drawingSymbols = mutableListOf<Symbol>()
+    private var symbolManager: SymbolManager? = null
+    private val polygonPoints = mutableListOf<LatLng>()
+
+    fun addPolygonPoint(point: LatLng) {
+        polygonPoints.add(point)
+    }
+
+    fun removeLastPolygonPoint() {
+        if (polygonPoints.isNotEmpty()) {
+            polygonPoints.removeAt(polygonPoints.lastIndex)
+        }
+    }
+
+    fun clearPolygonPoints() {
+        polygonPoints.clear()
+    }
+
+    fun getCurrentPolygonPoints(): List<LatLng> {
+        return polygonPoints
+    }
+
+    fun setSymbolManager(manager: SymbolManager) {
+        symbolManager = manager
+    }
+
+    fun addSymbol(symbol: Symbol) {
+        drawingSymbols.add(symbol)
+    }
+
+
+    fun removeLastSymbol() {
+        if (drawingSymbols.isNotEmpty()) {
+            val lastSymbol = drawingSymbols.removeAt(drawingSymbols.lastIndex)
+            symbolManager?.delete(lastSymbol)
+        }
+    }
+
+    // Clears all symbols (Finish drawing)
+    fun clearAllSymbols() {
+        symbolManager?.deleteAll()
+        drawingSymbols.clear()
+    }
+
+    private var drawnPolygon: Polygon? = null
+
+    fun drawPolygon(points: List<LatLng>) {
+        mapLibreMap?.let { map ->
+            // Remove old polygon
+            drawnPolygon?.let { map.removePolygon(it) }
+
+            // Only draw if there are 3+ points
+            if (points.size >= 3) {
+                val polygonOptions = PolygonOptions()
+                    .addAll(points)
+                    .fillColor(0x5500FF00) // Semi-transparent green
+                    .strokeColor(0xFF00FF00.toInt()) // Solid green border
+
+                drawnPolygon = map.addPolygon(polygonOptions)
+            }
+        }
+    }
+
+    fun clearPolygon() {
+        drawnPolygon?.let {
+            mapLibreMap?.removePolygon(it)
+            drawnPolygon = null
+        }
+    }
+
+    private var fillManager: FillManager? = null
+    private var currentFill: Fill? = null
+
+    fun setFillManager(manager: FillManager) {
+        fillManager = manager
+    }
+
+    fun drawPolygonWithFill(points: List<LatLng>) {
+        // Remove previous fill
+        currentFill?.let { fillManager?.delete(it) }
+
+        if (points.size >= 3) {
+            val fillOptions = FillOptions()
+                .withLatLngs(listOf(points)) // Needs a list of rings
+                .withFillColor("#5500FF00") // Green with alpha
+                .withFillOpacity(0.5f)
+
+            currentFill = fillManager?.create(fillOptions)
+        }
+    }
+
+    fun clearFill() {
+        currentFill?.let { fillManager?.delete(it) }
+        currentFill = null
+    }
+
 }
