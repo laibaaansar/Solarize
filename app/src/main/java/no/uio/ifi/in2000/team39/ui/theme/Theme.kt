@@ -15,21 +15,30 @@ import androidx.compose.ui.platform.LocalContext
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
     secondary = PurpleGrey80,
-    tertiary = Pink80
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = OrangePrimary,
-    secondary = OrangeLight,
-    tertiary = OrangeDark,
-    background = Color(0xFFFFFBF5),
-    surface = OrangeLight,
-    onPrimary = Color.White,
-    onSecondary = OrangeDark,
+    tertiary = Pink80,
+    //background = Color(0xFFFFFBF5),
+    //surface = OrangeLight,
+    //onPrimary = Color.White,
+    //onSecondary = Lighter,
     onTertiary = Color.White,
     onBackground = Color.Black,
     onSurface = Color.Black
 )
+
+private val LightColorScheme = lightColorScheme(
+    primary = OrangePrimary, //containere
+    secondary = OrangeLight,
+    tertiary = Lighter,
+    // background = Color(0xFFFFFBF5),
+    //surface = OrangeLight,
+    //onPrimary = Color.White,
+    //onSecondary = Color.Black,
+    onTertiary = evenLighter,
+    onBackground = Color.Black, //brukes til tekst
+    outline = Brown //brukes til kanter på bokser
+
+)
+
 
 /* Other default colors to override
 background = Color(0xFFFFFBFE),

@@ -26,9 +26,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.zIndex
 import no.uio.ifi.in2000.team39.ui.theme.BrownText
 import no.uio.ifi.in2000.team39.ui.theme.OrangeLight
 import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedSolarImage
+import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedCat
 
 
 @Composable
@@ -46,14 +48,12 @@ fun UserProfileScreen(
 
     Box(modifier = Modifier
         .fillMaxSize()
-        .background(OrangeLight)) {
-
-
-        // Scrollbart innhold oppå bildet
+        .background(OrangeLight)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
         ) {
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -67,21 +67,35 @@ fun UserProfileScreen(
 
             AnimatedSolarImage()
 
+            // usynlig box for katten
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(80.dp)
+            ) {
+                AnimatedCat(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(100.dp)
+                        .offset(x = (-16).dp)
+                )
+            }
+
+            // AddressCard
             selectedHome?.let {
                 AddressCard(
                     home = it,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(300.dp)
+                        .height(250.dp)
                 )
             }
-
 
             InfoBox(
                 onClick = { userViewModel.toggleInfoPopup() },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(300.dp)
+                    .height(200.dp)
             )
         }
 
@@ -89,4 +103,5 @@ fun UserProfileScreen(
             InfoPopup(onDismiss = { userViewModel.toggleInfoPopup() })
         }
     }
+
 }

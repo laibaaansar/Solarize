@@ -47,7 +47,7 @@ fun AnimatedSolarImage() {
             .offset(x = offsetX.value.dp)
             .scale(scale.value)
             .fillMaxWidth()
-            .aspectRatio(1.2f)
+            .aspectRatio(1.4f)
             .graphicsLayer { alpha = 0.99f }
             .drawWithCache {
                 val gradient = Brush.verticalGradient(
@@ -67,3 +67,4 @@ fun AnimatedSolarImage() {
             }
     )
 }
+
