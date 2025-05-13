@@ -154,7 +154,7 @@ fun ProfitabilityScreen(
                 text = {
                     Text(
                         "Hvis du produserer mer strøm enn du bruker (f.eks. på solrike dager), " +
-                                "kan overskuddet sendes tilbake til strømnettet. + \n\n For å gjøre dette må du:\n\n" +
+                                "kan overskuddet sendes tilbake til strømnettet. \n\n For å gjøre dette må du:\n\n" +
                                 "• Ha et solcelleanlegg koblet til strømnettet\n" +
                                 "• Inngå en plusskunde-avtale med nettselskapet ditt\n" +
                                 "• Ha en digital (AMS) strømmåler\n\n" +

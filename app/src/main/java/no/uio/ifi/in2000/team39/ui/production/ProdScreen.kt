@@ -20,6 +20,8 @@ import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBarDropdown
 import no.uio.ifi.in2000.team39.ui.production.components.*
 import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFactCardDeck
 import no.uio.ifi.in2000.team39.ui.util.formatNumber
+import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCardWithInfo
+import no.uio.ifi.in2000.team39.ui.theme.BrownText
 
 @Composable
 fun ProdScreen(
@@ -30,10 +32,12 @@ fun ProdScreen(
     val monthlyData by viewModel.monthlyCostData.collectAsState()
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
     val homes by sharedHomeViewModel.homes.collectAsState()
-
     val scrollState = rememberScrollState()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val yearlySavings = monthlyData.sumOf { it.costEquivalent }
+    val avgPrice = monthlyData.map { it.avgPrice }.takeIf { it.isNotEmpty() }?.average()
+    var showInfo by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
@@ -88,17 +92,17 @@ fun ProdScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            val yearlySavings = monthlyData.sumOf { it.costEquivalent }
-            val avgPrice = monthlyData.map { it.avgPrice }.takeIf { it.isNotEmpty() }?.average()
+
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                SmallStatCard(
+                SmallStatCardWithInfo(
                     "Snittpris",
                     avgPrice?.let { "%.1f øre/kWh".format(it * 100) } ?: "Laster…",
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    onInfoClick = {showInfo = true},
                 )
                 SmallStatCard(
                     "Årlig besparelse",
@@ -106,6 +110,28 @@ fun ProdScreen(
                     modifier = Modifier.weight(1f)
                 )
             }
+
+            // forklare hva snittpris betyr
+            if (showInfo) {
+                AlertDialog(
+                    onDismissRequest = { showInfo = false },
+                    title = { Text("Hva betyr snittpris?", color = BrownText) },
+                    text = {
+                        Text(
+                            "Snittprisen viser den gjennomsnittlige strømprisen du ville betalt per kilowattime (kWh) basert på historiske data for ditt område. " +
+                                    " \n\n Denne verdien brukes også som grunnlag i grafen for å estimere hva du kunne spart med solceller, sammenlignet med strøm fra nettet.",
+                            color = BrownText
+                        )
+
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showInfo = false }) {
+                            Text("Skjønner", color = BrownText)
+                        }
+                    }
+                )
+            }
+
 
             Spacer(modifier = Modifier.height(16.dp))
 
