@@ -9,9 +9,10 @@ import androidx.compose.ui.Modifier
 
 @Composable
 fun AddHouseButton(address: String?, onClick: () -> Unit, modifier: Modifier) {
+    val isValidAddress = address?.matches(Regex(".*\\d+.*")) == true
     Button(
         onClick = onClick,
-        enabled = !address.isNullOrBlank(),
+        enabled = isValidAddress,
         modifier = modifier.fillMaxWidth()
     ) {
         Text("Legg til bolig")

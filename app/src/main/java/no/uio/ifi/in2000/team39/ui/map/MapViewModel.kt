@@ -209,6 +209,7 @@ class MapViewModel @Inject constructor(
             it.copy(
                 coordinates = location,
                 address = displayName,
+                geocodingResult = result,
                 fromSearch = true,
                 searchState = SearchState.Success(location),
                 isLoading = false

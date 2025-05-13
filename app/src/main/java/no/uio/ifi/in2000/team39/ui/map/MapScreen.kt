@@ -173,26 +173,21 @@ fun MapScreen(
         if (showBottomSheet) {
             ModalBottomSheet(onDismissRequest = { showBottomSheet = false }) {
                 AddressBottomSheet(
-                    address = uiState.address,
-                    onSave = { takareal, vinkel, retning ->
+                    geocodingResult = uiState.geocodingResult,
+                    onSave = { addressString, takareal, vinkel, retning ->
                         uiState.coordinates?.let { coordinates ->
                             sharedHomeViewModel.saveNewHome(
-                                address = uiState.address ?: "",
+                                address = addressString,
                                 latitude = coordinates.latitude,
                                 longitude = coordinates.longitude,
                                 roofAreal = takareal,
-                                roofAngle = vinkel,
+                                roofAngle = (vinkel.toFloatOrNull() ?: 0f).toString(),
                                 roofDirection = retning
                             )
-                            showBottomSheet = false
-                            coroutineScope.launch {
-                                snackbarHostState.showSnackbar("Bolig lagret!")
-                            }
                         }
-                    },
-                    onDismiss = {
                         showBottomSheet = false
-                    }
+                    },
+                    onDismiss = { showBottomSheet = false }
                 )
             }
         }
