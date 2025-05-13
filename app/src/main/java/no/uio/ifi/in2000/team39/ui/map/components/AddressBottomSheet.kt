@@ -1,36 +1,42 @@
 package no.uio.ifi.in2000.team39.ui.map.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import no.uio.ifi.in2000.team39.model.map.GeocodingResult
 
 @Composable
 fun AddressBottomSheet(
-    address: String?,
-    onSave: (String, String, String) -> Unit, // Endret onSave-parameter for å inkludere retning
+    geocodingResult: GeocodingResult?,
+    onSave: (String, String, String, String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var takareal by remember { mutableStateOf("") }
     var vinkel by remember { mutableStateOf("") }
-    var retning by remember { mutableStateOf("") } // Ny state for takretning
+    var retning by remember { mutableStateOf("") }
+
+    val address = geocodingResult?.address
+    val display = geocodingResult?.displayName ?: ""
+
+// Try to extract road and number from displayName as fallback
+// Example input: "Ravnkroken 60C, 1254, Oslo, Norway"
+    val displayParts = display.split(",").firstOrNull()?.trim() ?: ""
+    val displayWords = displayParts.split(" ")
+
+    val parsedNumber = displayWords.lastOrNull { it.any { c -> c.isDigit() } }
+    val parsedRoad = displayWords.dropLast(1).joinToString(" ").takeIf { it.isNotBlank() }
+
+// Prefer structured fields if present
+    val road = address?.road ?: parsedRoad
+    val number = address?.house_number ?: parsedNumber
+
+    val isValid = !road.isNullOrBlank() && !number.isNullOrBlank()
+
 
     Column(
         modifier = modifier
@@ -38,17 +44,17 @@ fun AddressBottomSheet(
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = "Legg til bolig", fontSize = 20.sp)
-        address?.let {
-            Text(text = "Adresse: $it", fontSize = 16.sp)
-        }
+        Text("Legg til bolig", fontSize = 20.sp)
 
         Spacer(modifier = Modifier.height(16.dp))
+
+        // DEBUG info
+        Text("DEBUG: road=$road, number=$number", fontSize = 12.sp)
 
         OutlinedTextField(
             value = takareal,
             onValueChange = { takareal = it },
-            label = { Text("Takareal (m²)") },
+            label = { Text("Takareal") },
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -57,7 +63,7 @@ fun AddressBottomSheet(
         OutlinedTextField(
             value = vinkel,
             onValueChange = { vinkel = it },
-            label = { Text("Takvinkel (grader)") },
+            label = { Text("Vinkel") },
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -66,27 +72,27 @@ fun AddressBottomSheet(
         OutlinedTextField(
             value = retning,
             onValueChange = { retning = it },
-            label = { Text("Takretning (f.eks. S = 0, N = 180, Ø = -90, V = 90)") },
+            label = { Text("Retning") },
             modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            OutlinedButton(
-                onClick = onDismiss,
-                modifier = Modifier.weight(1f)
-            ) {
+            OutlinedButton(onClick = onDismiss) {
                 Text("Avbryt")
             }
+
             Button(
-                onClick = { onSave(takareal, vinkel, retning) }, // Oppdatert onSave-kall
-                modifier = Modifier.weight(1f)
+                onClick = {
+                    onSave("$road $number", takareal, vinkel, retning)
+                },
+                enabled = isValid
             ) {
-                Text("Lagre")
+                Text("Legg til bolig")
             }
         }
     }
