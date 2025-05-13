@@ -19,6 +19,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import no.uio.ifi.in2000.team39.R
 import no.uio.ifi.in2000.team39.ui.theme.BrownText
+import no.uio.ifi.in2000.team39.ui.util.formatNumber
 
 @Composable
 fun ProfitabilityScreen(
@@ -123,21 +124,21 @@ fun ProfitabilityScreen(
         ResultRow(
             iconRes = painterResource(id = R.drawable.sun),
             title = "Forventet årlig produksjon",
-            value = "${yearlyProduction.toInt()} kWh/år",
+            value = "${formatNumber (yearlyProduction.toInt())} kWh/år",
             subtitle = "Basert på din lokasjon"
         )
 
         ResultRow(
             iconRes = painterResource(id = R.drawable.money),
             title = "Årlig besparelse",
-            value = "${yearlySavings.toInt()} kr",
+            value = "${formatNumber(yearlySavings.toInt())} kr",
             subtitle = "Din reduserte strømregning"
         )
 
         ResultRow(
             iconRes = painterResource(id = R.drawable.home),
             title = "Enova-støtte",
-            value = "${enovaSupport.toInt()} kr",
+            value = "${formatNumber(enovaSupport.toInt())} kr",
             subtitle = "Statlig støtte du kan søke"
         )
 
@@ -159,7 +160,7 @@ fun ProfitabilityScreen(
             ResultRow(
                 iconRes = painterResource(id = R.drawable.pil),
                 title = "Besparelse over 30 år",
-                value = "${totalSavings.toInt()} kr",
+                value = "${formatNumber(totalSavings.toInt())} kr",
                 subtitle = "Forventet levetid for solcelleanlegget",
                 isHighlighted = true
             )
