@@ -17,8 +17,6 @@ import no.uio.ifi.in2000.team39.data.map.MapRepository
 import no.uio.ifi.in2000.team39.model.map.GeocodingResult
 import no.uio.ifi.in2000.team39.model.map.MapSettings
 import no.uio.ifi.in2000.team39.model.map.SearchState
-import org.maplibre.android.annotations.Polygon
-import org.maplibre.android.annotations.PolygonOptions
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -270,10 +268,6 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    fun clearPolygonPoints() {
-        polygonPoints.clear()
-    }
-
     fun getCurrentPolygonPoints(): List<LatLng> {
         return polygonPoints
     }
@@ -300,31 +294,7 @@ class MapViewModel @Inject constructor(
         drawingSymbols.clear()
     }
 
-    private var drawnPolygon: Polygon? = null
 
-    fun drawPolygon(points: List<LatLng>) {
-        mapLibreMap?.let { map ->
-            // Remove old polygon
-            drawnPolygon?.let { map.removePolygon(it) }
-
-            // Only draw if there are 3+ points
-            if (points.size >= 3) {
-                val polygonOptions = PolygonOptions()
-                    .addAll(points)
-                    .fillColor(0x5500FF00) // Semi-transparent green
-                    .strokeColor(0xFF00FF00.toInt()) // Solid green border
-
-                drawnPolygon = map.addPolygon(polygonOptions)
-            }
-        }
-    }
-
-    fun clearPolygon() {
-        drawnPolygon?.let {
-            mapLibreMap?.removePolygon(it)
-            drawnPolygon = null
-        }
-    }
 
     private var fillManager: FillManager? = null
     private var currentFill: Fill? = null

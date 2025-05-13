@@ -86,7 +86,6 @@ fun MapScreen(
             isDrawingMode = isDrawingMode,
             onMapClick = { latLng ->
                 points.add(latLng)
-                mapViewModel.drawPolygon(points)
             }
         )
 
@@ -102,7 +101,6 @@ fun MapScreen(
                     points.clear()
                     isDrawingMode = false
                     mapViewModel.clearAllSymbols()
-                    mapViewModel.clearPolygon()
                     mapViewModel.clearFill()
 
                 },
@@ -111,7 +109,6 @@ fun MapScreen(
                         points.removeAt(points.size - 1)
                         mapViewModel.removeLastPolygonPoint()
                         mapViewModel.removeLastSymbol()
-                        mapViewModel.drawPolygon(points)
                     }
                 }
             )
@@ -126,7 +123,6 @@ fun MapScreen(
                 if (!isDrawingMode) {
                     points.clear()
                     mapViewModel.clearAllSymbols()
-                    mapViewModel.clearPolygon()
                 }
             },
             modifier = Modifier

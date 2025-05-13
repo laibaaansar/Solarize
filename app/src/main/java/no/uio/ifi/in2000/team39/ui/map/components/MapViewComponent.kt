@@ -63,12 +63,14 @@ fun MapViewComponent(
 
                         if (currentDrawingMode) {
                             Log.d("MapViewComponent", "Drawing mode is active. Adding marker.")
-                            symbolManager.create(
+                            val symbol = symbolManager.create(
                                 SymbolOptions()
                                     .withLatLng(point)
                                     .withIconImage("custom_marker")
                                     .withIconSize(0.8f)
                             )
+                            mapViewModel.addSymbol(symbol)
+
 
                             // Store the point
                             mapViewModel.addPolygonPoint(point)
