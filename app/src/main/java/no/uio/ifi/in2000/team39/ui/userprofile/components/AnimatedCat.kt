@@ -20,7 +20,6 @@ import kotlin.math.roundToInt
 fun AnimatedCat(
     modifier: Modifier = Modifier
 ) {
-    val density = LocalDensity.current
     val offsetY = remember { Animatable(300f) } // Starter under skjermen
     val scale = remember { Animatable(0.8f) }
 
@@ -43,7 +42,7 @@ fun AnimatedCat(
     }
 
     Image(
-        painter = painterResource(id = R.drawable.cat),
+        painter = painterResource(id = R.drawable.cattttt),
         contentDescription = "Cat character",
         contentScale = ContentScale.Fit,
         modifier = modifier

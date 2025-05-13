@@ -30,7 +30,7 @@ import androidx.compose.ui.zIndex
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.ui.theme.BrownText
 import no.uio.ifi.in2000.team39.ui.theme.OrangeLight
-import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedSolarImage
+import no.uio.ifi.in2000.team39.ui.userprofile.components.SolarImage
 import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedCat
 
 
@@ -50,68 +50,87 @@ fun UserProfileScreen(
         sharedHomeViewModel.loadHomes()
     }
 
-    Box(modifier = Modifier
-        .fillMaxSize()
-        .background(OrangeLight)
-    ) {
+    Box(modifier = Modifier.fillMaxSize().background(OrangeLight)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp)
+                .background(OrangeLight)
+                .verticalScroll(rememberScrollState()) // om du trenger scrolling
         ) {
-            Spacer(modifier = Modifier.height(32.dp))
-
-            HomeSelectorBarDropdown(
-                selectedHome = selectedHome,
-                homes = homes,
-                onHomeSelected = { sharedHomeViewModel.selectHome(it) },
-                onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
-                showSnackBar = {
-                    coroutineScope.launch {
-                        snackbarHostState.showSnackbar("Legg til bolig via kartskjermen")
-                    }
-                }
-            )
-
-
-            AnimatedSolarImage()
-
-            // usynlig box for katten
+            // 1. Dropdown-seksjon
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(80.dp)
+                    .padding(32.dp)
+            )
+            {
+                HomeSelectorBarDropdown(
+                    selectedHome = selectedHome,
+                    homes = homes,
+                    onHomeSelected = { sharedHomeViewModel.selectHome(it) },
+                    onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
+                    showSnackBar = {
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar("Legg til bolig via kartskjermen")
+                        }
+                    }
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1.9f)
+                    .background(OrangeLight)   // <- her!
+
             ) {
+                SolarImage(
+                    modifier = Modifier
+                        .fillMaxWidth(0.8f)       // 80% av skjermbredden
+                        .aspectRatio(1.9f)        // holder proporsjoner
+                        .align(Alignment.Center)   // senter horisontalt // fyller hele Box-en
+                )
                 AnimatedCat(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
+                        .offset(x = (-16).dp, y = (-16).dp)
                         .size(100.dp)
-                        .offset(x = (-16).dp)
                 )
             }
 
-            // AddressCard
-            selectedHome?.let {
-                AddressCard(
-                    home = it,
+            //addresscard
+            selectedHome?.let { home ->
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(250.dp)
+                        .padding(horizontal = 16.dp)
+                ) {
+                    AddressCard(
+                        home = home,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(250.dp)
+                    )
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+                    .height(180.dp)
+            ) {
+                InfoBox(
+                    onClick = { userViewModel.toggleInfoPopup() },
+                    modifier = Modifier
+                        .fillMaxSize()
                 )
             }
 
-            InfoBox(
-                onClick = { userViewModel.toggleInfoPopup() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp)
-            )
-        }
+            if (showInfoPopup) {
+                InfoPopup(onDismiss = { userViewModel.toggleInfoPopup() })
+            }
 
-        if (showInfoPopup) {
-            InfoPopup(onDismiss = { userViewModel.toggleInfoPopup() })
         }
-
         // viser melding om at du må legge til bolig
         SnackbarHost(
             hostState = snackbarHostState,
@@ -119,7 +138,5 @@ fun UserProfileScreen(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 12.dp)
         )
-
     }
-
 }

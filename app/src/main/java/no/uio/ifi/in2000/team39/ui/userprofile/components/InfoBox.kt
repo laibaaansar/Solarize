@@ -33,12 +33,14 @@ fun InfoBox(onClick: () -> Unit, modifier: Modifier = Modifier) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = "Om Solcellepaneler",
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
-            Text("Lær mer om hvordan solceller fungerer, støtteordninger og installasjon:", color = MaterialTheme.colorScheme.onBackground)
+            Text("Lær mer om hvordan solceller fungerer, støtteordninger og installasjon:",
+                color = MaterialTheme.colorScheme.onBackground,
+            )
         }
     }
 }

@@ -33,6 +33,7 @@ fun HomeSelectorBarDropdown(
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Surface(
             color = White,
+            shape = RoundedCornerShape(12.dp),
             border = BorderStroke(2.dp, BrownText),
             modifier = Modifier
                 .fillMaxWidth()
