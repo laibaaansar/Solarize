@@ -61,10 +61,10 @@ fun SavingGraphDetailScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
             ) {
-                if (min != null) {
-                    SmallStatCard("Laveste besparelse", "%.1f kr".format(min.costEquivalent))
-                    Spacer(modifier = Modifier.width(16.dp))
-                }
+//                if (min != null) {
+//                    SmallStatCard("Laveste besparelse", "%.1f kr".format(min.costEquivalent))
+//                    Spacer(modifier = Modifier.width(16.dp))
+//                }
                 if (max != null) {
                     SmallStatCard("Høyeste besparelse", "%.1f kr".format(max.costEquivalent))
                 }

@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.zIndex
+import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.ui.theme.BrownText
 import no.uio.ifi.in2000.team39.ui.theme.OrangeLight
 import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedSolarImage
@@ -41,6 +42,9 @@ fun UserProfileScreen(
     val homes by sharedHomeViewModel.homes.collectAsState()
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
     val showInfoPopup by userViewModel.isInfoPopupVisible.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+
 
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
@@ -61,9 +65,14 @@ fun UserProfileScreen(
                 selectedHome = selectedHome,
                 homes = homes,
                 onHomeSelected = { sharedHomeViewModel.selectHome(it) },
-                onAddHome = { },
-                onDeleteHome = { sharedHomeViewModel.deleteHome(it) }
+                onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
+                showSnackBar = {
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar("Legg til bolig via kartskjermen")
+                    }
+                }
             )
+
 
             AnimatedSolarImage()
 
@@ -102,6 +111,15 @@ fun UserProfileScreen(
         if (showInfoPopup) {
             InfoPopup(onDismiss = { userViewModel.toggleInfoPopup() })
         }
+
+        // viser melding om at du må legge til bolig
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 12.dp)
+        )
+
     }
 
 }

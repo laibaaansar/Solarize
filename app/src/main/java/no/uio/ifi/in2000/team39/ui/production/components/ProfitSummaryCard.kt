@@ -14,6 +14,8 @@ import androidx.navigation.NavController
 import no.uio.ifi.in2000.team39.ui.theme.BrownText
 import no.uio.ifi.in2000.team39.ui.theme.OrangePrimary
 import no.uio.ifi.in2000.team39.ui.theme.OrangeLight
+import no.uio.ifi.in2000.team39.ui.util.formatNumber
+
 
 @Composable
 fun ProfitSummaryCard(
@@ -46,7 +48,7 @@ fun ProfitSummaryCard(
                     color = BrownText
                 )
                 Text(
-                    "Spar potensielt ${savedAmount.toInt()} kr per år",
+                    "Spar potensielt ${formatNumber (savedAmount.toInt())} kr per år",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Normal,
                     color = BrownText

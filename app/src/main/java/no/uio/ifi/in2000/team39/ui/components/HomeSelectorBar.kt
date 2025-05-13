@@ -6,32 +6,27 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 import no.uio.ifi.in2000.team39.ui.theme.BrownText
 import no.uio.ifi.in2000.team39.ui.theme.White
+
 
 @Composable
 fun HomeSelectorBarDropdown(
     selectedHome: Home?,
     homes: List<Home>,
     onHomeSelected: (Home) -> Unit,
-    onAddHome: () -> Unit,
-    onDeleteHome: (Home) -> Unit
+    onDeleteHome: (Home) -> Unit,
+    showSnackBar: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -43,7 +38,13 @@ fun HomeSelectorBarDropdown(
                 .fillMaxWidth()
                 .height(56.dp)
                 .padding(horizontal = 8.dp)
-                .clickable { expanded = true }
+                .clickable {
+                    if (homes.isNotEmpty()) {
+                        expanded = true
+                    } else {
+                       showSnackBar()
+                    }
+                }
         ) {
             Row(
                 modifier = Modifier
@@ -109,27 +110,6 @@ fun HomeSelectorBarDropdown(
                     }
                 )
             }
-
-            HorizontalDivider(color = BrownText.copy(alpha = 0.3f))
-
-            DropdownMenuItem(
-                text = {
-                    Row {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = null,
-                            tint = BrownText
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Legg til bolig", color = BrownText)
-
-                    }
-                },
-                onClick = {
-                    onAddHome()
-                    expanded = false
-                }
-            )
         }
     }
 }
