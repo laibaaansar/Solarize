@@ -23,20 +23,24 @@ fun AddressBottomSheet(
     val address = geocodingResult?.address
     val display = geocodingResult?.displayName ?: ""
 
-// Try to extract road and number from displayName as fallback
-// Example input: "Ravnkroken 60C, 1254, Oslo, Norway"
+    // Attempt to extract street + number
     val displayParts = display.split(",").firstOrNull()?.trim() ?: ""
     val displayWords = displayParts.split(" ")
 
-    val parsedNumber = displayWords.lastOrNull { it.any { c -> c.isDigit() } }
-    val parsedRoad = displayWords.dropLast(1).joinToString(" ").takeIf { it.isNotBlank() }
+    val parsedNumber = address?.house_number ?: displayWords.lastOrNull { it.any { c -> c.isDigit() } }
+    val parsedRoad = address?.road ?: displayWords.dropLast(1).joinToString(" ").takeIf { it.isNotBlank() }
 
-// Prefer structured fields if present
-    val road = address?.road ?: parsedRoad
-    val number = address?.house_number ?: parsedNumber
+    val isValid = !parsedRoad.isNullOrBlank() && !parsedNumber.isNullOrBlank()
 
-    val isValid = !road.isNullOrBlank() && !number.isNullOrBlank()
-
+    val fullAddress = buildString {
+        if (!parsedRoad.isNullOrBlank() && !parsedNumber.isNullOrBlank()) append("$parsedRoad $parsedNumber")
+        address?.let { addr ->
+            if (!addr.postcode.isNullOrBlank()) append(", ${addr.postcode}")
+            if (!addr.city.isNullOrBlank()) append(", ${addr.city}")
+            else if (!addr.town.isNullOrBlank()) append(", ${addr.town}")
+            else if (!addr.village.isNullOrBlank()) append(", ${addr.village}")
+        }
+    }
 
     Column(
         modifier = modifier
@@ -44,17 +48,18 @@ fun AddressBottomSheet(
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Legg til bolig", fontSize = 20.sp)
+        Text(text = "Legg til bolig", fontSize = 20.sp)
+
+        if (fullAddress.isNotBlank()) {
+            Text(text = "Adresse: $fullAddress", fontSize = 16.sp)
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
-
-        // DEBUG info
-        Text("DEBUG: road=$road, number=$number", fontSize = 12.sp)
 
         OutlinedTextField(
             value = takareal,
             onValueChange = { takareal = it },
-            label = { Text("Takareal") },
+            label = { Text("Takareal (m²)") },
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -63,7 +68,7 @@ fun AddressBottomSheet(
         OutlinedTextField(
             value = vinkel,
             onValueChange = { vinkel = it },
-            label = { Text("Vinkel") },
+            label = { Text("Takvinkel (grader)") },
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -72,27 +77,31 @@ fun AddressBottomSheet(
         OutlinedTextField(
             value = retning,
             onValueChange = { retning = it },
-            label = { Text("Retning") },
+            label = { Text("Takretning (f.eks. S = 0, N = 180, Ø = -90, V = 90)") },
             modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            OutlinedButton(onClick = onDismiss) {
+            OutlinedButton(
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f)
+            ) {
                 Text("Avbryt")
             }
 
             Button(
                 onClick = {
-                    onSave("$road $number", takareal, vinkel, retning)
+                    onSave(fullAddress, takareal, vinkel, retning)
                 },
-                enabled = isValid
+                enabled = isValid,
+                modifier = Modifier.weight(1f)
             ) {
-                Text("Legg til bolig")
+                Text("Lagre")
             }
         }
     }
