@@ -15,8 +15,8 @@ interface PVGISDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPVGISData(pvgisData: PVGISDataEntity): Long // Returnerer ID
 
-    @Query("SELECT * FROM pvgis_data_table WHERE latitude = :lat AND longitude = :lon")
-    suspend fun getPVGISData(lat: Double, lon: Double): PVGISDataEntity?
+    @Query("SELECT * FROM pvgis_data_table WHERE homeId = :homeId")
+    suspend fun getPVGISData(homeId: Int): PVGISDataEntity?
 
     // PVGIS (Månedlig)
     @Insert(onConflict = OnConflictStrategy.REPLACE)

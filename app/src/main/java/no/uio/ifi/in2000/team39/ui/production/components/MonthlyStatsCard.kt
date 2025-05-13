@@ -15,17 +15,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import no.uio.ifi.in2000.team39.ui.production.model.MonthlyCostData
+import no.uio.ifi.in2000.team39.ui.production.model.MonthlyData
 import no.uio.ifi.in2000.team39.ui.theme.BrownText
 
 @Composable
-fun MonthlyDetailCard(data: MonthlyCostData) {
+fun MonthlyDetailCard(data: MonthlyData) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .height(80.dp),
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(
@@ -43,7 +42,7 @@ fun MonthlyDetailCard(data: MonthlyCostData) {
 
             Column(horizontalAlignment = Alignment.End) {
                 Text("${"%.1f".format(data.energyProduced)} kWh", color = BrownText)
-                Text("${"%.2f".format(data.avgPrice)} kr/kWh", color = BrownText)
+               // Text("${"%.2f".format(data.avgPrice)} kr/kWh", color = BrownText)
                 Text("${"%.0f".format(data.costEquivalent)} kr spart", color = BrownText)
             }
         }

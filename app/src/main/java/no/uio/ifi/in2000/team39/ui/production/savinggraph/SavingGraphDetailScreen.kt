@@ -1,43 +1,78 @@
 package no.uio.ifi.in2000.team39.ui.production.savinggraph
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.*
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.patrykandpatrick.vico.compose.cartesian.rememberVicoZoomState
+import no.uio.ifi.in2000.team39.ui.production.GraphType
 import no.uio.ifi.in2000.team39.ui.production.ProdscreenViewModel
 import no.uio.ifi.in2000.team39.ui.production.components.MonthlyDetailCard
+import no.uio.ifi.in2000.team39.ui.production.components.ProgressIndicator
 import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
+import no.uio.ifi.in2000.team39.ui.production.model.MonthNames
+import no.uio.ifi.in2000.team39.ui.production.model.getSeasonForMonth
 import no.uio.ifi.in2000.team39.ui.theme.BrownText
+import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SavingGraphDetailScreen(
     viewModel: ProdscreenViewModel,
-    navController: NavController
+    navController: NavController,
 ) {
-    val monthlyData by viewModel.monthlyCostData.collectAsState()
+    val monthlyData by viewModel.monthlyProductionData.collectAsState()
+    val seasonalProduction by viewModel.seasonalData.collectAsState()
 
-    val max = monthlyData.maxByOrNull { it.costEquivalent }
-    val min = monthlyData.minByOrNull { it.costEquivalent }
+    val initialGraph by viewModel.selectedGraphType.collectAsState()
+    var selectedGraph by remember { mutableStateOf(initialGraph) }
+
+    val tabItems = listOf(GraphType.COLUMN, GraphType.LINE)
+    val selectedIndex = remember { mutableIntStateOf(initialGraph.ordinal) }
+
+    val zoomState = rememberVicoZoomState(zoomEnabled = true)
+
+    val maxPrice = monthlyData.takeIf { it.isNotEmpty() }?.maxByOrNull { it.costEquivalent!! }
+    val minPrice = monthlyData.takeIf { it.isNotEmpty() }?.minByOrNull { it.costEquivalent!! }
+
+    val maxProduction = monthlyData.takeIf { it.isNotEmpty() }?.maxByOrNull { it.energyProduced }
+    val minProduction = monthlyData.takeIf { it.isNotEmpty() }?.minByOrNull { it.energyProduced }
+
+    val currentMonth = LocalDate.now().month.value
+    var currentSeasonIndex by remember { mutableIntStateOf(-1) }
+
+    val currentSeasonData = seasonalProduction.getOrNull(currentSeasonIndex)
+
+    LaunchedEffect(seasonalProduction) {
+        currentSeasonIndex = if (seasonalProduction.isEmpty()) {
+            -1
+        } else {
+            seasonalProduction.map { it.season }
+                .indexOf(getSeasonForMonth(currentMonth))
+                .coerceIn(0, seasonalProduction.lastIndex)
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Besparelsesgraf", color = BrownText) },
+                title = { Text("Detaljert ${if (selectedGraph == GraphType.COLUMN) "besparelse" else "produksjon"}") },
                 navigationIcon = {
-                    IconButton(onClick = { // Dette er for at man ikke skal spamme tilbakeknappen og få hvit skjerm
-                        if (!navController.popBackStack()) {
-                            navController.navigate("production")
-                        }
-                    }) {
+                    IconButton(onClick = { navController.navigate("production") }) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Tilbake"
                         )
                     }
@@ -45,39 +80,220 @@ fun SavingGraphDetailScreen(
             )
         }
     ) { innerPadding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Detaljert besparelse", style = MaterialTheme.typography.titleLarge, color = BrownText)
-            Spacer(modifier = Modifier.height(16.dp))
-
-            SavingGraph(data = monthlyData)
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                if (min != null) {
-                    SmallStatCard("Laveste besparelse", "%.1f kr".format(min.costEquivalent))
-                    Spacer(modifier = Modifier.width(16.dp))
+            item {
+                TabRow(
+                    selectedTabIndex = selectedIndex.intValue,
+                    indicator = { tabPositions ->
+                        if (selectedIndex.intValue < tabPositions.size) {
+                            TabRowDefaults.SecondaryIndicator(
+                                Modifier.tabIndicatorOffset(tabPositions[selectedIndex.intValue]),
+                                color = Color(0xffff5500)
+                            )
+                        }
+                    }
+                ) {
+                    tabItems.forEachIndexed { index, graphType ->
+                        Tab(
+                            selected = selectedIndex.intValue == index,
+                            onClick = {
+                                selectedIndex.intValue = index
+                                selectedGraph = graphType
+                                viewModel.setSelectedGraphType(graphType)
+                            },
+                            text = {
+                                Text(
+                                    text = if (graphType == GraphType.COLUMN) "Besparelse" else "Produksjon",
+                                    color = if (selectedIndex.intValue == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        )
+                    }
                 }
-                if (max != null) {
-                    SmallStatCard("Høyeste besparelse", "%.1f kr".format(max.costEquivalent))
+                Spacer(modifier = Modifier.height(16.dp))
+
+                AnimatedContent(
+                    targetState = selectedGraph,
+                    transitionSpec = {
+                        if (targetState.ordinal > initialState.ordinal) {
+                            (slideInHorizontally(animationSpec = tween(durationMillis = 300)) { fullWidth -> fullWidth } + fadeIn(
+                                animationSpec = tween(durationMillis = 300)
+                            )).togetherWith(
+                                slideOutHorizontally(animationSpec = tween(durationMillis = 300)) { fullWidth -> -fullWidth } + fadeOut(
+                                    animationSpec = tween(durationMillis = 300)
+                                ))
+                        } else {
+                            (slideInHorizontally(animationSpec = tween(durationMillis = 300)) { fullWidth -> -fullWidth } + fadeIn(
+                                animationSpec = tween(durationMillis = 300)
+                            )).togetherWith(
+                                slideOutHorizontally(animationSpec = tween(durationMillis = 300)) { fullWidth -> fullWidth } + fadeOut(
+                                    animationSpec = tween(durationMillis = 300)
+                                ))
+                        }
+                    },
+                    label = "graphAnimation"
+                ) { targetGraph ->
+                    Column {
+                        when (targetGraph) {
+                            GraphType.COLUMN -> {
+                                if (monthlyData.isNotEmpty()) {
+                                    SavingGraph(monthlyData, zoomState = zoomState)
+                                } else {
+                                    Text("Ingen data å vise enda.", color = BrownText)
+                                }
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    if (minPrice != null) {
+                                        SmallStatCard(
+                                            "Lavest besparelse i\n${MonthNames.getName(minPrice.month)}",
+                                            "%.1f kr".format(minPrice.costEquivalent),
+                                            infoTitle = "Hva betyr dette?",
+                                            infoMessage = "Dette er måneden med lavest besparelse. Det vil si at i løpet av ett år, sparer du minst i denne måneden.",
+                                            modifier = Modifier
+                                        )
+                                        Spacer(modifier = Modifier.width(16.dp))
+                                    }
+                                    if (maxPrice != null) {
+                                        SmallStatCard(
+                                            "Størst besparelse i\n${MonthNames.getName(maxPrice.month)}",
+                                            "%.1f kr".format(maxPrice.costEquivalent),
+                                            infoTitle = "Hva betyr dette?",
+                                            infoMessage = "Dette er måneden med størst besparelse. Det vil si at i løpet av ett år, sparer du mest i denne måneden.",
+                                            modifier = Modifier
+                                        )
+                                    }
+                                }
+                            }
+
+                            GraphType.LINE -> {
+                                if (monthlyData.isNotEmpty()) {
+                                    SavingLineGraph(monthlyData, zoomState = zoomState)
+                                } else {
+                                    Text("Ingen data å vise enda.", color = BrownText)
+                                }
+
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    if (minProduction != null) {
+                                        SmallStatCard(
+                                            "Lavest produksjon i\n${MonthNames.getName(minProduction.month)}",
+                                            "%.1f kWh".format(minProduction.energyProduced),
+                                            infoTitle = "Hva betyr dette?",
+                                            infoMessage = "Dette er måneden med lavest produksjon. Det vil si at i løpet av ett år, produserer du minst i denne måneden.",
+                                            modifier = Modifier
+                                        )
+                                        Spacer(modifier = Modifier.width(16.dp))
+                                    }
+                                    if (maxProduction != null) {
+                                        SmallStatCard(
+                                            "Størst produksjon i\n${MonthNames.getName(maxProduction.month)}",
+                                            "%.1f kWh".format(maxProduction.energyProduced),
+                                            infoTitle = "Hva betyr dette?",
+                                            infoMessage = "Dette er måneden med høyest produksjon. Det vil si at i løpet av ett år, produserer du mest i denne måneden.",
+                                            modifier = Modifier
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+            }
+            item {
+                Spacer(modifier = Modifier.height(24.dp))
+                Text(
+                    "Detaljer per sesong",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    if (currentSeasonData != null) {
+                    IconButton(
+                        onClick = {
+                            if (seasonalProduction.isNotEmpty()) {
+                                currentSeasonIndex = (currentSeasonIndex - 1).coerceAtLeast(0)
+                            }
+                        },
+                        enabled = currentSeasonIndex > 0 && seasonalProduction.isNotEmpty()
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Forrige sesong"
+                        )
+                    }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            ProgressIndicator(
+                                percentage = currentSeasonData.percentageOfYearlyProduction.toFloat(),
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text("Produksjon", style = MaterialTheme.typography.titleMedium)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                currentSeasonData.season.displayName,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                "%.1f kWh".format(currentSeasonData.totalProduction),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+
+
+                    IconButton(
+                        onClick = {
+                            if (seasonalProduction.isNotEmpty()) {
+                                currentSeasonIndex = (currentSeasonIndex + 1).coerceAtMost(seasonalProduction.lastIndex)
+                            }
+                        },
+                        enabled = currentSeasonIndex >= 0 && currentSeasonIndex < seasonalProduction.lastIndex
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = "Neste sesong"
+                        )
+                    }
+                    }
+                else {
+                Text("Ingen sesongdata tilgjengelig.")
+                }
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
-            Text("Detaljer per måned", style = MaterialTheme.typography.titleMedium, color = BrownText)
-            Spacer(modifier = Modifier.height(12.dp))
 
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(monthlyData) { month ->
-                    MonthlyDetailCard(month)
+            item {
+                Text(
+                    "Detaljer per måned",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
+            val monthsToShow =
+                if (currentSeasonData != null) {
+                    monthlyData.filter { getSeasonForMonth(it.month) == currentSeasonData.season }
+                } else {
+                    monthlyData
                 }
+
+            items(monthsToShow) { month ->
+                MonthlyDetailCard(month)
             }
         }
     }

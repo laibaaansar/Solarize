@@ -207,12 +207,12 @@ class DatabaseRepository @Inject constructor(
     }
 
     // Hente årlig soldata
-    suspend fun getFrostData(lat: Double, lon: Double): FrostDataEntity? {
-        return frostDataDao.getFrostData(lat, lon)
+    suspend fun getFrostData(homeId: Int): FrostDataEntity? {
+        return frostDataDao.getFrostData(homeId)
     }
 
-    suspend fun getPVGISYearlyData(lat: Double, lon: Double): PVGISDataEntity? {
-        return pvgisDao.getPVGISData(lat, lon)
+    suspend fun getPVGISYearlyData(homeId: Int): PVGISDataEntity? {
+        return pvgisDao.getPVGISData(homeId)
     }
 
 

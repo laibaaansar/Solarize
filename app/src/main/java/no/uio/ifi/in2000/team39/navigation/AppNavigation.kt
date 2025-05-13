@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
@@ -20,12 +18,11 @@ import no.uio.ifi.in2000.team39.ui.production.ProdScreen
 import no.uio.ifi.in2000.team39.ui.production.ProdscreenViewModel
 import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingGraphDetailScreen
 import no.uio.ifi.in2000.team39.ui.userprofile.UserProfileScreen
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.*
-import  no.uio.ifi.in2000.team39.ui.production.ProfitabilityScreen
-
-
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import no.uio.ifi.in2000.team39.ui.production.ProfitabilityScreen
 
 @Composable
 fun AppNavigation() {
@@ -36,21 +33,16 @@ fun AppNavigation() {
     val sharedHomeViewModel: SharedHomeViewModel = hiltViewModel()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        modifier = Modifier.systemBarsPadding(),
         bottomBar = {
-            NavigationBar {
+            NavigationBar (
+                ///// modifier = Modifier.height(80.dp)
+            ) {
                 navBarItems.forEachIndexed { index, item ->
                     NavigationBarItem(
                         selected = (index == navBarSelectedItemIndex),
                         onClick = {
                             viewModel.updateNavBarSelectedIndex(index)
-                            navController.navigate(item.title) {
-                                popUpTo(navController.graph.startDestinationId) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
+                            navController.navigate(item.title)
                         },
                         icon = {
                             Icon(
@@ -76,48 +68,38 @@ fun AppNavigation() {
                 startDestination = "mapScreen",
                 modifier = Modifier.fillMaxSize()
             ) {
-                composable("mapScreen") { backStackEntry ->
+                composable("mapScreen") { entry ->
                     if (selectedIndex == 0) {
-                        val parentEntry = remember(backStackEntry) {
-                            navController.getBackStackEntry("mapScreen")
-                        }
-                        val mapViewModel: MapViewModel = hiltViewModel(parentEntry)
+                        val mapViewModel: MapViewModel = hiltViewModel(entry)
                         MapScreen(navController, mapViewModel, sharedHomeViewModel = sharedHomeViewModel)
                     }
                 }
-                composable("production") { backStackEntry ->
+                composable("production") { entry ->
                     if (selectedIndex == 1) {
-                        val parentEntry = remember(backStackEntry) {
-                            navController.getBackStackEntry("production")
-                        }
-                        val prodViewModel: ProdscreenViewModel = hiltViewModel(parentEntry)
+                        val prodViewModel: ProdscreenViewModel = hiltViewModel(entry)
                         ProdScreen(viewModel = prodViewModel, navController = navController, sharedHomeViewModel = sharedHomeViewModel)
                     }
                 }
 
-                composable("savingGraphDetails") { backStackEntry ->
-                    val parentEntry = remember(backStackEntry) {
+                composable("savingGraphDetails") { entry ->
+                    val parentEntry = remember(entry) {
                         navController.getBackStackEntry("production")
                     }
                     val prodViewModel: ProdscreenViewModel = hiltViewModel(parentEntry)
                     SavingGraphDetailScreen(viewModel = prodViewModel, navController = navController)
                 }
-                composable("userProfile") { backStackEntry ->
+                composable("userProfile") {
                     if (selectedIndex == 2) {
                         UserProfileScreen(sharedHomeViewModel = sharedHomeViewModel)
                     }
                 }
-                composable("profitability") { backStackEntry ->
-                    val parentEntry = remember(backStackEntry) {
+                composable("profitability") {entry ->
+                    val parentEntry = remember(entry) {
                         navController.getBackStackEntry("production")
                     }
                     val prodViewModel: ProdscreenViewModel = hiltViewModel(parentEntry)
                     ProfitabilityScreen(viewModel = prodViewModel, navController = navController)
                 }
-
-
-
-
             }
         }
     }

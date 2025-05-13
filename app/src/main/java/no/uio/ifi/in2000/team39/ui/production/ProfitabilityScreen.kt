@@ -26,12 +26,12 @@ fun ProfitabilityScreen(
     navController: NavController
 ) {
     // henter direkte fra grafen og displayer
-    val yearlySavings by viewModel.monthlyCostData.collectAsState().let {
-        derivedStateOf { it.value.sumOf { item -> item.costEquivalent } }
+    val yearlySavings by viewModel.monthlyProductionData.collectAsState().let {
+        derivedStateOf { it.value.sumOf { item -> item.costEquivalent ?: 0.0 } }
     }
 
     // henter årlig innkommende energi fra viewmodel som henter fra pvgis...
-    val yearlyProduction by viewModel.monthlyCostData.collectAsState().let {
+    val yearlyProduction by viewModel.monthlyProductionData.collectAsState().let {
         derivedStateOf { it.value.sumOf { month -> month.energyProduced } }
     }
 
