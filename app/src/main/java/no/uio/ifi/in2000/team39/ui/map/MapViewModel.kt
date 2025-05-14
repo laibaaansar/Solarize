@@ -174,12 +174,12 @@ class MapViewModel @Inject constructor(
                     handleSearchSuccess(result)
                 } else {
                     _uiState.update {
-                        it.copy(searchState = SearchState.Error("No results found"), isLoading = false)
+                        it.copy(searchState = SearchState.Error("Ingen adresser funnet"), isLoading = false)
                     }
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(searchState = SearchState.Error(e.message ?: "Unknown error"), isLoading = false)
+                    it.copy(searchState = SearchState.Error(e.message ?: "Ukjent feil"), isLoading = false)
                 }
             }
         }
@@ -202,7 +202,7 @@ class MapViewModel @Inject constructor(
                     addr.county
                 ).joinTo(this, ", ")
             }
-        }.ifBlank { "Unknown location" }
+        }.ifBlank { "Ukjent sted" }
 
         // Update the UI state
         _uiState.update {

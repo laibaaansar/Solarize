@@ -51,7 +51,7 @@ class MapSearchDataSource @Inject constructor(private val client: HttpClient) {
                         feature.properties.housenumber,
                         feature.properties.postcode,
                         feature.properties.city,
-                    ).joinToString(" ")
+                    ).joinToString(", ")
                 }
                 .distinct()
                 .sorted() // Sorter for bedre brukeropplevelse

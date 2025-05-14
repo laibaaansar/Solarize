@@ -21,6 +21,7 @@ import no.uio.ifi.in2000.team39.ui.map.components.MapViewComponent
 import no.uio.ifi.in2000.team39.ui.map.components.LayerToggleButton
 import no.uio.ifi.in2000.team39.ui.map.components.AddHouseButton
 import no.uio.ifi.in2000.team39.ui.map.components.AddressBottomSheet
+import no.uio.ifi.in2000.team39.ui.map.components.SuggestionsDropdown
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,8 +72,9 @@ fun MapScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.TopCenter)
-                .padding(16.dp)
+                .padding(horizontal = 16.dp)
         ) {
+            Spacer(modifier = Modifier.height(34.dp))
             SearchBar(
                 query = searchQuery,
                 onQueryChange = {
@@ -92,35 +94,16 @@ fun MapScreen(
             )
 
             // Suggestions Dropdown
-            if (showSuggestions) {
-                suggestions.takeIf { it.isNotEmpty() }?.let { list ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 30.dp)
-                            .background(
-                                Color.White.copy(alpha = 0.95f),
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                    ) {
-                        Column(modifier = Modifier.padding(8.dp)) {
-                            list.forEach { suggestion ->
-                                Text(
-                                    text = suggestion,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 4.dp)
-                                        .clickable {
-                                            searchQuery = suggestion
-                                            mapViewModel.searchAddress(suggestion)
-                                            showSuggestions = false
-                                            keyboardController?.hide()
-                                        }
-                                )
-                            }
-                        }
+            if (showSuggestions && suggestions.isNotEmpty()) {
+                SuggestionsDropdown(
+                    suggestions = suggestions,
+                    onSuggestionClick = { suggestion ->
+                        searchQuery = suggestion
+                        mapViewModel.searchAddress(suggestion)
+                        showSuggestions = false
+                        keyboardController?.hide()
                     }
-                }
+                )
             }
 
             Spacer(modifier = Modifier.height(8.dp))
