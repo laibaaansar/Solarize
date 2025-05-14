@@ -29,14 +29,14 @@ fun AnimatedCat(
                 targetValue = 0f,
                 animationSpec = spring(
                     dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessLow
+                    stiffness = Spring.StiffnessVeryLow
                 )
             )
         }
         launch {
             scale.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 800, easing = EaseOutCubic)
+                animationSpec = tween(durationMillis = 5000, easing = EaseOutCubic)
             )
         }
     }
