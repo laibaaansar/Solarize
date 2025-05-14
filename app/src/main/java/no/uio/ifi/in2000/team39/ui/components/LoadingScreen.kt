@@ -24,16 +24,16 @@ fun LoadingScreen() {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
-                painter = painterResource(id = R.drawable.solarhouse), // ditt hus-ikon
+                painter = painterResource(id = R.drawable.logoimage), // ditt hus-ikon
                 contentDescription = "Hus ikon",
                 modifier = Modifier
                     .size(100.dp)
                     .padding(bottom = 16.dp),
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimary)
             )
 
             CircularProgressIndicator(
-                color = MaterialTheme.colorScheme.tertiary
+                color = MaterialTheme.colorScheme.onPrimary
             )
         }
     }

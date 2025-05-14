@@ -13,6 +13,6 @@ val OrangePrimary =  Color(0xffff5500)
 val OrangeLight = Color(0xFFFAD78A) // Lys bakgrunn
 val Lighter = Color(0xA4F5DFCE)
 val EvenLighter = Color(0xD5FAF1E3)
-val DarkBrown = Color(0xFF150000)
+val DarkBrown = Color(0xFF260303)
 val White = Color(0xFFFFFFFF)
 val Brown = Color(0xFF73412D)
