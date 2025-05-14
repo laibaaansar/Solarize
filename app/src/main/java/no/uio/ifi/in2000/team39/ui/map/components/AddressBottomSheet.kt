@@ -1,10 +1,13 @@
 package no.uio.ifi.in2000.team39.ui.map.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team39.model.map.GeocodingResult
@@ -30,7 +33,18 @@ fun AddressBottomSheet(
     val parsedNumber = address?.house_number ?: displayWords.lastOrNull { it.any { c -> c.isDigit() } }
     val parsedRoad = address?.road ?: displayWords.dropLast(1).joinToString(" ").takeIf { it.isNotBlank() }
 
-    val isValid = !parsedRoad.isNullOrBlank() && !parsedNumber.isNullOrBlank()
+    // Endringer for validness
+    val takArealInt = takareal.toIntOrNull()
+    val vinkelInt = vinkel.toIntOrNull()
+
+    val isTakarealValid = takArealInt != null && takArealInt > 0
+    val isVinkelValid = vinkelInt != null && vinkelInt in 0..360
+    val isRetningValid = retning.isNotBlank()
+
+
+    val isAddressValid = !parsedRoad.isNullOrBlank() && !parsedNumber.isNullOrBlank()
+    val isValid = isAddressValid && isTakarealValid && isVinkelValid && isRetningValid
+
 
     val fullAddress = buildString {
         if (!parsedRoad.isNullOrBlank() && !parsedNumber.isNullOrBlank()) append("$parsedRoad $parsedNumber")
@@ -60,8 +74,19 @@ fun AddressBottomSheet(
             value = takareal,
             onValueChange = { takareal = it },
             label = { Text("Takareal (m²)") },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
         )
+        if (takareal.isNotBlank() && !isTakarealValid) {
+            Text(
+                "Takareal må kun være et positivt heltall!",
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 4.dp),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -69,8 +94,20 @@ fun AddressBottomSheet(
             value = vinkel,
             onValueChange = { vinkel = it },
             label = { Text("Takvinkel (grader)") },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
         )
+        if (vinkel.isNotBlank() && !isVinkelValid) {
+            Text(
+                "Vinkel kan kun være mellom 0 og 360!",
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 4.dp),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
 
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -78,7 +115,7 @@ fun AddressBottomSheet(
             value = retning,
             onValueChange = { retning = it },
             label = { Text("Takretning (f.eks. S = 0, N = 180, Ø = -90, V = 90)") },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
 
         Spacer(modifier = Modifier.height(16.dp))
