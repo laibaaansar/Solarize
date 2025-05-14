@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team39.model.map.GeocodingResult
 import no.uio.ifi.in2000.team39.model.map.components.AddressInputValidator as Validator
 
@@ -26,7 +25,6 @@ fun AddressBottomSheet(
 
     val address = geocodingResult?.address
     val display = geocodingResult?.displayName ?: ""
-
     val displayWords = display.split(",").firstOrNull()?.trim()?.split(" ") ?: emptyList()
 
     val parsedNumber = address?.house_number ?: displayWords.lastOrNull { it.any { c -> c.isDigit() } }
@@ -35,7 +33,6 @@ fun AddressBottomSheet(
     val isTakarealValid = Validator.isPositiveInt(takareal)
     val isVinkelValid = Validator.isAngleValid(vinkel)
     val isRetningValid = Validator.isDirectionValid(retning)
-
     val isAddressValid = !parsedRoad.isNullOrBlank() && !parsedNumber.isNullOrBlank()
     val isValid = isAddressValid && isTakarealValid && isVinkelValid && isRetningValid
 
@@ -58,7 +55,8 @@ fun AddressBottomSheet(
         Text("Legg til bolig", style = MaterialTheme.typography.headlineSmall)
 
         if (fullAddress.isNotBlank()) {
-            Text("Adresse: $fullAddress", fontSize = 16.sp)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text("Adresse: $fullAddress", style = MaterialTheme.typography.bodyLarge)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -66,16 +64,20 @@ fun AddressBottomSheet(
         OutlinedTextField(
             value = takareal,
             onValueChange = {
-                if (Validator.isDigitsOnly(it)) {
-                    takareal = Validator.clampArea(it)
-                }
+                if (Validator.isDigitsOnly(it)) takareal = Validator.clampArea(it)
             },
             label = { Text("Takareal (m²)") },
+            isError = !isTakarealValid && takareal.isNotBlank(),
+            supportingText = {
+                if (!isTakarealValid && takareal.isNotBlank())
+                    Text("Takareal må være minst 1 m²")
+            },
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions.Default.copy(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done
-            )
+            ),
+            colors = OutlinedTextFieldDefaults.colors()
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -83,50 +85,38 @@ fun AddressBottomSheet(
         OutlinedTextField(
             value = vinkel,
             onValueChange = {
-                if (Validator.isDigitsOnly(it)) {
-                    vinkel = Validator.clampAngle(it)
-                }
+                if (Validator.isDigitsOnly(it)) vinkel = Validator.clampAngle(it)
             },
             label = { Text("Takvinkel (i grader)") },
+            supportingText = {
+                if (vinkel == "180") Text("180° er maks for takvinkel")
+            },
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions.Default.copy(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done
-            )
+            ),
+            colors = OutlinedTextFieldDefaults.colors()
         )
-        if (vinkel == "180") {
-            Text(
-                "180° er maks for takvinkel",
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxWidth().padding(start = 4.dp),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
 
         Spacer(modifier = Modifier.height(8.dp))
 
         OutlinedTextField(
             value = retning,
             onValueChange = {
-                if (Validator.isDigitsOnly(it)) {
-                    retning = Validator.clampDirection(it)
-                }
+                if (Validator.isDigitsOnly(it)) retning = Validator.clampDirection(it)
             },
             label = { Text("Takretning (N = 0°, Ø = 90°, S = 180°, V = 270°)") },
+            supportingText = {
+                if (retning == "359") Text("359° er maks for kompassretning")
+            },
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions.Default.copy(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done
-            )
+            ),
+            colors = OutlinedTextFieldDefaults.colors()
         )
-        if (retning == "359") {
-            Text(
-                "359° er maks for kompassretning",
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxWidth().padding(start = 4.dp),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
