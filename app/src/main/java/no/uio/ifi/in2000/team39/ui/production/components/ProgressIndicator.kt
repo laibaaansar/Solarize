@@ -31,7 +31,7 @@ fun ProgressIndicator(
     modifier: Modifier = Modifier,
     indicatorColor: Color = OrangePrimary,
     trackColor: Color = Color.LightGray,
-    strokeWidth: Float = 25f
+    strokeWidth: Float = 35f
 ) {
     val animatedProgress = remember { Animatable(0f) }
     val coroutineScope = rememberCoroutineScope()

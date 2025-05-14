@@ -20,24 +20,21 @@ import kotlinx.coroutines.flow.forEach
 import no.uio.ifi.in2000.team39.ui.production.ProdscreenViewModel
 
 @Composable
-fun FunFactCardDeck(viewModel: ProdscreenViewModel){
+fun FunFactCardDeck(viewModel: ProdscreenViewModel, modifier: Modifier){
     val funFacts = viewModel.funFacts.collectAsState()
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .height(120.dp)
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
 
     ) {
-        Spacer(modifier = Modifier.width(4.dp)) // Start padding
 
         funFacts.value.forEach {
             FunFactCard(title = it.title, fact = it.fact)
         }
-        Spacer(modifier = Modifier.width(4.dp)) // End padding
 
     }
 }

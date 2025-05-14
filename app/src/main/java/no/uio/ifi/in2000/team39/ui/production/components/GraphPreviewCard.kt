@@ -25,7 +25,7 @@ fun GraphPreviewCard(
 ) {
     Card(
         modifier = Modifier
-            .width(170.dp)
+            .width(175.dp)
             .clickable { onClick() },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

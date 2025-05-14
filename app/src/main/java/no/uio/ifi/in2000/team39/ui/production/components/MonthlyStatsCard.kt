@@ -42,7 +42,7 @@ fun MonthlyDetailCard(data: MonthlyData) {
 
             Column(horizontalAlignment = Alignment.End) {
                 Text("${"%.1f".format(data.energyProduced)} kWh", color = BrownText)
-               // Text("${"%.2f".format(data.avgPrice)} kr/kWh", color = BrownText)
+                //Text("${"%.2f".format(data.avgPrice)} kr/kWh", color = BrownText)
                 Text("${"%.0f".format(data.costEquivalent)} kr spart", color = BrownText)
             }
         }

@@ -1,19 +1,29 @@
 package no.uio.ifi.in2000.team39.ui.production
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -23,11 +33,16 @@ import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 import no.uio.ifi.in2000.team39.ui.production.components.ProfitSummaryCard
 import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBarDropdown
 import no.uio.ifi.in2000.team39.ui.production.components.GraphPreviewCard
+import no.uio.ifi.in2000.team39.ui.production.components.ProgressIndicator
+import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
 import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFactCardDeck
+import no.uio.ifi.in2000.team39.ui.production.model.MonthNames
 import no.uio.ifi.in2000.team39.ui.production.model.MonthlyData
 import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingGraph
 import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingLineGraph
 import java.time.LocalDate
+import kotlin.math.ceil
+
 
 @Composable
 fun ProdScreen(
@@ -39,8 +54,15 @@ fun ProdScreen(
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
     val homes by sharedHomeViewModel.homes.collectAsState()
     val selectedDataSource by viewModel.selectedDataSource.collectAsState()
+    val investment by viewModel.investment.collectAsState()
+
+    val yearlySavings = monthlyData.sumOf { it.costEquivalent  ?:0.0}
+    val payBackYears = if (yearlySavings > 0) ceil(investment.toDouble() / yearlySavings).toInt() else 0
 
     val scrollState = rememberScrollState()
+
+    val month = getMonthValue()
+
 
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
@@ -63,9 +85,11 @@ fun ProdScreen(
         }
 
         Column(
+            modifier = Modifier.verticalScroll(scrollState)
+            .fillMaxSize()
+        ){
+        Column(
             modifier = Modifier
-                .verticalScroll(scrollState)
-                .fillMaxSize()
                 .padding(horizontal = 10.dp)
         ) {
             Spacer(modifier = Modifier.height(32.dp))
@@ -85,63 +109,241 @@ fun ProdScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("PVGIS", modifier = Modifier.clickable { viewModel.setSelectedDataSource(DataSource.PVGIS) }, color = if (selectedDataSource == DataSource.PVGIS) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+                Text(
+                    "PVGIS",
+                    modifier = Modifier.padding(5.dp)
+                        .clickable { viewModel.setSelectedDataSource(DataSource.PVGIS) },
+                    color = if (selectedDataSource == DataSource.PVGIS) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                )
                 Switch(
                     checked = selectedDataSource == DataSource.FROST,
                     onCheckedChange = { viewModel.setSelectedDataSource(if (it) DataSource.FROST else DataSource.PVGIS) }
                 )
-                Text("FROST", modifier = Modifier.clickable { viewModel.setSelectedDataSource(DataSource.FROST) }, color = if (selectedDataSource ==DataSource.FROST) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+                Text(
+                    "FROST",
+                    modifier = Modifier.padding(5.dp)
+                        .clickable { viewModel.setSelectedDataSource(DataSource.FROST) },
+                    color = if (selectedDataSource == DataSource.FROST) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                )
             }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceAround
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                GraphPreviewCard(
-                    title = getCurrentMonthMonthlySavedData(monthlyData),
-                    subTitle = "Spares denne mnd",
-                    graphContent = {
-                        if (monthlyData.isNotEmpty()) {
-                            SavingGraph(
-                                monthlyCostData = monthlyData,
-                                showAxis = false,
-                                columnThickness = 4.dp,
-                                zoomState = rememberVicoZoomState(zoomEnabled = false))
-                        } else {
-                            Text("Laster graf...")
+                Column(horizontalAlignment = Alignment.Start) {
+                    GraphPreviewCard(
+                        title = getCurrentMonthMonthlySavedData(monthlyData),
+                        subTitle = "Spares i ${MonthNames.getName(month)}",
+                        modifier = Modifier.fillMaxWidth(),
+                        graphContent = {
+                            if (monthlyData.isNotEmpty()) {
+                                SavingGraph(
+                                    monthlyCostData = monthlyData,
+                                    showAxis = false,
+                                    columnThickness = 4.dp,
+                                    zoomState = rememberVicoZoomState(zoomEnabled = false)
+                                )
+                            } else {
+                                Text("Laster graf...")
+                            }
+                        },
+                        onClick = {
+                            viewModel.onGraphPreviewClicked(
+                                GraphType.COLUMN,
+                                navController
+                            )
                         }
-                    },
-                    onClick = { viewModel.onGraphPreviewClicked(GraphType.COLUMN, navController) }
-                )
-                GraphPreviewCard(
-                    title = getCurrentMonthKwhData(monthlyData),
-                    subTitle = "Produseres denne mnd",
-                    graphContent = {
-                        if (monthlyData.isNotEmpty()) {
-                            SavingLineGraph(
-                                monthlyCostData = monthlyData,
-                                showAxis = false,
-                                pointSpacing = 4.dp,
-                                zoomState = rememberVicoZoomState(zoomEnabled = false))
-                        } else {
-                            Text("Laster graf...")
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    GraphPreviewCard(
+                        title = getCurrentMonthKwhData(monthlyData),
+                        subTitle = "Produseres i ${MonthNames.getName(month)}",
+                        graphContent = {
+                            if (monthlyData.isNotEmpty()) {
+                                SavingLineGraph(
+                                    monthlyCostData = monthlyData,
+                                    showAxis = false,
+                                    pointSpacing = 4.dp,
+                                    zoomState = rememberVicoZoomState(zoomEnabled = false)
+                                )
+                            } else {
+                                Text("Laster graf...")
+                            }
+                        },
+                        onClick = { viewModel.onGraphPreviewClicked(GraphType.LINE, navController) }
+                    )
+
+                }
+            }
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Row {
+                if (monthlyData.isNotEmpty()) {
+                    val monthlySumProduction = monthlyData.sumOf { it.energyProduced }
+                    val percentage = monthlyData.take(month).sumOf { it.energyProduced }
+                        .toFloat() * 100 / monthlySumProduction.toFloat()
+                    SmallStatCard(
+                        title = "Årlig produksjon",
+                        value = "%.2f kWh".format(monthlySumProduction),
+                        infoTitle = "Hva er den årlige produksjonen?",
+                        infoMessage = "Så mye kan du forvente å produsere hvert år. Etter at ${
+                            MonthNames.getName(
+                                month
+                            )
+                        } måned er over, er omtrent ${"%.1f".format(percentage)}% av det totale årlige produksjonen blitt produsert.",
+                        modifier = Modifier.fillMaxWidth(),
+                        extraContent = {
+                            Spacer(modifier = Modifier.height(5.dp))
+                            ProgressIndicator(
+                                percentage = percentage,
+                                strokeWidth = 10f,
+                                modifier = Modifier.width(100.dp).height(80.dp)
+                            )
                         }
-                    },
-                    onClick = { viewModel.onGraphPreviewClicked(GraphType.LINE, navController) }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row {
+                if (monthlyData.isNotEmpty()) {
+                    val monthlySum = monthlyData.sumOf { it.costEquivalent ?: 0.0 }
+                    val percentage = monthlyData.take(month).sumOf { it.costEquivalent ?: 0.0 }
+                        .toFloat() * 100 / monthlySum.toFloat()
+                    SmallStatCard(
+                        title = "Årlig besperalse",
+                        value = "%.2f kr".format(monthlySum),
+                        infoTitle = "Hva er den årlige besperalsen?",
+                        infoMessage = "Så mye kan du forvente å spare hvert år. Etter at ${
+                            MonthNames.getName(
+                                month
+                            )
+                        } måned er over, er omtrent ${"%.1f".format(percentage)}% av det totale årlige beløpet inntjent.",
+                        modifier = Modifier.fillMaxWidth(),
+                        extraContent = {
+                            Spacer(modifier = Modifier.height(5.dp))
+                            ProgressIndicator(
+                                percentage = percentage,
+                                strokeWidth = 10f,
+                                indicatorColor = Color.Green,
+                                modifier = Modifier.width(100.dp).height(80.dp)
+                            )
+                        }
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row {
+                if (monthlyData.isNotEmpty()) {
+                    val monthlySum = monthlyData.sumOf { it.energyProduced }
+                    val co2 = calculateCO2(monthlySum, 0.273)
+                    val percentage = co2.toFloat() * 100 / 6000
+                    SmallStatCard(
+                        title = "Indirekte CO2 besperalse",
+                        value = "%.2f kg CO2".format(co2),
+                        infoTitle = "CO2 besparelse?",
+                        infoMessage = "JA! I Europa ligger gjennomsnittet på 273 gram CO2-ekvivalenter per kWh for utslipp. Du kan derfor spare Europa for flere kg med utslipp. I tillegg kan du synke ditt årlige utslipp med ${
+                            "%.1f".format(
+                                percentage
+                            )
+                        }%! En gjennomsnittlig nordmann slipper ut 6 tonn. ",
+                        modifier = Modifier.fillMaxWidth(),
+                        extraContent = {
+                            Spacer(modifier = Modifier.height(5.dp))
+                            ProgressIndicator(
+                                percentage = percentage,
+                                strokeWidth = 10f,
+                                indicatorColor = Color.Red,
+                                modifier = Modifier.width(100.dp).height(80.dp)
+                            )
+                        }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                if (monthlyData.isNotEmpty()) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                "Estimert tilbakebetalingstid",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                "$payBackYears år",
+                                style = MaterialTheme.typography.headlineSmall
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceAround,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                IconButton(
+                                    onClick = { viewModel.decreaseInvestment() },
+                                    enabled = investment > 10000
+                                ) {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = "Reduser investering"
+                                    )
+                                }
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        "Investering",
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                    Text(
+                                        "$investment kr",
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { viewModel.increaseInvestment() },
+                                    enabled = investment < 500000
+                                ) {
+                                    Icon(Icons.Filled.Add, contentDescription = "Øk investering")
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                "Årlig besparelse: %.0f kr".format(yearlySavings),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+            ) {
+                FunFactCardDeck(
+                    viewModel = viewModel,
+                    modifier = Modifier.fillMaxWidth()
                 )
-
-
             }
 
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text("Energioversikt", style = MaterialTheme.typography.titleLarge)
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-
-            val yearlySavings = monthlyData.sumOf { it.costEquivalent  ?:0.0}
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -162,17 +364,15 @@ fun ProdScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-                Column(  modifier = Modifier
+                Column(modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp)
-                ){ // evt. match kortpadding) {
-
-                    FunFactCardDeck(viewModel)
+                    .padding(horizontal = 0.dp)
+                ){
 
                         Text(
                             "Dataene er hentet fra: kilde",
                             style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(bottom = 16.dp) // gir lik spacing
+                            modifier = Modifier.padding(bottom = 16.dp)
                         )
                         ProfitSummaryCard(
                             navController = navController,
@@ -183,7 +383,6 @@ fun ProdScreen(
 
 
                 }
-
 
             }
         }
@@ -218,5 +417,7 @@ fun getCurrentMonthKwhData(monthlyData: List<MonthlyData>) : String {
     }
 }
 fun getMonthValue(): Int = LocalDate.now().month.value
+
+fun calculateCO2(kwh: Double, CO2PerKwh:Double) = kwh * CO2PerKwh
 
 

@@ -26,19 +26,15 @@ fun FunFactCard(title: String, fact: String) {
     Card(
         modifier = Modifier
             .padding(8.dp)
-            .width(240.dp)
-            .shadow(4.dp, RoundedCornerShape(16.dp))
-            .border(
-                BorderStroke(2.dp, BrownText),
-                shape = RoundedCornerShape(16.dp)
-            ),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = White)
+            .width(240.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = BrownText)
+            Text(text = title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = fact, fontSize = 14.sp, color = BrownText)
+            Text(text = fact, fontSize = 14.sp)
         }
     }
 }

@@ -54,6 +54,18 @@ class ProdscreenViewModel @Inject constructor(
     private val _selectedGraphType = MutableStateFlow(GraphType.COLUMN)
     val selectedGraphType: StateFlow<GraphType> = _selectedGraphType.asStateFlow()
 
+    private val _investment = MutableStateFlow(100000)
+    val investment: StateFlow<Int> = _investment.asStateFlow()
+
+    fun increaseInvestment() {
+        _investment.value = (_investment.value + 10000).coerceAtMost(500000)
+    }
+
+    fun decreaseInvestment() {
+        _investment.value = (_investment.value - 10000).coerceAtLeast(10000)
+    }
+
+
     fun setSelectedGraphType(type: GraphType) {
         _selectedGraphType.value = type
     }
@@ -73,8 +85,8 @@ class ProdscreenViewModel @Inject constructor(
             DataSource.FROST -> cachedFrostSeasonalData
         }
         _monthlyProductionData.value = when (dataSource) {
-            DataSource.PVGIS -> cachedPvgisSeasonalData.flatMap { it.monthlyData }
-            DataSource.FROST -> cachedFrostSeasonalData.flatMap { it.monthlyData }
+            DataSource.PVGIS -> cachedPvgisSeasonalData.flatMap { it.monthlyData }.sortedBy { it.month }
+            DataSource.FROST -> cachedFrostSeasonalData.flatMap { it.monthlyData }.sortedBy { it.month }
         }
     }
 
@@ -94,7 +106,7 @@ class ProdscreenViewModel @Inject constructor(
                         energyProduced = pvgisData.monthlyProduction,
                         costEquivalent = (pvgisData.monthlyProduction * (avgPriceEntity?.averagePrice ?: 0.0))
                     )
-                }
+                }.sortedBy { it.month }
 
                 val frostData = frostMonthlyDataEntities.map { frostData ->
                     val avgPriceEntity = hksMonthlyDataEntities.find { it.month == frostData.month}
@@ -107,7 +119,7 @@ class ProdscreenViewModel @Inject constructor(
                         avgCloudCoverage = frostYealyEntity?.avgCloudCoverage
 
                     )
-                }
+                }.sortedBy { it.month }
 
                 _monthlyProductionData.value = when (_selectedDataSource.value) {
                     DataSource.PVGIS -> pvgisData
@@ -117,10 +129,12 @@ class ProdscreenViewModel @Inject constructor(
                 calculateSeasonalProduction(pvgisData) { cachedPvgisSeasonalData = it }
                 calculateSeasonalProduction(frostData) { cachedFrostSeasonalData = it }
 
-
-                _seasonalData.value = when (_selectedDataSource.value) {
-                    DataSource.PVGIS -> cachedPvgisSeasonalData
-                    DataSource.FROST -> cachedFrostSeasonalData
+                if (_selectedDataSource.value == DataSource.PVGIS) {
+                    _monthlyProductionData.value = pvgisData
+                    _seasonalData.value = cachedPvgisSeasonalData
+                } else {
+                    _monthlyProductionData.value = frostData
+                    _seasonalData.value = cachedFrostSeasonalData
                 }
 
             } catch (e: Exception) {

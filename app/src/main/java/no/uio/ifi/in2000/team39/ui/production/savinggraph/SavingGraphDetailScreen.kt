@@ -70,7 +70,13 @@ fun SavingGraphDetailScreen(
             TopAppBar(
                 title = { Text("Detaljert ${if (selectedGraph == GraphType.COLUMN) "besparelse" else "produksjon"}") },
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigate("production") }) {
+                    IconButton(onClick = {
+                        if (navController.previousBackStackEntry != null) {
+                            navController.popBackStack()
+                        } else {
+                            navController.navigate("production")
+                        }
+                    }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Tilbake"
@@ -241,7 +247,7 @@ fun SavingGraphDetailScreen(
                             ProgressIndicator(
                                 percentage = currentSeasonData.percentageOfYearlyProduction.toFloat(),
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text("Produksjon", style = MaterialTheme.typography.titleMedium)
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
