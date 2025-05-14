@@ -93,7 +93,7 @@ fun AddressBottomSheet(
         OutlinedTextField(
             value = vinkel,
             onValueChange = { if (it.all { char -> char.isDigit() }) vinkel = it },
-            label = { Text("Takvinkel (grader)") },
+            label = { Text("Takvinkel (i grader)") },
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
         )
@@ -113,9 +113,10 @@ fun AddressBottomSheet(
 
         OutlinedTextField(
             value = retning,
-            onValueChange = { retning = it },
-            label = { Text("Takretning (f.eks. S = 0, N = 180, Ø = -90, V = 90)") },
+            onValueChange = { if (it.all { char -> char.isDigit() }) retning = it },
+            label = { Text("Takretning (N = 0°, Ø = 90°, S = 180°, V = 270°)") },
             modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
         )
 
         Spacer(modifier = Modifier.height(16.dp))

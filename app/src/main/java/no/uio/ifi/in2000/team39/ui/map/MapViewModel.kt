@@ -249,4 +249,8 @@ class MapViewModel @Inject constructor(
         """.trimIndent()
         }
     }
+
+    fun compassToPVGIS(compass: Float): Float {
+        return (180f - compass + 360f) % 360f
+    }
 }

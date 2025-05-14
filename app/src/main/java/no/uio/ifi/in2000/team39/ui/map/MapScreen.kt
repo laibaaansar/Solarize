@@ -171,7 +171,7 @@ fun MapScreen(
                                 longitude = coordinates.longitude,
                                 roofAreal = takareal,
                                 roofAngle = (vinkel.toFloatOrNull() ?: 0f).toString(),
-                                roofDirection = retning
+                                roofDirection = retning.toFloatOrNull()?.let { mapViewModel.compassToPVGIS(it) }?.toString() ?: "0"
                             )
                             showBottomSheet = false
                             coroutineScope.launch {
