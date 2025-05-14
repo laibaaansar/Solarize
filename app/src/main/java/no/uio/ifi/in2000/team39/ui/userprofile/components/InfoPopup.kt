@@ -52,7 +52,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                     .padding(20.dp)
             ) {
                 Text(
-                    text = "📘 Alt du trenger å vite om solcellepaneler",
+                    text = "Alt du trenger å vite om solcellepaneler",
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -61,54 +61,93 @@ fun InfoPopup(onDismiss: () -> Unit) {
 
                 InfoSection(
                     title = "Fordeler i Norge",
-                    emoji = "🌞",
+                    emoji = "",
                     items = listOf(
-                        "Solceller fungerer bedre i kaldt klima – optimalt ved -5°C.",
-                        "Lange, lyse sommerdager gir høy produksjon.",
-                        "Sør-Norge kan gi bedre effekt enn land nær ekvator, så lenge det ikke er snø på panelet."
+                        "Kaldt klima vil si høyere effektivitet. Solcellepaneler yter faktisk bedre når de er kalde. -5°C er nærmest ideelt." ,
+                        "Lange, lyse sommerdager gir høy produksjon."
                     )
                 )
 
                 InfoSection(
                     title = "Økonomi og støtteordninger",
-                    emoji = "💸",
+                    emoji = "",
                     items = listOf(
-                        "Enova gir støtte opptil 32.500 kr for produksjon til strømnettet.",
-                        "Gjelder både helårs- og fritidsboliger.",
-                        "Du kan også få støtte til energilagring og batteriløsninger."
+                        "Enova gir støtte opptil 32.500 kr for å produsere din egen strøm.",
+                        "Gjelder både helårsboliger og fritidsboliger.",
+                        "Ekstra støtte mulig for batteri og energilagring, dersom du også ønsker å lagre strømmen du produserer.",
+                        "Les mer på enova.no for oppdatert informasjon."
                     )
                 )
 
                 InfoSection(
                     title = "Kostnad og lønnsomhet",
-                    emoji = "📉",
+                    emoji = "",
                     items = listOf(
                         "Installering koster typisk mellom 60.000–140.000 kr.",
-                        "Lønnsomhet avhenger av strømpris, areal og innstråling.",
-                        "Virkningsgrad for paneler ligger ofte mellom 15–22 %."
+                        "Lønnsomhet avhenger av strømpris, panelareal og innstråling.",
+                        "Virkningsgraden til en solcelle angir hvor effektivt den konverterer sollys til elektrisitet. Virkningsgrad for paneler ligger ofte mellom 18–22 %."
                     )
                 )
 
                 InfoSection(
                     title = "Hva appen hjelper deg med",
-                    emoji = "📱",
+                    emoji = "",
                     items = listOf(
-                        "Estimerer produksjon (kWh) basert på takdata og posisjon.",
+                        "Estimerer produksjon (kWh) basert på takdata og geografisk plassering.",
                         "Henter værdata fra Frost og PVGIS for nøyaktighet.",
-                        "Viser forventet årlig besparelse med strømpriser."
+                        "Beregner besparelse sammenlignet med strømprisene"
                     )
                 )
 
                 InfoSection(
-                    title = "Vanlige solcellepaneler",
-                    emoji = "⚡",
+                    title = "Forskjellige typene solceller",
+                    emoji = "",
                     items = listOf(
-                        "Monokrystallinske paneler (Mono-Si): høy effekt og lang levetid.",
-                        "Perfekt for små tak med høyt energibehov.",
-                        "Takvinkel 30–40° og retning sør (180°) gir best resultat.",
-                        "Husk å vurdere snø, skygger og trær/nabobygg."
+                        "Monokrystallinske paneler: De er mørke i fargen, krever lite plass og passer godt på små tak med høyt energibehov.",
+                        "Tynnfilmssolceller (amorfe): Veldig fleksible og lette. Lavere effektivitet, men kan være nyttige på buede eller spesielle overflater. ",
+                        "Polykrystallinske solceller: Litt lavere effekt, men ofte billigere. De har en blålig farge og passer best der det er god plass på taket.",
                     )
                 )
+
+                InfoSection(
+                    title = "Hvordan komme i gang?",
+                    emoji = "",
+                    items = listOf(
+                        "1. Finn ut om det kan være aktuelt å installere solcellepaneler på din bolig",
+                        "3. Få en befaring eller vurdering av takets egnethet",
+                        "4. Installatøren fester solcellepanelene til taket ditt",
+                        "5. Få det godkjent og søk støtte fra Enova",
+                        "Start å produsere din egen strøm!"
+                    )
+                )
+
+                InfoSection(
+                    title = "Navigering i appen",
+                    emoji = "",
+                    items = listOf(
+                        "Legg til bolig fra kartskjermen: Søk på ønsket adresse og fyll inn takets lengde, bredde, vinkel og retning.",
+                        "Hovedsiden viser estimert strømproduksjon og besparelse basert bolig og værdata. Trykk på grafen for detaljerte analyser måned for måned.\",",
+                        "På profilsiden finner du informasjon om valgt bolig, med mulighet for å bytte eller slette bolig.",
+                        "Gå til Innstillinger for å aktivere mørk modus, lese personvernpolicy eller tilbakestille appdata."
+                    )
+                )
+                InfoSection(
+                    title = "Ofte stilte spørsmål",
+                    emoji = "",
+                    items = listOf(
+                        "Hva skjer med overskuddsstrøm?\n– Du kan selge overskuddsstrøm tilbake til strømnettet og få betalt fra strømleverandøren din.",
+                        "Fungerer solceller på vinteren?\n– Ja, men produksjonen er lavere. Solceller fungerer faktisk best i kaldt vær, men snø og mørketid reduserer produksjonen.",
+                        "Hva skjer når det er overskyet?\n– Solceller produserer fortsatt strøm, men mindre enn på solrike dager.",
+                        "Hvor mye kan jeg spare?\n– Det varierer, men mange sparer flere tusen kroner i året, spesielt med høye strømpriser.",
+                        "Trenger jeg vedlikehold?\n– Nei, solceller er nesten vedlikeholdsfrie. Du bør likevel fjerne snø og smuss for best effekt.",
+                        "Hvor lenge varer solcellepaneler?\n– De fleste har en levetid på 25–30 år og kommer med garanti på 20–25 år.",
+                        "Må jeg ha batteri?\n– Nei, men batterier kan lagre strøm til senere bruk og gjøre deg mindre avhengig av strømnettet.",
+                        "Hva skjer når jeg ikke er hjemme?\n– Strømmen du ikke bruker, sendes til nettet automatisk – du taper ikke produksjon."
+                    )
+                )
+
+
+
 
                 Spacer(Modifier.height(24.dp))
 

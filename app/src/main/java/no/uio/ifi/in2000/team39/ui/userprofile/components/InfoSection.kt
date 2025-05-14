@@ -18,10 +18,10 @@ fun InfoSection(title: String, emoji: String, items: List<String>) {
             text = "$emoji $title",
             style = MaterialTheme.typography.titleMedium.copy(
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onBackground
             )
         )
-        Spacer(Modifier.height(24   .dp))
+        Spacer(Modifier.height(16.dp))
         items.forEach {
             Text(
                 text = "• $it",
