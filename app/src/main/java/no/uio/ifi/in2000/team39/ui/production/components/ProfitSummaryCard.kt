@@ -26,14 +26,10 @@ fun ProfitSummaryCard(
         modifier = Modifier
             .fillMaxWidth()
             .height(80.dp)
-            .border(
-                width = 2.dp,
-                color = OrangePrimary,
-                shape = RoundedCornerShape(12.dp)
-            )
             .clickable { navController.navigate("profitability") },
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = OrangeLight)
+        shape = MaterialTheme.shapes.medium,
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
             modifier = Modifier
@@ -45,13 +41,13 @@ fun ProfitSummaryCard(
                 Text(
                     "Analyse",
                     style = MaterialTheme.typography.titleMedium,
-                    color = BrownText
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Text(
                     "Spar potensielt ${formatNumber (savedAmount.toInt())} kr per år",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Normal,
-                    color = BrownText
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         }

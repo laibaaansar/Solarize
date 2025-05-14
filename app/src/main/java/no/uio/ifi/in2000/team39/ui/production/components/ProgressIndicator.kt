@@ -77,7 +77,8 @@ fun ProgressIndicator(
         }
         Text(
             text = "${animatedProgress.value.toInt()}%",
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 18.sp)
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 18.sp),
+            color = MaterialTheme.colorScheme.primary
         )
     }
 }

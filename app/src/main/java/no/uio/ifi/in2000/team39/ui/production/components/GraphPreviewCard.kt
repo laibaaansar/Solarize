@@ -39,12 +39,12 @@ fun GraphPreviewCard(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.primary
             )
             Text(
                 text = subTitle,
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(5.dp))
 

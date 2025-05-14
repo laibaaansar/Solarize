@@ -35,9 +35,8 @@ fun HomeSelectorBarDropdown(
 
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Surface(
-            color = White,
+            color = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(2.dp, BrownText),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
@@ -59,19 +58,19 @@ fun HomeSelectorBarDropdown(
                 Icon(
                     imageVector = Icons.Default.Home,
                     contentDescription = "Hus",
-                    tint = BrownText
+                    tint = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = selectedHome?.address ?: "Velg bolig",
-                    color = BrownText,
+                    color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
                     contentDescription = "Åpne meny",
-                    tint = BrownText
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -80,8 +79,8 @@ fun HomeSelectorBarDropdown(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             modifier = modifier
-                .fillMaxWidth(0.9f)
-                .background(White, shape = RoundedCornerShape(12.dp)),
+                .fillMaxWidth(0.95f)
+                .background(MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(12.dp)),
 
         ) {
             homes.forEach { home ->
@@ -95,7 +94,7 @@ fun HomeSelectorBarDropdown(
                             Text(
                                 text = home.address,
                                 modifier = Modifier.weight(1f),
-                                color = BrownText
+                                color = MaterialTheme.colorScheme.primary
                             )
                             IconButton(onClick = {
                                 onDeleteHome(home)
@@ -104,7 +103,7 @@ fun HomeSelectorBarDropdown(
                                 Icon(
                                     imageVector = Icons.Default.Close,
                                     contentDescription = "Slett",
-                                    tint = BrownText
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }

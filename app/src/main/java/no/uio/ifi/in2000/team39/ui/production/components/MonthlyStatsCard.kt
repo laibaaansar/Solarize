@@ -25,7 +25,8 @@ fun MonthlyDetailCard(data: MonthlyData) {
             .fillMaxWidth()
             .height(80.dp),
         shape = MaterialTheme.shapes.medium,
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
             modifier = Modifier
@@ -38,12 +39,12 @@ fun MonthlyDetailCard(data: MonthlyData) {
                 "Januar", "Februar", "Mars", "April", "Mai", "Juni",
                 "Juli", "August", "September", "Oktober", "November", "Desember"
             )
-            Text(monthNames[data.month - 1],color = BrownText)
+            Text(monthNames[data.month - 1], color = MaterialTheme.colorScheme.primary)
 
             Column(horizontalAlignment = Alignment.End) {
-                Text("${"%.1f".format(data.energyProduced)} kWh", color = BrownText)
-                //Text("${"%.2f".format(data.avgPrice)} kr/kWh", color = BrownText)
-                Text("${"%.0f".format(data.costEquivalent)} kr spart", color = BrownText)
+                Text("${"%.1f".format(data.energyProduced)} kWh", color = MaterialTheme.colorScheme.primary)
+                Text("${"%.2f".format(data.avgPrice)} kr/kWh", color = MaterialTheme.colorScheme.primary)
+                Text("${"%.0f".format(data.costEquivalent)} kr spart", color = MaterialTheme.colorScheme.primary)
             }
         }
     }

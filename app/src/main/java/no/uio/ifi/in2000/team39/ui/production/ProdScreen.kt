@@ -120,7 +120,7 @@ fun ProdScreen(
                         "PVGIS",
                         modifier = Modifier.padding(5.dp)
                             .clickable { viewModel.setSelectedDataSource(DataSource.PVGIS) },
-                        color = if (selectedDataSource == DataSource.PVGIS) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Switch(
                         checked = selectedDataSource == DataSource.FROST,
@@ -130,7 +130,7 @@ fun ProdScreen(
                         "FROST",
                         modifier = Modifier.padding(5.dp)
                             .clickable { viewModel.setSelectedDataSource(DataSource.FROST) },
-                        color = if (selectedDataSource == DataSource.FROST) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
 
@@ -152,7 +152,10 @@ fun ProdScreen(
                                         zoomState = rememberVicoZoomState(zoomEnabled = false)
                                     )
                                 } else {
-                                    Text("Laster graf...")
+                                    Text(
+                                        "Laster graf...",
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
                                 }
                             },
                             onClick = {
@@ -176,7 +179,10 @@ fun ProdScreen(
                                         zoomState = rememberVicoZoomState(zoomEnabled = false)
                                     )
                                 } else {
-                                    Text("Laster graf...")
+                                    Text(
+                                        "Laster graf...",
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
                                 }
                             },
                             onClick = {
@@ -295,12 +301,14 @@ fun ProdScreen(
                             ) {
                                 Text(
                                     "Estimert tilbakebetalingstid",
-                                    style = MaterialTheme.typography.titleMedium
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     "$payBackYears år",
-                                    style = MaterialTheme.typography.headlineSmall
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Row(
@@ -320,11 +328,13 @@ fun ProdScreen(
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Text(
                                             "Investering",
-                                            style = MaterialTheme.typography.bodyMedium
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.primary
                                         )
                                         Text(
                                             "$investment kr",
-                                            style = MaterialTheme.typography.bodyLarge
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.primary
                                         )
                                     }
                                     IconButton(
@@ -340,14 +350,18 @@ fun ProdScreen(
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     "Årlig besparelse: %.0f kr".format(yearlySavings),
-                                    style = MaterialTheme.typography.bodySmall
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
                     }
                 }
             }
-
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+            ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -357,34 +371,43 @@ fun ProdScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+        }
 
            // val yearlySavings = monthlyData.sumOf { it.costEquivalent }
            // val avgPrice = monthlyData.map { it.avgPrice }.takeIf { it.isNotEmpty() }?.average()
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                horizontalArrangement = Arrangement.Center,
             ) {
-
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 0.dp)
+
                 ) {
 
-                    Text(
-                        "Dataene er hentet fra: kilde",
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(bottom = 16.dp)
-                    )
                     ProfitSummaryCard(
                         navController = navController,
                         savedAmount = yearlySavings
                     )
-
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+                    )
+                    {
+                        Row(modifier = Modifier.padding(16.dp)) {
+                            Text("Dataene er hentet fra: PVGIS, FROST og HvaKosterStrømmen",
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(bottom = 16.dp),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                 }
             }
         }

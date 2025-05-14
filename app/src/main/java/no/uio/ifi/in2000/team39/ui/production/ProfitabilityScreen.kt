@@ -29,20 +29,16 @@ fun ProfitabilityScreen(
     viewModel: ProdscreenViewModel = hiltViewModel(),
     navController: NavController
 ) {
-    // henter direkte fra grafen og displayer
     val yearlySavings by viewModel.monthlyProductionData.collectAsState().let {
         derivedStateOf { it.value.sumOf { item -> item.costEquivalent ?: 0.0 } }
     }
 
-    // henter årlig innkommende energi fra viewmodel som henter fra pvgis...
     val yearlyProduction by viewModel.monthlyProductionData.collectAsState().let {
         derivedStateOf { it.value.sumOf { month -> month.energyProduced } }
     }
 
-    // om du sender overskuddsstrøm tilbake til strømnettet eller ikke
     val sendsBack by viewModel.sendsBack.collectAsState()
 
-    // regner med standard innstlasjons kostnad på 100 000 kkr
     val installCost = 100_000.0
 
     // prisøkning, for totalSavings

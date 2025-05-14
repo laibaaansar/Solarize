@@ -57,8 +57,8 @@ fun SmallStatCard(
                     horizontalAlignment = Alignment.Start,
                     modifier = Modifier.padding(16.dp)
                 ) {
-                    Text(title, style = MaterialTheme.typography.bodySmall, color = Color.White)
-                    Text(value, style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    Text(value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 }
                 if (extraContent != null) {
                     Column(
@@ -75,11 +75,11 @@ fun SmallStatCard(
     if (showInfo) {
         AlertDialog(
             onDismissRequest = { showInfo = false },
-            title = { Text(infoTitle, color = BrownText) },
-            text = { Text(infoMessage, color = BrownText) },
+            title = { Text(infoTitle, color = MaterialTheme.colorScheme.primary) },
+            text = { Text(infoMessage, color = MaterialTheme.colorScheme.primary) },
             confirmButton = {
                 TextButton(onClick = { showInfo = false }) {
-                    Text("Skjønner", color = BrownText)
+                    Text("Skjønner", color = MaterialTheme.colorScheme.primary)
                 }
             }
         )

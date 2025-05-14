@@ -32,9 +32,9 @@ fun FunFactCard(title: String, fact: String) {
         elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(text = title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = fact, fontSize = 14.sp)
+            Text(text = fact, fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
         }
     }
 }

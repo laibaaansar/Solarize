@@ -104,7 +104,9 @@ class ProdscreenViewModel @Inject constructor(
                     MonthlyPvgisData(
                         month = pvgisData.month,
                         energyProduced = pvgisData.monthlyProduction,
-                        costEquivalent = (pvgisData.monthlyProduction * (avgPriceEntity?.averagePrice ?: 0.0))
+                        costEquivalent = (pvgisData.monthlyProduction * (avgPriceEntity?.averagePrice ?: 0.0)),
+                        avgPrice = avgPriceEntity?.averagePrice
+
                     )
                 }.sortedBy { it.month }
 
@@ -114,6 +116,7 @@ class ProdscreenViewModel @Inject constructor(
                         month = frostData.month,
                         energyProduced = frostData.monthlyProduction,
                         costEquivalent = (frostData.monthlyProduction * (avgPriceEntity?.averagePrice ?: 0.0)),
+                        avgPrice = avgPriceEntity?.averagePrice,
                         avgTemperature = frostYealyEntity?.avgTemperature,
                         avgSnowCoverage = frostYealyEntity?.avgSnowCoverage,
                         avgCloudCoverage = frostYealyEntity?.avgCloudCoverage

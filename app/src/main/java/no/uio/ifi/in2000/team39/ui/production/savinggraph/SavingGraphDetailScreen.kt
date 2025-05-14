@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -24,7 +25,6 @@ import no.uio.ifi.in2000.team39.ui.production.components.ProgressIndicator
 import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
 import no.uio.ifi.in2000.team39.ui.production.model.MonthNames
 import no.uio.ifi.in2000.team39.ui.production.model.getSeasonForMonth
-import no.uio.ifi.in2000.team39.ui.theme.BrownText
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,7 +68,7 @@ fun SavingGraphDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Detaljert ${if (selectedGraph == GraphType.COLUMN) "besparelse" else "produksjon"}") },
+                title = { Text("Detaljert ${if (selectedGraph == GraphType.COLUMN) "besparelse" else "produksjon"}", color = MaterialTheme.colorScheme.primary) },
                 navigationIcon = {
                     IconButton(onClick = {
                         if (navController.previousBackStackEntry != null) {
@@ -79,7 +79,8 @@ fun SavingGraphDetailScreen(
                     }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Tilbake"
+                            contentDescription = "Tilbake",
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -102,7 +103,8 @@ fun SavingGraphDetailScreen(
                                 color = Color(0xffff5500)
                             )
                         }
-                    }
+                    },
+                    containerColor = MaterialTheme.colorScheme.background
                 ) {
                     tabItems.forEachIndexed { index, graphType ->
                         Tab(
@@ -115,7 +117,7 @@ fun SavingGraphDetailScreen(
                             text = {
                                 Text(
                                     text = if (graphType == GraphType.COLUMN) "Besparelse" else "Produksjon",
-                                    color = if (selectedIndex.intValue == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         )
@@ -150,7 +152,7 @@ fun SavingGraphDetailScreen(
                                 if (monthlyData.isNotEmpty()) {
                                     SavingGraph(monthlyData, zoomState = zoomState)
                                 } else {
-                                    Text("Ingen data å vise enda.", color = BrownText)
+                                    Text("Ingen data å vise enda.", color = MaterialTheme.colorScheme.primary)
                                 }
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Row(
@@ -183,7 +185,7 @@ fun SavingGraphDetailScreen(
                                 if (monthlyData.isNotEmpty()) {
                                     SavingLineGraph(monthlyData, zoomState = zoomState)
                                 } else {
-                                    Text("Ingen data å vise enda.", color = BrownText)
+                                    Text("Ingen data å vise enda.", color = MaterialTheme.colorScheme.primary)
                                 }
 
                                 Spacer(modifier = Modifier.height(16.dp))
@@ -221,64 +223,84 @@ fun SavingGraphDetailScreen(
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
                     "Detaljer per sesong",
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
+                Card(
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                    modifier = Modifier.fillMaxWidth().padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    if (currentSeasonData != null) {
-                    IconButton(
-                        onClick = {
-                            if (seasonalProduction.isNotEmpty()) {
-                                currentSeasonIndex = (currentSeasonIndex - 1).coerceAtLeast(0)
+                        if (currentSeasonData != null) {
+                            IconButton(
+                                onClick = {
+                                    if (seasonalProduction.isNotEmpty()) {
+                                        currentSeasonIndex =
+                                            (currentSeasonIndex - 1).coerceAtLeast(0)
+                                    }
+                                },
+                                enabled = currentSeasonIndex > 0 && seasonalProduction.isNotEmpty()
+                            ) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Forrige sesong",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
                             }
-                        },
-                        enabled = currentSeasonIndex > 0 && seasonalProduction.isNotEmpty()
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Forrige sesong"
-                        )
-                    }
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            ProgressIndicator(
-                                percentage = currentSeasonData.percentageOfYearlyProduction.toFloat(),
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text("Produksjon", style = MaterialTheme.typography.titleMedium)
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                ProgressIndicator(
+                                    percentage = currentSeasonData.percentageOfYearlyProduction.toFloat(),
+
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    "Produksjon",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    currentSeasonData.season.displayName,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    "%.1f kWh".format(currentSeasonData.totalProduction),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+
+
+                            IconButton(
+                                onClick = {
+                                    if (seasonalProduction.isNotEmpty()) {
+                                        currentSeasonIndex =
+                                            (currentSeasonIndex + 1).coerceAtMost(seasonalProduction.lastIndex)
+                                    }
+                                },
+                                enabled = currentSeasonIndex >= 0 && currentSeasonIndex < seasonalProduction.lastIndex
+                            ) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = "Neste sesong",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        } else {
                             Text(
-                                currentSeasonData.season.displayName,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                "%.1f kWh".format(currentSeasonData.totalProduction),
-                                style = MaterialTheme.typography.bodySmall
+                                "Ingen sesongdata tilgjengelig.",
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
-
-
-                    IconButton(
-                        onClick = {
-                            if (seasonalProduction.isNotEmpty()) {
-                                currentSeasonIndex = (currentSeasonIndex + 1).coerceAtMost(seasonalProduction.lastIndex)
-                            }
-                        },
-                        enabled = currentSeasonIndex >= 0 && currentSeasonIndex < seasonalProduction.lastIndex
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = "Neste sesong"
-                        )
                     }
-                    }
-                else {
-                Text("Ingen sesongdata tilgjengelig.")
-                }
                 }
             }
 
@@ -287,6 +309,7 @@ fun SavingGraphDetailScreen(
                 Text(
                     "Detaljer per måned",
                     style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
             }

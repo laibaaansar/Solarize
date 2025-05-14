@@ -27,8 +27,8 @@ fun FunFactCardDeck(viewModel: ProdscreenViewModel, modifier: Modifier){
         modifier = modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+            .padding(horizontal = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
 
     ) {
 
