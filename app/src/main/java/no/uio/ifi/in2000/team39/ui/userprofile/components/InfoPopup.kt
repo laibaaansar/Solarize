@@ -58,7 +58,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                 Text(
                     text = "Lær mer om solcellepaneler",
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.outline
+                    color = MaterialTheme.colorScheme.onBackground
                 )
 
                 Spacer(Modifier.height(20.dp))

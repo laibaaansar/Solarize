@@ -79,7 +79,7 @@ fun SettingsPopup(
                     Spacer(Modifier.height(8.dp))
                     HorizontalDivider(
                         thickness = 2.dp,
-                        color = MaterialTheme.colorScheme.outline
+                        color = MaterialTheme.colorScheme.secondary
                     )
 
                     Spacer(Modifier.height(16.dp))
@@ -134,8 +134,8 @@ fun SettingsPopup(
                             .fillMaxWidth()
                             .height(48.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onBackground
+                            containerColor = MaterialTheme.colorScheme.secondary,
+                            contentColor = MaterialTheme.colorScheme.onBackground,
                         ),
                         border = BorderStroke(
                             width = 2.dp,
@@ -212,7 +212,6 @@ private fun SettingItem(
         Text(
             text = label,
             modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onBackground
         )
         content()

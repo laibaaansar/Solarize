@@ -13,7 +13,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -68,7 +67,7 @@ fun ProfitabilityScreen(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Tilbake",
-                tint = BrownText
+                tint = MaterialTheme.colorScheme.outline
             )
         }
 
@@ -77,7 +76,7 @@ fun ProfitabilityScreen(
         Text(
             "Potensiell besparelse med solceller",
             style = MaterialTheme.typography.headlineSmall,
-            color = BrownText
+            color = MaterialTheme.colorScheme.outline
         )
 
         Spacer(modifier = Modifier.height(4.dp))
@@ -85,7 +84,7 @@ fun ProfitabilityScreen(
         Text(
             "Basert på din plassering og takforhold",
             style = MaterialTheme.typography.bodyMedium,
-            color = BrownText
+            color = MaterialTheme.colorScheme.outline
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -101,7 +100,7 @@ fun ProfitabilityScreen(
                     "Vil du sende strøm tilbake til nettet?",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
-                    color = BrownText
+                    color = MaterialTheme.colorScheme.outline
                 )
 
                 Spacer(modifier = Modifier.width(8.dp))
@@ -112,7 +111,7 @@ fun ProfitabilityScreen(
                     modifier = Modifier
                         .size(20.dp)
                         .clickable { showInfo = true },
-                    tint = BrownText
+                    tint = MaterialTheme.colorScheme.outline
                 )
             }
 
@@ -146,7 +145,7 @@ fun ProfitabilityScreen(
         if (showInfo) {
             AlertDialog(
                 onDismissRequest = { showInfo = false },
-                title = { Text("Hva betyr det å sende strøm tilbake?", color = BrownText) },
+                title = { Text("Hva betyr det å sende strøm tilbake?", color = MaterialTheme.colorScheme.outline) },
                 text = {
                     Text(
                         "Hvis du produserer mer strøm enn du bruker (f.eks. på solrike dager), " +
@@ -155,12 +154,12 @@ fun ProfitabilityScreen(
                                 "• Inngå en plusskunde-avtale med nettselskapet ditt\n" +
                                 "• Ha en digital (AMS) strømmåler\n\n" +
                                 "Da får du betalt for strømmen du deler, og kan få støtte fra Enova (opptil 27 500 kr).",
-                        color = BrownText
+                        color = MaterialTheme.colorScheme.outline
                     )
                 },
                 confirmButton = {
                     TextButton(onClick = { showInfo = false }) {
-                        Text("Skjønner", color = BrownText)
+                        Text("Skjønner", color = MaterialTheme.colorScheme.outline)
                     }
                 }
             )
@@ -195,18 +194,18 @@ private fun ResultRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
-                color = BrownText
+                color = MaterialTheme.colorScheme.outline
             )
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = BrownText
+                color = MaterialTheme.colorScheme.outline
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = BrownText
+                color = MaterialTheme.colorScheme.outline
             )
         }
     }

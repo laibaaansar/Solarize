@@ -35,7 +35,7 @@ private val LightColorScheme = lightColorScheme(
     //onPrimary =
     //onSecondary = Color.Black,
     onTertiary = EvenLighter,
-    onBackground = Color.Black, //brukes til tekst
+    onBackground = DarkBrown, //brukes til tekst
     outline = Brown //brukes til kanter på bokser
 
 )

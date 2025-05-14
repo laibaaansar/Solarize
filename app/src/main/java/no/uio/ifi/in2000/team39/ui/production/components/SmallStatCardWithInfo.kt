@@ -12,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
-import no.uio.ifi.in2000.team39.ui.theme.BrownText
 import no.uio.ifi.in2000.team39.ui.theme.White
 
 // gjenbrukbar infoboks med mulighet for forklaring
@@ -28,7 +27,7 @@ fun SmallStatCardWithInfo(
 ) {
     Card(
         modifier = modifier
-            .border(2.dp, BrownText, MaterialTheme.shapes.medium)
+            .border(2.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
             .height(80.dp),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = White),
@@ -41,8 +40,8 @@ fun SmallStatCardWithInfo(
                     .padding(12.dp),
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(title, style = MaterialTheme.typography.bodySmall, color = BrownText)
-                Text(value, style = MaterialTheme.typography.titleMedium, color = BrownText)
+                Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                Text(value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.outline)
             }
 
             Icon(

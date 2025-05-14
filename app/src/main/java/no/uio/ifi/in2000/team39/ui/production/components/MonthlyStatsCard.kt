@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team39.ui.production.model.MonthlyData
-import no.uio.ifi.in2000.team39.ui.theme.BrownText
 
 @Composable
 fun MonthlyDetailCard(data: MonthlyData) {

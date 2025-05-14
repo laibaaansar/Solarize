@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team39.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,10 +14,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.unit.DpOffset
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
-import no.uio.ifi.in2000.team39.ui.theme.BrownText
-import no.uio.ifi.in2000.team39.ui.theme.White
 
 
 @Composable

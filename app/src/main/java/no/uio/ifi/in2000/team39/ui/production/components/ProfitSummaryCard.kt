@@ -1,9 +1,7 @@
 package no.uio.ifi.in2000.team39.ui.production.components
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,9 +9,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavController
-import no.uio.ifi.in2000.team39.ui.theme.BrownText
-import no.uio.ifi.in2000.team39.ui.theme.OrangePrimary
-import no.uio.ifi.in2000.team39.ui.theme.OrangeLight
 import no.uio.ifi.in2000.team39.ui.util.formatNumber
 
 
