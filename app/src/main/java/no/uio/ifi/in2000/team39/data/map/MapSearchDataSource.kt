@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team39.data.map
 
-import android.util.Log
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*
@@ -33,14 +32,30 @@ class MapSearchDataSource @Inject constructor(private val client: HttpClient) {
         return try {
             val response = client.get("https://photon.komoot.io/api/") {
                 parameter("q", query)
-                parameter("limit", 5)
-                // parameter("lang", "no") funker ikke
-                parameter("bbox", "4.0,57.9,31.0,71.5") // Norges geografiske grenser
-
+                parameter("limit", 10)  // Øk til 10 for mer variasjon
+                parameter("bbox", "4.0,57.9,31.0,71.5") // Norge
             }
 
             val results = response.body<PhotonResponse>()
-            results.features.mapNotNull { it.properties.name }
+
+            // Filtrer treff som kun er i Norge og fjern duplikater
+            results.features
+                .filter { feature ->
+                    val country = feature.properties.country?.lowercase()
+                    country == "norway" || country == "norge" || country == "no"
+                }
+                .map { feature ->
+                    listOfNotNull(
+                        feature.properties.name,
+                        feature.properties.street,
+                        feature.properties.housenumber,
+                        feature.properties.postcode,
+                        feature.properties.city,
+                    ).joinToString(" ")
+                }
+                .distinct()
+                .sorted() // Sorter for bedre brukeropplevelse
+
         } catch (e: Exception) {
             emptyList()
         }

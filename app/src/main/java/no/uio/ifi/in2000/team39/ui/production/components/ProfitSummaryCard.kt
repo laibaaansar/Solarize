@@ -9,10 +9,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavController
 import no.uio.ifi.in2000.team39.ui.theme.BrownText
+import no.uio.ifi.in2000.team39.ui.theme.OrangePrimary
+import no.uio.ifi.in2000.team39.ui.theme.OrangeLight
+import no.uio.ifi.in2000.team39.ui.util.formatNumber
+
 
 @Composable
 fun ProfitSummaryCard(
@@ -22,17 +25,16 @@ fun ProfitSummaryCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(80.dp) //  gjør høyden lik som SmallStatCard
+            .height(80.dp)
             .border(
                 width = 2.dp,
-                color = BrownText,
+                color = OrangePrimary,
                 shape = RoundedCornerShape(12.dp)
             )
             .clickable { navController.navigate("profitability") },
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-
-        ) {
+        colors = CardDefaults.cardColors(containerColor = OrangeLight)
+    ) {
         Row(
             modifier = Modifier
                 .padding(16.dp)
@@ -40,18 +42,18 @@ fun ProfitSummaryCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Analyse", style = MaterialTheme.typography.titleMedium, color = BrownText)
                 Text(
-                    "Spar potensielt ${savedAmount.toInt()} per år",
+                    "Analyse",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = BrownText
+                )
+                Text(
+                    "Spar potensielt ${formatNumber (savedAmount.toInt())} kr per år",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Normal,
                     color = BrownText
                 )
             }
-
-            // Valgfritt: ikonboks kan legges til her senere
-            // Box(modifier = Modifier.size(40.dp).background(...)) { ... }
         }
     }
 }
-

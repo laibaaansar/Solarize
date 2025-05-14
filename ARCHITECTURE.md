@@ -53,7 +53,8 @@ Hver klasse og komponent har én klart definert oppgave. Eksempel: `FrostDao` h�
 
 ### Shared ViewModel
 
-Vi bruker en delt `SharedHomeViewModel` for å håndtere valgt bolig på tvers av skjermer. Dette gjør det mulig å synkronisere state (f.eks. hvilken bolig som er valgt) mellom f.eks. kart- og produksjonsskjermene.
+Vi bruker en delt `SharedHomeViewModel` for å håndtere valgt bolig på tvers av skjermer. 
+Dette gjør det mulig å synkronisere state (f.eks. hvilken bolig som er valgt) mellom f.eks. kart- og produksjonsskjermene.
 
 ### Komponentstruktur i UI
 

@@ -16,20 +16,29 @@ private val DarkColorScheme = darkColorScheme(
     primary = White,
     secondary = PurpleGrey80,
     tertiary = Pink80,
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = OrangePrimary,
-    secondary = OrangeLight,
-    tertiary = OrangeDark,
-    background = Color(0xFFFFFBF5),
-    surface = OrangeLight,
-    onPrimary = Color.White,
-    onSecondary = OrangeDark,
+    //background = Color(0xFFFFFBF5),
+    //surface = OrangeLight,
+    //onPrimary = Color.White,
+    //onSecondary = Lighter,
     onTertiary = Color.White,
     onBackground = Color.Black,
     onSurface = Color.Black
 )
+
+private val LightColorScheme = lightColorScheme(
+    primary = OrangePrimary, //containere
+    secondary = OrangeLight,
+    tertiary = Lighter,
+    // background = Color(0xFFFFFBF5),
+    surface = Color.White,
+    //onPrimary =
+    //onSecondary = Color.Black,
+    onTertiary = EvenLighter,
+    onBackground = Color.Black, //brukes til tekst
+    outline = Brown //brukes til kanter på bokser
+
+)
+
 
 /* Other default colors to override
 background = Color(0xFFFFFBFE),

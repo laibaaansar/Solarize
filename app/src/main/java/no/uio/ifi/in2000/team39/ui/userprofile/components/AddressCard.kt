@@ -1,6 +1,8 @@
 package no.uio.ifi.in2000.team39.ui.userprofile.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,55 +24,57 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team39.R
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 
 @Composable
-fun AddressCard(home: Home, modifier : Modifier = Modifier) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Row(
+fun AddressCard(home: Home, modifier: Modifier = Modifier) {
+    Box(modifier = modifier) {
+        Card(
+            shape = RoundedCornerShape(16.dp),
             modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxWidth()
+                .align(Alignment.TopCenter)
+                .border(
+                    width = 2.dp,
+                    color = MaterialTheme.colorScheme.outline,
+                    shape = RoundedCornerShape(16.dp)
+                ),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiary)
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.solarhouse),
-                contentDescription = "Hus bilde",
+            Row(
                 modifier = Modifier
-                    .size(50.dp)
-                    .clip(RoundedCornerShape(8.dp))
-            )
-            Spacer(modifier = Modifier.width(12.dp))
+                    .fillMaxSize()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = home.address,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Lengde: ${home.roofAreal} m²", color = MaterialTheme.colorScheme.onBackground)
+                    Text("Bredde: ${home.roofAreal} m²", color = MaterialTheme.colorScheme.onBackground)
+                    Text("Areal: ${home.roofAreal} m²", color = MaterialTheme.colorScheme.onBackground)
+                    Text("Vinkel: ${home.roofAngle}°", color = MaterialTheme.colorScheme.onBackground)
+                    Text("Retning: ${home.roofDirection}", color = MaterialTheme.colorScheme.onBackground)
+                }
 
-            Column {
-                Text(
-                    text = home.address,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text("Areal: ${home.roofAreal} m²")
-                Text("Vinkel: ${home.roofAngle}°")
-                Text("Retning: ${home.roofDirection}")
-
-                Spacer(modifier = Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { 0.66f },
+                Spacer(modifier = Modifier.width(16.dp))
+                Image(
+                    painter = painterResource(id = R.drawable.logoimage),
+                    contentDescription = "Hus bilde",
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(10.dp),
-                    color = MaterialTheme.colorScheme.tertiary
+                        .size(150.dp)
+                        .clip(RoundedCornerShape(8.dp))
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text("66%", fontSize = 14.sp, color = MaterialTheme.colorScheme.tertiary)
             }
         }
+
     }
 }

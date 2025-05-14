@@ -40,16 +40,57 @@ class MapViewModel @Inject constructor(
     private val mapRepository: MapRepository
 ) : ViewModel() {
 
+    // UI State
     private val _uiState = MutableStateFlow(MapUiState())
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
+    private val _snackbarMessage = MutableStateFlow<String?>(null)
+    val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
     private val _suggestions = MutableStateFlow<List<String>>(emptyList())
     val suggestions: StateFlow<List<String>> = _suggestions.asStateFlow()
 
+    // Map Settings
     val mapSettings = MapSettings()
-
     private var _mapLayers: MapLayers? = null
     private var mapLibreMap: MapLibreMap? = null
 
+    // Map Initialization
+    fun setMapLibreMap(map: MapLibreMap, context: Context) {
+        _uiState.update { it.copy(isLoading = true) }
+        mapLibreMap = map
+        setupMap(context)
+    }
+
+    private fun setupMap(context: Context) {
+        mapLibreMap?.apply {
+            val initialCameraPosition = _uiState.value.cameraPosition ?: CameraPosition.Builder()
+                .target(mapSettings.initialPosition)
+                .zoom(mapSettings.initialZoom)
+                .build()
+
+            moveCamera(CameraUpdateFactory.newCameraPosition(initialCameraPosition))
+            setMinZoomPreference(mapSettings.minZoom)
+            setMaxZoomPreference(mapSettings.maxZoomOSM)
+
+            addOnCameraIdleListener {
+                _uiState.update { currentState ->
+                    currentState.copy(cameraPosition = cameraPosition, currentZoom = cameraPosition.zoom)
+                }
+            }
+
+            setStyle(Style.Builder().fromUri("asset://map/empty.json")) { style ->
+                initializeMap(style, context)
+                initializeMarkerLayer(style, context)
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    fun initializeMap(style: Style, context: Context) {
+        _mapLayers = mapRepository.initializeMapStyle(style, context, mapSettings)
+        updateLayerVisibility(uiState.value.isOsmVisible)
+    }
+
+    // Marker Layer Initialization
     private fun initializeMarkerLayer(style: Style, context: Context) {
         val markerSource = GeoJsonSource("marker-source")
         val markerLayer = SymbolLayer("marker-layer", "marker-source").withProperties(
@@ -69,19 +110,52 @@ class MapViewModel @Inject constructor(
         }
     }
 
+    // Layer Visibility
+    private fun updateLayerVisibility(isOsmVisible: Boolean) {
+        _mapLayers?.let { layers ->
+            layers.osmLayer.setProperties(visibility(if (isOsmVisible) VISIBLE else NONE))
+            layers.esriLayer.setProperties(visibility(if (!isOsmVisible) VISIBLE else NONE))
 
+            // Adjust zoom preferences based on active layer
+            mapLibreMap?.apply {
+                val maxZoom = if (isOsmVisible) mapSettings.maxZoomOSM else mapSettings.maxZoomESRI
+                setMinZoomPreference(mapSettings.minZoom)
+                setMaxZoomPreference(maxZoom)
+            }
+        }
+    }
+
+    // Layer Toggle with Feedback
+    fun toggleLayer(context: Context) {
+        val isOsmVisible = !uiState.value.isOsmVisible
+        val currentZoom = mapLibreMap?.cameraPosition?.zoom ?: 0.0
+
+        if (!isOsmVisible && currentZoom > mapSettings.maxZoomESRI) {
+            _snackbarMessage.value = "Zoom out to view ESRI imagery."
+            mapLibreMap?.animateCamera(CameraUpdateFactory.zoomTo(mapSettings.maxZoomESRI))
+        }
+
+        _uiState.update { currentState ->
+            currentState.copy(isOsmVisible = isOsmVisible).also {
+                updateLayerVisibility(isOsmVisible)
+            }
+        }
+    }
+
+    // Clears the current snackbar message
+    fun clearSnackbarMessage() {
+        _snackbarMessage.value = null
+    }
+
+    // Search Functions
     fun fetchSuggestions(query: String) {
         viewModelScope.launch {
             if (query.isBlank()) {
                 _suggestions.value = emptyList()
                 return@launch
             }
-
             try {
                 val results = mapRepository.getSuggestions(query)
-                _suggestions.value = results
-
-                android.util.Log.d("MapViewModel", "Received suggestions: $results")
                 _suggestions.value = results
             } catch (e: Exception) {
                 _suggestions.value = emptyList()
@@ -89,61 +163,7 @@ class MapViewModel @Inject constructor(
         }
     }
 
-
-
-
-    fun setMapLibreMap(map: MapLibreMap, context: Context) {
-        _uiState.update { it.copy(isLoading = true) }
-        mapLibreMap = map
-        setupMap(context)
-    }
-    private fun setupMap(context: Context) {
-        mapLibreMap?.apply {
-            val initialCameraPosition = _uiState.value.cameraPosition ?:CameraPosition.Builder()
-                .target(mapSettings.initialPosition)
-                .zoom(mapSettings.initialZoom)
-                .build()
-
-            moveCamera(CameraUpdateFactory.newCameraPosition(initialCameraPosition))
-            setMinZoomPreference(mapSettings.minZoom)
-            setMaxZoomPreference(mapSettings.maxZoom)
-
-            addOnCameraIdleListener {
-                _uiState.update { currentState ->
-                    currentState.copy(cameraPosition = cameraPosition)
-                }
-            }
-
-            setStyle(Style.Builder().fromUri("asset://map/empty.json")) { style ->
-                initializeMap(style, context)
-                initializeMarkerLayer(style, context)
-                _uiState.update { it.copy(isLoading = false) }
-            }
-        }
-    }
-
-    fun initializeMap(style: Style, context: Context) {
-        _mapLayers = mapRepository.initializeMapStyle(style, context)
-        updateLayerVisibility(uiState.value.isOsmVisible)
-    }
-
-    private fun updateLayerVisibility(isOsmVisible: Boolean) {
-        _mapLayers?.let { layers ->
-            layers.osmLayer.setProperties(visibility(if (isOsmVisible) VISIBLE else NONE))
-            layers.esriLayer.setProperties(visibility(if (!isOsmVisible) VISIBLE else NONE))
-        }
-    }
-
-
-    fun toggleLayer() {
-        _uiState.update { currentState ->
-            currentState.copy(isOsmVisible = !currentState.isOsmVisible).also {
-                updateLayerVisibility(!currentState.isOsmVisible)
-            }
-        }
-    }
-
-
+    // Handles the address search and updates the UI state accordingly
     fun searchAddress(address: String) {
         _uiState.update { it.copy(isLoading = true, searchState = SearchState.Loading) }
 
@@ -165,11 +185,13 @@ class MapViewModel @Inject constructor(
         }
     }
 
+    // Handles successful address search results, updating map and marker
     private fun handleSearchSuccess(result: GeocodingResult) {
         val lat = result.lat.toDoubleOrNull() ?: 0.0
         val lon = result.lon.toDoubleOrNull() ?: 0.0
         val location = LatLng(lat, lon)
 
+        // Build the address more reliably
         val displayName = result.displayName ?: buildString {
             result.address?.let { addr ->
                 listOfNotNull(
@@ -180,8 +202,9 @@ class MapViewModel @Inject constructor(
                     addr.county
                 ).joinTo(this, ", ")
             }
-        }.ifBlank { null }
+        }.ifBlank { "Unknown location" }
 
+        // Update the UI state
         _uiState.update {
             it.copy(
                 coordinates = location,
@@ -211,17 +234,18 @@ class MapViewModel @Inject constructor(
         }
     }
 
+    // Generates the GeoJSON representation for the current marker position
     private fun getMarkerGeoJson(): String? {
         return uiState.value.coordinates?.let {
             """
-            {
-                "type": "Feature",
-                "geometry": {
-                    "type": "Point",
-                    "coordinates": [${it.longitude}, ${it.latitude}]
-                }
+        {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [${it.longitude}, ${it.latitude}]
             }
-            """.trimIndent()
+        }
+        """.trimIndent()
         }
     }
 }
