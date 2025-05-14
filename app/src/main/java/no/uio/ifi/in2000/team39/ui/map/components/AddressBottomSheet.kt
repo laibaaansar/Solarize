@@ -72,7 +72,7 @@ fun AddressBottomSheet(
 
         OutlinedTextField(
             value = takareal,
-            onValueChange = { takareal = it },
+            onValueChange = { if (it.all { char -> char.isDigit() }) takareal = it },
             label = { Text("Takareal (m²)") },
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
@@ -92,7 +92,7 @@ fun AddressBottomSheet(
 
         OutlinedTextField(
             value = vinkel,
-            onValueChange = { vinkel = it },
+            onValueChange = { if (it.all { char -> char.isDigit() }) vinkel = it },
             label = { Text("Takvinkel (grader)") },
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
