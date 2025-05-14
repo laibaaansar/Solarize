@@ -101,13 +101,6 @@ fun AddressBottomSheet(
                 modifier = Modifier.fillMaxWidth().padding(start = 4.dp),
                 style = MaterialTheme.typography.bodyMedium
             )
-        } else if (vinkel.isNotBlank() && !isVinkelValid) {
-            Text(
-                "Vinkel må være mellom 0 og 180!",
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.fillMaxWidth().padding(start = 4.dp),
-                style = MaterialTheme.typography.bodyMedium
-            )
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -130,13 +123,6 @@ fun AddressBottomSheet(
             Text(
                 "359° er maks for kompassretning",
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxWidth().padding(start = 4.dp),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        } else if (retning.isNotBlank() && !isRetningValid) {
-            Text(
-                "Retning må være mellom 0 og 359!",
-                color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.fillMaxWidth().padding(start = 4.dp),
                 style = MaterialTheme.typography.bodyMedium
             )
