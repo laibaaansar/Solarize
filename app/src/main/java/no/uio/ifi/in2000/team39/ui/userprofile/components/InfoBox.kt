@@ -66,7 +66,7 @@ fun InfoBox(onClick: () -> Unit, modifier: Modifier = Modifier) {
             painter = painterResource(id = R.drawable.solarpanel_icon),
             contentDescription = "Solcellepanel ikon",
             modifier = Modifier
-                .size(120.dp)
+                .size(130.dp)
         )
     }
     }

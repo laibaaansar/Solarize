@@ -3,7 +3,6 @@ package no.uio.ifi.in2000.team39.ui.userprofile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -13,8 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.hilt.navigation.compose.hiltViewModel
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBarDropdown
-//import no.uio.ifi.in2000.team39.ui.components.HomeDropdownMenu
-//import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBar
 import no.uio.ifi.in2000.team39.ui.userprofile.components.AddressCard
 import no.uio.ifi.in2000.team39.ui.userprofile.components.InfoBox
 import no.uio.ifi.in2000.team39.ui.userprofile.components.InfoPopup
@@ -22,17 +19,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
 import no.uio.ifi.in2000.team39.R
-import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.ui.zIndex
-import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
-import no.uio.ifi.in2000.team39.ui.theme.BrownText
 import no.uio.ifi.in2000.team39.ui.theme.OrangeLight
+import no.uio.ifi.in2000.team39.ui.theme.UserScreen
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SolarImage
 import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedCat
+import no.uio.ifi.in2000.team39.ui.userprofile.components.SettingsIcon
+import no.uio.ifi.in2000.team39.ui.userprofile.components.SettingsPopup
 
 
 @Composable
@@ -44,6 +37,8 @@ fun UserProfileScreen(
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
     val showInfoPopup by userViewModel.isInfoPopupVisible.collectAsState()
     var showBubble by remember { mutableStateOf(false) }
+    var showSettingsDialog by remember { mutableStateOf(false) }
+
 
     val homeToShow = selectedHome ?: Home(
         address      = "Ingen bolig valgt",
@@ -59,38 +54,55 @@ fun UserProfileScreen(
         sharedHomeViewModel.loadHomes()
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(OrangeLight)) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        // 1) Bakgrunnsbildet, fyller hele boksen
+        Image(
+            painter = painterResource(R.drawable.background_userscreen),
+            contentDescription = null,         // dekorativt bilde
+            modifier = Modifier.matchParentSize(),
+            contentScale = ContentScale.Crop   // eller Fit, FillBounds, avhengig av ønsket effekt
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(OrangeLight)
                 .verticalScroll(rememberScrollState())
+                .padding(top = 32.dp)
         ) {
             // 1. Dropdown-seksjon
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(32.dp)
-            )
-            {
-                HomeSelectorBarDropdown(
-                    selectedHome = selectedHome,
-                    homes = homes,
-                    onHomeSelected = { sharedHomeViewModel.selectHome(it)
-                        showBubble = false   // skjul bobla når et hjem er valgt
-                    },
-                    onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
-                    showSnackBar = {
-                       showBubble = true
-                    }
-                )
-            }
+            Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    HomeSelectorBarDropdown(
+                        selectedHome = selectedHome,
+                        homes = homes,
+                        onHomeSelected = {
+                            sharedHomeViewModel.selectHome(it)
+                            showBubble = false   // skjuler bobla når et hjem er valgt
+                        },
+                        onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
+                        showSnackBar = {
+                            showBubble = true
+                        },
+                        modifier = Modifier.weight(0.8f)
+
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    // Innstillinger-ikon
+                    SettingsIcon(
+                        onClick = { showSettingsDialog = true }
+                    )
+                }
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1.9f)
-                    .background(OrangeLight)
-
+                    //.background(UserScreen)
             ) {
                 SolarImage(
                     modifier = Modifier
@@ -156,6 +168,14 @@ fun UserProfileScreen(
 
             if (showInfoPopup) {
                 InfoPopup(onDismiss = { userViewModel.toggleInfoPopup() })
+            }
+
+
+            if (showSettingsDialog) {
+                SettingsPopup(
+                    onDismiss = { showSettingsDialog = false },
+                    onSave    = { /* lagre … */ showSettingsDialog = false }
+                )
             }
 
         }

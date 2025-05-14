@@ -61,7 +61,7 @@ fun ProfitabilityScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = evenLighter)
+            .background(color = EvenLighter)
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
