@@ -17,11 +17,10 @@ import no.uio.ifi.in2000.team39.ui.userprofile.components.InfoBox
 import no.uio.ifi.in2000.team39.ui.userprofile.components.InfoPopup
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
+import androidx.compose.material3.*
 import androidx.compose.ui.layout.ContentScale
 import no.uio.ifi.in2000.team39.R
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
-import no.uio.ifi.in2000.team39.ui.theme.OrangeLight
-import no.uio.ifi.in2000.team39.ui.theme.UserScreen
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SolarImage
 import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedCat
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SettingsIcon
@@ -173,8 +172,16 @@ fun UserProfileScreen(
 
             if (showSettingsDialog) {
                 SettingsPopup(
-                    onDismiss = { showSettingsDialog = false },
-                    onSave    = { /* lagre … */ showSettingsDialog = false }
+                    homes = homes,
+                    selectedHome = selectedHome,
+                    onHomeSelected = { sharedHomeViewModel.selectHome(it) },
+                    onDeleteHome   = { sharedHomeViewModel.deleteHome(it) },
+                    onDismiss      = { showSettingsDialog = false },
+                    onSave         = { showSettingsDialog = false },
+                    onResetAppData = {
+                        // f.eks. sharedHomeViewModel.clearAllData()
+                        showSettingsDialog = false
+                    }
                 )
             }
 
@@ -182,3 +189,5 @@ fun UserProfileScreen(
 
     }
 }
+
+
