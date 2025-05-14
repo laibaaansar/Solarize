@@ -10,20 +10,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import no.uio.ifi.in2000.team39.ui.userprofile.components.InfoSection
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import no.uio.ifi.in2000.team39.ui.theme.EvenLighter
+import androidx.compose.material3.HorizontalDivider
 
 @Composable
 fun InfoPopup(onDismiss: () -> Unit) {
@@ -41,20 +42,23 @@ fun InfoPopup(onDismiss: () -> Unit) {
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.surface,
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
-                            )
-                        )
-                    )
+                    .background(color = EvenLighter)
                     .padding(20.dp)
             ) {
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Lukk informasjon",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
                 Text(
-                    text = "Alt du trenger å vite om solcellepaneler",
+                    text = "Lær mer om solcellepaneler",
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.outline
                 )
 
                 Spacer(Modifier.height(20.dp))
@@ -68,6 +72,14 @@ fun InfoPopup(onDismiss: () -> Unit) {
                     )
                 )
 
+                HorizontalDivider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp),
+                    thickness = 2.dp,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+
                 InfoSection(
                     title = "Økonomi og støtteordninger",
                     emoji = "",
@@ -77,6 +89,14 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         "Ekstra støtte mulig for batteri og energilagring, dersom du også ønsker å lagre strømmen du produserer.",
                         "Les mer på enova.no for oppdatert informasjon."
                     )
+                )
+
+                HorizontalDivider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp),
+                    thickness = 2.dp,
+                    color = MaterialTheme.colorScheme.secondary
                 )
 
                 InfoSection(
@@ -89,6 +109,14 @@ fun InfoPopup(onDismiss: () -> Unit) {
                     )
                 )
 
+                HorizontalDivider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp),
+                    thickness = 2.dp,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+
                 InfoSection(
                     title = "Hva appen hjelper deg med",
                     emoji = "",
@@ -99,6 +127,14 @@ fun InfoPopup(onDismiss: () -> Unit) {
                     )
                 )
 
+                HorizontalDivider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp),
+                    thickness = 2.dp,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+
                 InfoSection(
                     title = "Forskjellige typene solceller",
                     emoji = "",
@@ -107,6 +143,14 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         "Tynnfilmssolceller (amorfe): Veldig fleksible og lette. Lavere effektivitet, men kan være nyttige på buede eller spesielle overflater. ",
                         "Polykrystallinske solceller: Litt lavere effekt, men ofte billigere. De har en blålig farge og passer best der det er god plass på taket.",
                     )
+                )
+
+                HorizontalDivider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp),
+                    thickness = 2.dp,
+                    color = MaterialTheme.colorScheme.secondary
                 )
 
                 InfoSection(
@@ -121,6 +165,14 @@ fun InfoPopup(onDismiss: () -> Unit) {
                     )
                 )
 
+                HorizontalDivider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp),
+                    thickness = 2.dp,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+
                 InfoSection(
                     title = "Navigering i appen",
                     emoji = "",
@@ -131,6 +183,16 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         "Gå til Innstillinger for å aktivere mørk modus, lese personvernpolicy eller tilbakestille appdata."
                     )
                 )
+
+                HorizontalDivider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp),
+                    thickness = 2.dp,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+
+
                 InfoSection(
                     title = "Ofte stilte spørsmål",
                     emoji = "",
@@ -145,18 +207,6 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         "Hva skjer når jeg ikke er hjemme?\n– Strømmen du ikke bruker, sendes til nettet automatisk – du taper ikke produksjon."
                     )
                 )
-
-
-
-
-                Spacer(Modifier.height(24.dp))
-
-                Button(
-                    onClick = onDismiss,
-                    modifier = Modifier.align(Alignment.End)
-                ) {
-                    Text("Lukk")
-                }
             }
         }
     }
