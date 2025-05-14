@@ -65,7 +65,7 @@ fun UserProfileScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+               // .verticalScroll(rememberScrollState())
                 .padding(top = 32.dp)
         ) {
             // 1. Dropdown-seksjon

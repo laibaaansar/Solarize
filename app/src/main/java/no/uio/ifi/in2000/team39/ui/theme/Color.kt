@@ -8,9 +8,10 @@ val Pink80 = Color(0xFFEFB8C8)
 
 //farger for appen:
 val SurfaceBlackThemeDarkOrange = Color(0xFF211818)
-val OrangePrimary = Color(0xffff5500)
-val OrangeLight = Color(0xFFFDECC6)
-val OrangeDark = Color(0xFFB76C31)
+val OrangePrimary = Color(0xFFEAB45E) // Hovedoransje
+val OrangeLight = Color(0xFFFAD78A) // Lys bakgrunn
+val Lighter = Color(0xA4F5DFCE)
+val EvenLighter = Color(0xD5FAF1E3)
 val BrownText = Color(0xFF150000)
 val White = Color(0xFFFFFFFF)
 val Brown = Color(0xFF73412D)
