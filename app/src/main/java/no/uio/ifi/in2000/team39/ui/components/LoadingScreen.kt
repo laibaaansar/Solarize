@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import no.uio.ifi.in2000.team39.R // husk riktig import for ditt prosjekt
+import no.uio.ifi.in2000.team39.R
 
 @Composable
 fun LoadingScreen() {
@@ -24,16 +24,16 @@ fun LoadingScreen() {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
-                painter = painterResource(id = R.drawable.solarhouse), // ditt hus-ikon
+                painter = painterResource(id = R.drawable.logoimage), // ditt hus-ikon
                 contentDescription = "Hus ikon",
                 modifier = Modifier
                     .size(100.dp)
                     .padding(bottom = 16.dp),
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimary)
             )
 
             CircularProgressIndicator(
-                color = MaterialTheme.colorScheme.tertiary
+                color = MaterialTheme.colorScheme.onPrimary
             )
         }
     }

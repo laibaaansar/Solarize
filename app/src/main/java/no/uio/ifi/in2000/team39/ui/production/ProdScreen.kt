@@ -1,27 +1,46 @@
 package no.uio.ifi.in2000.team39.ui.production
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.patrykandpatrick.vico.compose.cartesian.rememberVicoZoomState
+import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.R
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
-import no.uio.ifi.in2000.team39.ui.production.components.ProfitSummaryCard
 import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBarDropdown
 import no.uio.ifi.in2000.team39.ui.production.components.GraphPreviewCard
+import no.uio.ifi.in2000.team39.ui.production.components.ProgressIndicator
+import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
+import no.uio.ifi.in2000.team39.ui.production.components.*
 import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFactCardDeck
+import no.uio.ifi.in2000.team39.ui.production.model.MonthNames
+import no.uio.ifi.in2000.team39.ui.production.model.MonthlyData
+import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingGraph
+import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingLineGraph
+import java.time.LocalDate
+import kotlin.math.ceil
 
 
 @Composable
@@ -30,11 +49,24 @@ fun ProdScreen(
     sharedHomeViewModel: SharedHomeViewModel = hiltViewModel(),
     navController: NavController
 ) {
-    val monthlyData by viewModel.monthlyCostData.collectAsState()
+    val monthlyData by viewModel.monthlyProductionData.collectAsState()
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
     val homes by sharedHomeViewModel.homes.collectAsState()
+    val selectedDataSource by viewModel.selectedDataSource.collectAsState()
+    val investment by viewModel.investment.collectAsState()
+
+    val yearlySavings = monthlyData.sumOf { it.costEquivalent ?: 0.0 }
+    val payBackYears =
+        if (yearlySavings > 0) ceil(investment.toDouble() / yearlySavings).toInt() else 0
 
     val scrollState = rememberScrollState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+    // val avgPrice = monthlyData.map { it.avgPrice }.takeIf { it.isNotEmpty() }?.average()
+    var showInfo by remember { mutableStateOf(false) }
+
+    val month = getMonthValue()
+
 
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
@@ -44,92 +76,383 @@ fun ProdScreen(
         selectedHome?.let { viewModel.loadDataForHome(it) } ?: viewModel.resetData()
     }
 
-    // Layout med bakgrunn + scrollbart innhold over
     Box(modifier = Modifier.fillMaxSize()) {
 
-        // Scrollbart bilde i bunn
+        // Bakgrunnsbilde
         Column(modifier = Modifier.verticalScroll(scrollState)) {
             Image(
                 painter = painterResource(id = R.drawable.background_house),
                 contentDescription = "Bakgrunnsbilde",
-                contentScale = ContentScale.None, // <- viktig for original visning
+                contentScale = ContentScale.None,
                 modifier = Modifier.wrapContentSize()
             )
         }
-
-        // Innhold over bildet, som følger samme scroll
         Column(
-            modifier = Modifier
-                .verticalScroll(scrollState)
+            modifier = Modifier.verticalScroll(scrollState)
                 .fillMaxSize()
-                .padding(horizontal = 16.dp)
         ) {
-            Spacer(modifier = Modifier.height(32.dp))
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 10.dp)
+            ) {
+                Spacer(modifier = Modifier.height(32.dp))
 
-            HomeSelectorBarDropdown(
-                selectedHome = selectedHome,
-                homes = homes,
-                onHomeSelected = { sharedHomeViewModel.selectHome(it) },
-                onAddHome = {},
-                onDeleteHome = { sharedHomeViewModel.deleteHome(it) }
-            )
+                HomeSelectorBarDropdown(
+                    selectedHome = selectedHome,
+                    homes = homes,
+                    onHomeSelected = { sharedHomeViewModel.selectHome(it) },
+                    onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
+                    showSnackBar = {
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar("Legg til bolig via kartskjermen")
+                        }
+                    }
+                )
 
-            Spacer(modifier = Modifier.height(240.dp))
+                Spacer(modifier = Modifier.height(240.dp))
 
-            GraphPreviewCard {
-                navController.navigate("savingGraphDetails")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "PVGIS",
+                        modifier = Modifier.padding(5.dp)
+                            .clickable { viewModel.setSelectedDataSource(DataSource.PVGIS) },
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Switch(
+                        checked = selectedDataSource == DataSource.FROST,
+                        onCheckedChange = { viewModel.setSelectedDataSource(if (it) DataSource.FROST else DataSource.PVGIS) }
+                    )
+                    Text(
+                        "FROST",
+                        modifier = Modifier.padding(5.dp)
+                            .clickable { viewModel.setSelectedDataSource(DataSource.FROST) },
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(horizontalAlignment = Alignment.Start) {
+                        GraphPreviewCard(
+                            title = getCurrentMonthMonthlySavedData(monthlyData),
+                            subTitle = "Spares i ${MonthNames.getName(month)}",
+                            modifier = Modifier.fillMaxWidth(),
+                            graphContent = {
+                                if (monthlyData.isNotEmpty()) {
+                                    SavingGraph(
+                                        monthlyCostData = monthlyData,
+                                        showAxis = false,
+                                        columnThickness = 4.dp,
+                                        zoomState = rememberVicoZoomState(zoomEnabled = false)
+                                    )
+                                } else {
+                                    Text(
+                                        "Laster graf...",
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            },
+                            onClick = {
+                                viewModel.onGraphPreviewClicked(
+                                    GraphType.COLUMN,
+                                    navController
+                                )
+                            }
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        GraphPreviewCard(
+                            title = getCurrentMonthKwhData(monthlyData),
+                            subTitle = "Produseres i ${MonthNames.getName(month)}",
+                            graphContent = {
+                                if (monthlyData.isNotEmpty()) {
+                                    SavingLineGraph(
+                                        monthlyCostData = monthlyData,
+                                        showAxis = false,
+                                        pointSpacing = 4.dp,
+                                        zoomState = rememberVicoZoomState(zoomEnabled = false)
+                                    )
+                                } else {
+                                    Text(
+                                        "Laster graf...",
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            },
+                            onClick = {
+                                viewModel.onGraphPreviewClicked(
+                                    GraphType.LINE,
+                                    navController
+                                )
+                            }
+                        )
+
+                    }
+                }
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Row {
+                    if (monthlyData.isNotEmpty()) {
+                        val monthlySumProduction = monthlyData.sumOf { it.energyProduced }
+                        val percentage = monthlyData.take(month).sumOf { it.energyProduced }
+                            .toFloat() * 100 / monthlySumProduction.toFloat()
+                        SmallStatCard(
+                            title = "Årlig produksjon",
+                            value = "%.2f kWh".format(monthlySumProduction),
+                            infoTitle = "Hva er den årlige produksjonen?",
+                            infoMessage = "Så mye kan du forvente å produsere hvert år. Etter at ${
+                                MonthNames.getName(
+                                    month
+                                )
+                            } måned er over, er omtrent ${"%.1f".format(percentage)}% av det totale årlige produksjonen blitt produsert.",
+                            modifier = Modifier.fillMaxWidth(),
+                            extraContent = {
+                                Spacer(modifier = Modifier.height(5.dp))
+                                ProgressIndicator(
+                                    percentage = percentage,
+                                    strokeWidth = 10f,
+                                    modifier = Modifier.width(100.dp).height(80.dp)
+                                )
+                            }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row {
+                    if (monthlyData.isNotEmpty()) {
+                        val monthlySum = monthlyData.sumOf { it.costEquivalent ?: 0.0 }
+                        val percentage = monthlyData.take(month).sumOf { it.costEquivalent ?: 0.0 }
+                            .toFloat() * 100 / monthlySum.toFloat()
+                        SmallStatCard(
+                            title = "Årlig besperalse",
+                            value = "%.2f kr".format(monthlySum),
+                            infoTitle = "Hva er den årlige besperalsen?",
+                            infoMessage = "Så mye kan du forvente å spare hvert år. Etter at ${
+                                MonthNames.getName(
+                                    month
+                                )
+                            } måned er over, er omtrent ${"%.1f".format(percentage)}% av det totale årlige beløpet inntjent.",
+                            modifier = Modifier.fillMaxWidth(),
+                            extraContent = {
+                                Spacer(modifier = Modifier.height(5.dp))
+                                ProgressIndicator(
+                                    percentage = percentage,
+                                    strokeWidth = 10f,
+                                    indicatorColor = Color.Green,
+                                    modifier = Modifier.width(100.dp).height(80.dp)
+                                )
+                            }
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row {
+                    if (monthlyData.isNotEmpty()) {
+                        val monthlySum = monthlyData.sumOf { it.energyProduced }
+                        val co2 = calculateCO2(monthlySum, 0.273)
+                        val percentage = co2.toFloat() * 100 / 6000
+                        SmallStatCard(
+                            title = "Indirekte CO2 besperalse",
+                            value = "%.2f kg CO2".format(co2),
+                            infoTitle = "CO2 besparelse?",
+                            infoMessage = "JA! I Europa ligger gjennomsnittet på 273 gram CO2-ekvivalenter per kWh for utslipp. Du kan derfor spare Europa for flere kg med utslipp. I tillegg kan du synke ditt årlige utslipp med ${
+                                "%.1f".format(
+                                    percentage
+                                )
+                            }%! En gjennomsnittlig nordmann slipper ut 6 tonn. ",
+                            modifier = Modifier.fillMaxWidth(),
+                            extraContent = {
+                                Spacer(modifier = Modifier.height(5.dp))
+                                ProgressIndicator(
+                                    percentage = percentage,
+                                    strokeWidth = 10f,
+                                    indicatorColor = Color.Red,
+                                    modifier = Modifier.width(100.dp).height(80.dp)
+                                )
+                            }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    if (monthlyData.isNotEmpty()) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    "Estimert tilbakebetalingstid",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    "$payBackYears år",
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceAround,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    IconButton(
+                                        onClick = { viewModel.decreaseInvestment() },
+                                        enabled = investment > 10000
+                                    ) {
+                                        Icon(
+                                            Icons.AutoMirrored.Filled.ArrowBack,
+                                            contentDescription = "Reduser investering"
+                                        )
+                                    }
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(
+                                            "Investering",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            "$investment kr",
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = { viewModel.increaseInvestment() },
+                                        enabled = investment < 500000
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.Add,
+                                            contentDescription = "Øk investering"
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    "Årlig besparelse: %.0f kr".format(yearlySavings),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+                }
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text("Energioversikt", style = MaterialTheme.typography.titleLarge)
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            val yearlySavings = monthlyData.sumOf { it.costEquivalent }
-            val avgPrice = monthlyData.map { it.avgPrice }.takeIf { it.isNotEmpty() }?.average()
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-
+                horizontalArrangement = Arrangement.Center
             ) {
-                SmallStatCard(
-                    "Snittpris",
-                    avgPrice?.let { "%.2f kr/kWh".format(it) } ?: "Laster…",
-                    modifier = Modifier.weight(1f))
-                SmallStatCard(
-                    "Årlig besparelse",
-                    "%.0f kr".format(yearlySavings),
-                    modifier = Modifier.weight(1f)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+            ) {
+                FunFactCardDeck(
+                    viewModel = viewModel,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
+        }
 
-            Spacer(modifier = Modifier.height(16.dp))
+           // val yearlySavings = monthlyData.sumOf { it.costEquivalent }
+           // val avgPrice = monthlyData.map { it.avgPrice }.takeIf { it.isNotEmpty() }?.average()
 
-                Column(  modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp)
-                ){ // evt. match kortpadding) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                Spacer(modifier = Modifier.height(16.dp))
 
-                    FunFactCardDeck(viewModel)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
 
-                        Text(
-                            "Dataene er hentet fra: kilde",
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(bottom = 16.dp) // gir lik spacing
-                        )
-                        ProfitSummaryCard(
-                            navController = navController,
-                            savedAmount = yearlySavings
-                        )
+                ) {
 
+                    ProfitSummaryCard(
+                        navController = navController,
+                        savedAmount = yearlySavings
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+                    )
+                    {
+                        Row(modifier = Modifier.padding(16.dp)) {
+                            Text("Dataene er hentet fra: PVGIS, FROST og HvaKosterStrømmen",
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(bottom = 16.dp),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                 }
-
-
-                }
-
-
             }
         }
+        // Snackbar alltid synlig nederst på skjermen
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 12.dp)
+        )
+    }
+    }
+
+
+fun getCurrentMonthMonthlySavedData(monthlyData: List<MonthlyData>) : String {
+    if (monthlyData.isEmpty()) return "Data ikke tilgjengelig"
+    val currentMonthValue = getMonthValue()
+
+    val currentMonthData = monthlyData.find {
+        it.month == currentMonthValue
+    }
+
+    return if (currentMonthData != null) {
+        "${"%.2f".format(currentMonthData.costEquivalent)} kr"
+    } else {
+        "Data ikke tilgjengelig"
+    }
+}
+
+fun getCurrentMonthKwhData(monthlyData: List<MonthlyData>) : String {
+    if (monthlyData.isEmpty()) return "Data ikke tilgjengelig"
+    val currentMonthValue = getMonthValue()
+
+    val currentMonthData = monthlyData.find {
+        it.month == currentMonthValue
+    }
+
+    return if (currentMonthData != null) {
+        "${"%.2f".format(currentMonthData.energyProduced)} kWh"
+    } else {
+        "Data ikke tilgjengelig"
+    }
+}
+fun getMonthValue(): Int = LocalDate.now().month.value
+
+fun calculateCO2(kwh: Double, CO2PerKwh:Double) = kwh * CO2PerKwh
+
 

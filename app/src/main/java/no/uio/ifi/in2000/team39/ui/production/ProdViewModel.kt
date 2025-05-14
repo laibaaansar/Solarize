@@ -10,12 +10,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFact
-import no.uio.ifi.in2000.team39.ui.production.model.MonthlyCostData
 import javax.inject.Inject
 import androidx.lifecycle.AndroidViewModel
+import androidx.navigation.NavController
 import kotlinx.coroutines.flow.asStateFlow
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.DatabaseRepository
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
+import no.uio.ifi.in2000.team39.ui.production.model.MonthlyData
+import no.uio.ifi.in2000.team39.ui.production.model.MonthlyFrostData
+import no.uio.ifi.in2000.team39.ui.production.model.MonthlyPvgisData
+import no.uio.ifi.in2000.team39.ui.production.model.Season
+import no.uio.ifi.in2000.team39.ui.production.model.SeasonalData
+import no.uio.ifi.in2000.team39.ui.production.model.getSeasonForMonth
 
 @HiltViewModel
 class ProdscreenViewModel @Inject constructor(
@@ -27,58 +33,163 @@ class ProdscreenViewModel @Inject constructor(
     private val _funFacts = MutableStateFlow<List<FunFact>>(emptyList())
     val funFacts: StateFlow<List<FunFact>> = _funFacts
 
-    private val _monthlyCostData = MutableStateFlow<List<MonthlyCostData>>(emptyList())
-    val monthlyCostData: StateFlow<List<MonthlyCostData>> = _monthlyCostData
+    private val _monthlyProductionData = MutableStateFlow<List<MonthlyData>>(emptyList())
+    val monthlyProductionData: StateFlow<List<MonthlyData>> = _monthlyProductionData
+
+    private val _seasonalData = MutableStateFlow<List<SeasonalData>>(emptyList())
+    val seasonalData: StateFlow<List<SeasonalData>> = _seasonalData
+
+    private val _selectedDataSource = MutableStateFlow(DataSource.PVGIS) // Default til PVGIS
+    val selectedDataSource: StateFlow<DataSource> = _selectedDataSource.asStateFlow()
+
+    private var cachedPvgisSeasonalData: List<SeasonalData> = emptyList()
+    private var cachedFrostSeasonalData: List<SeasonalData> = emptyList()
 
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     val sendsBack = MutableStateFlow(false)
-    fun toggleSendBack(value: Boolean) {
-        sendsBack.value = value
+
+
+    private val _selectedGraphType = MutableStateFlow(GraphType.COLUMN)
+    val selectedGraphType: StateFlow<GraphType> = _selectedGraphType.asStateFlow()
+
+    private val _investment = MutableStateFlow(100000)
+    val investment: StateFlow<Int> = _investment.asStateFlow()
+
+    fun increaseInvestment() {
+        _investment.value = (_investment.value + 10000).coerceAtMost(500000)
+    }
+
+    fun decreaseInvestment() {
+        _investment.value = (_investment.value - 10000).coerceAtLeast(10000)
     }
 
 
+    fun setSelectedGraphType(type: GraphType) {
+        _selectedGraphType.value = type
+    }
+
+    fun onGraphPreviewClicked(graphType: GraphType, navController: NavController) {
+        setSelectedGraphType(graphType)
+        navController.navigate("savingGraphDetails")
+    }
+
+    fun toggleSendBack(value: Boolean) {
+        sendsBack.value = value
+    }
+    fun setSelectedDataSource(dataSource: DataSource) {
+        _selectedDataSource.value = dataSource
+        _seasonalData.value = when (dataSource) {
+            DataSource.PVGIS -> cachedPvgisSeasonalData
+            DataSource.FROST -> cachedFrostSeasonalData
+        }
+        _monthlyProductionData.value = when (dataSource) {
+            DataSource.PVGIS -> cachedPvgisSeasonalData.flatMap { it.monthlyData }.sortedBy { it.month }
+            DataSource.FROST -> cachedFrostSeasonalData.flatMap { it.monthlyData }.sortedBy { it.month }
+        }
+    }
 
     fun loadDataForHome(home: Home) {
         viewModelScope.launch {
             _isLoading.value = true
             try {
-
-                // Hent månedlig PVGIS-data fra databasen
                 val pvgisMonthlyDataEntities = databaseRepository.getAllMonthlyPVGISDataFromHomeID(home.id)
-
-                // Hent månedlig strømprisdata fra databasen, endre etterhvert år
+                val frostMonthlyDataEntities = databaseRepository.getAllMonthlyFrostDataFromHomeID(home.id)
                 val hksMonthlyDataEntities = databaseRepository.getAllMonthlyHKSData(home.priceArea, 2023)
+                val frostYealyEntity = databaseRepository.getFrostData(home.id)
 
-                // Kombiner dataene for å lage MonthlyCostData
-                val combinedData = pvgisMonthlyDataEntities.map { pvgisData ->
-                    val month = pvgisData.month
-                    val energyProduced = pvgisData.monthlyProduction
-                    val avgPriceEntity = hksMonthlyDataEntities.find { it.month == month }
-                    val avgPrice = avgPriceEntity?.averagePrice ?: 0.0
-                    val costEquivalent = energyProduced * avgPrice
+                val pvgisData = pvgisMonthlyDataEntities.map { pvgisData ->
+                    val avgPriceEntity = hksMonthlyDataEntities.find { it.month == pvgisData.month }
+                    MonthlyPvgisData(
+                        month = pvgisData.month,
+                        energyProduced = pvgisData.monthlyProduction,
+                        costEquivalent = (pvgisData.monthlyProduction * (avgPriceEntity?.averagePrice ?: 0.0)),
+                        avgPrice = avgPriceEntity?.averagePrice
 
-                    MonthlyCostData(
-                        month = month,
-                        energyProduced = energyProduced,
-                        avgPrice = avgPrice,
-                        costEquivalent = costEquivalent
                     )
+                }.sortedBy { it.month }
+
+                val frostData = frostMonthlyDataEntities.map { frostData ->
+                    val avgPriceEntity = hksMonthlyDataEntities.find { it.month == frostData.month}
+                    MonthlyFrostData(
+                        month = frostData.month,
+                        energyProduced = frostData.monthlyProduction,
+                        costEquivalent = (frostData.monthlyProduction * (avgPriceEntity?.averagePrice ?: 0.0)),
+                        avgPrice = avgPriceEntity?.averagePrice,
+                        avgTemperature = frostYealyEntity?.avgTemperature,
+                        avgSnowCoverage = frostYealyEntity?.avgSnowCoverage,
+                        avgCloudCoverage = frostYealyEntity?.avgCloudCoverage
+
+                    )
+                }.sortedBy { it.month }
+
+                _monthlyProductionData.value = when (_selectedDataSource.value) {
+                    DataSource.PVGIS -> pvgisData
+                    DataSource.FROST -> frostData
                 }
-                _monthlyCostData.value = combinedData
+
+                calculateSeasonalProduction(pvgisData) { cachedPvgisSeasonalData = it }
+                calculateSeasonalProduction(frostData) { cachedFrostSeasonalData = it }
+
+                if (_selectedDataSource.value == DataSource.PVGIS) {
+                    _monthlyProductionData.value = pvgisData
+                    _seasonalData.value = cachedPvgisSeasonalData
+                } else {
+                    _monthlyProductionData.value = frostData
+                    _seasonalData.value = cachedFrostSeasonalData
+                }
+
             } catch (e: Exception) {
                 Log.e("ProdscreenViewModel", "Feil ved henting av data fra database: ${e.message}")
-                _monthlyCostData.value = emptyList()
-            }
-            finally{
+                _monthlyProductionData.value = emptyList()
+                cachedFrostSeasonalData = emptyList()
+                cachedPvgisSeasonalData = emptyList()
+                _seasonalData.value = emptyList()
+            } finally {
                 _isLoading.value = false
             }
         }
     }
 
+    private fun calculateSeasonalProduction(
+        monthlyData: List<MonthlyData>,
+        onSeasonalDataCalculated: (List<SeasonalData>) -> Unit
+    ) {
+        val groupedData = monthlyData.groupBy { getSeasonForMonth(it.month) }
+        val totalYearlyProduction = monthlyData.sumOf { it.energyProduced }
+        val totalYearlySavings = monthlyData.sumOf { it.costEquivalent ?: 0.0 }
+
+       val calculatedSeasonalData = groupedData.map { (season, monthlyList) ->
+            val seasonTotalEnergy = monthlyList.sumOf { it.energyProduced }
+            val seasonTotalSavings = monthlyList.sumOf { it.costEquivalent ?: 0.0 }
+            val percentageProduction = if (totalYearlyProduction > 0) (seasonTotalEnergy / totalYearlyProduction) * 100 else 0.0
+            val percentageSavings = if (totalYearlySavings > 0) (seasonTotalSavings / totalYearlySavings) * 100 else 0.0
+
+            SeasonalData(
+                season = season,
+                totalProduction = seasonTotalEnergy,
+                totalSavings = seasonTotalSavings,
+                monthlyData = monthlyList,
+                percentageOfYearlyProduction = percentageProduction,
+                percentageOfYearlySavings = percentageSavings
+            )
+        }.sortedBy {
+            when (it.season) {
+                Season.WINTER -> 0
+                Season.SPRING -> 1
+                Season.SUMMER -> 2
+                Season.AUTUMN -> 3
+            }
+        }
+        onSeasonalDataCalculated(calculatedSeasonalData)
+    }
+
     fun resetData() {
-        _monthlyCostData.value = emptyList()
+        _monthlyProductionData.value = emptyList()
+        cachedFrostSeasonalData = emptyList()
+        cachedPvgisSeasonalData = emptyList()
+        _seasonalData.value = emptyList()
     }
 
     init {
@@ -96,4 +207,13 @@ class ProdscreenViewModel @Inject constructor(
         _funFacts.value = funFactsList
         return funFactsList
     }
+}
+enum class GraphType {
+    COLUMN,
+    LINE
+}
+
+enum class DataSource {
+    PVGIS,
+    FROST
 }

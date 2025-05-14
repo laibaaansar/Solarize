@@ -7,10 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.R
@@ -20,7 +17,6 @@ import kotlin.math.roundToInt
 fun AnimatedCat(
     modifier: Modifier = Modifier
 ) {
-    val density = LocalDensity.current
     val offsetY = remember { Animatable(300f) } // Starter under skjermen
     val scale = remember { Animatable(0.8f) }
 
@@ -30,14 +26,14 @@ fun AnimatedCat(
                 targetValue = 0f,
                 animationSpec = spring(
                     dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessLow
+                    stiffness = Spring.StiffnessVeryLow
                 )
             )
         }
         launch {
             scale.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 800, easing = EaseOutCubic)
+                animationSpec = tween(durationMillis = 5000, easing = EaseOutCubic)
             )
         }
     }

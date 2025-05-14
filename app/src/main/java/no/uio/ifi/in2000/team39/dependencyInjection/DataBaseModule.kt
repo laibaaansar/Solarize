@@ -1,7 +1,6 @@
 package no.uio.ifi.in2000.team39.dependencyInjection
 
 import android.content.Context
-import androidx.room.Room
 import androidx.room.Room.databaseBuilder
 import dagger.Module
 import dagger.Provides

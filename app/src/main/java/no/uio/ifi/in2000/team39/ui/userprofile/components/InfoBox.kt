@@ -15,6 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
+import no.uio.ifi.in2000.team39.R
 
 
 @Composable
@@ -29,16 +37,37 @@ fun InfoBox(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onTertiary)
+    ) { Row(
+        modifier = Modifier
+            .padding(16.dp)
+            .fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+        ) {
             Text(
                 text = "Om Solcellepaneler",
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
-            Text("Lær mer om hvordan solceller fungerer, støtteordninger og installasjon:", color = MaterialTheme.colorScheme.onBackground)
+            Text(
+                text = "Lær mer om hvordan solceller fungerer, støtteordninger og installasjon:",
+                color = MaterialTheme.colorScheme.onBackground,
+            )
         }
+
+        // Ikonet til høyre
+        Spacer(modifier = Modifier.width(16.dp))
+        Image(
+            painter = painterResource(id = R.drawable.solarpanel_icon),
+            contentDescription = "Solcellepanel ikon",
+            modifier = Modifier
+                .size(130.dp)
+        )
+    }
     }
 }

@@ -12,8 +12,8 @@ interface FrostDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFrostData(frostData: FrostDataEntity) : Long
 
-    @Query("SELECT * FROM frost_data_table WHERE latitude = :lat AND longitude = :lon")
-    suspend fun getFrostData(lat: Double, lon: Double): FrostDataEntity?
+    @Query("SELECT * FROM frost_data_table  WHERE homeId = :homeId")
+    suspend fun getFrostData(homeId: Int): FrostDataEntity?
 
     // Frost (Månedlig)
     @Insert(onConflict = OnConflictStrategy.REPLACE)
