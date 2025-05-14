@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 import no.uio.ifi.in2000.team39.ui.theme.BrownText
 import no.uio.ifi.in2000.team39.ui.theme.OrangeLight
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SolarImage
@@ -42,9 +43,17 @@ fun UserProfileScreen(
     val homes by sharedHomeViewModel.homes.collectAsState()
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
     val showInfoPopup by userViewModel.isInfoPopupVisible.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
-    val coroutineScope = rememberCoroutineScope()
     var showBubble by remember { mutableStateOf(false) }
+
+    val homeToShow = selectedHome ?: Home(
+        address      = "Ingen bolig valgt",
+        latitude     = 0.0,
+        longitude    = 0.0,
+        roofAreal    = 0.0,
+        roofAngle    = 0.0,
+        roofDirection= "-",
+        priceArea    = "NO1"
+    )
 
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
@@ -119,20 +128,18 @@ fun UserProfileScreen(
             }
 
             //addresscard
-            selectedHome?.let { home ->
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
                 ) {
                     AddressCard(
-                        home = home,
+                        home = homeToShow,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(250.dp)
                     )
                 }
-            }
 
             Box(
                 modifier = Modifier
