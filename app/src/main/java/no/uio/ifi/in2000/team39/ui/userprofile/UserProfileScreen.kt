@@ -44,7 +44,7 @@ fun UserProfileScreen(
     val showInfoPopup by userViewModel.isInfoPopupVisible.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
-
+    var showBubble by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
@@ -55,7 +55,7 @@ fun UserProfileScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(OrangeLight)
-                .verticalScroll(rememberScrollState()) // om du trenger scrolling
+                .verticalScroll(rememberScrollState())
         ) {
             // 1. Dropdown-seksjon
             Box(
@@ -67,12 +67,12 @@ fun UserProfileScreen(
                 HomeSelectorBarDropdown(
                     selectedHome = selectedHome,
                     homes = homes,
-                    onHomeSelected = { sharedHomeViewModel.selectHome(it) },
+                    onHomeSelected = { sharedHomeViewModel.selectHome(it)
+                        showBubble = false   // skjul bobla når et hjem er valgt
+                    },
                     onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
                     showSnackBar = {
-                        coroutineScope.launch {
-                            snackbarHostState.showSnackbar("Legg til bolig via kartskjermen")
-                        }
+                       showBubble = true
                     }
                 )
             }
@@ -80,21 +80,42 @@ fun UserProfileScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1.9f)
-                    .background(OrangeLight)   // <- her!
+                    .background(OrangeLight)
 
             ) {
                 SolarImage(
                     modifier = Modifier
-                        .fillMaxWidth(0.8f)       // 80% av skjermbredden
-                        .aspectRatio(1.9f)        // holder proporsjoner
-                        .align(Alignment.Center)   // senter horisontalt // fyller hele Box-en
+                        .fillMaxWidth(0.8f)   // 80% av skjermbredden
+                        .aspectRatio(1.9f)
+                        .align(Alignment.Center)
                 )
-                AnimatedCat(
+                // nederst-høyre blokk
+                Box(
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .offset(x = (-16).dp, y = (-16).dp)
-                        .size(100.dp)
-                )
+                        .fillMaxSize(),
+                    contentAlignment = Alignment.BottomEnd
+                ) {
+                    Row(
+                        verticalAlignment   = Alignment.Bottom,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (showBubble) {
+                            Image(
+                                painter           = painterResource(R.drawable.speech_bubble),
+                                contentDescription= null,
+                                modifier = Modifier
+                                    .size(width = 200.dp, height = 120.dp)
+                                    .offset(y = (-50).dp)
+
+                            )
+                        }
+                        AnimatedCat(
+                            modifier = Modifier
+                                .size(150.dp)
+                        )
+                    }
+
+                }
             }
 
             //addresscard
@@ -131,12 +152,6 @@ fun UserProfileScreen(
             }
 
         }
-        // viser melding om at du må legge til bolig
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 12.dp)
-        )
+
     }
 }
