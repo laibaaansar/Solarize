@@ -1,7 +1,6 @@
 package no.uio.ifi.in2000.team39.ui.userprofile.components
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.*
@@ -10,12 +9,11 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import no.uio.ifi.in2000.team39.R
-import androidx.compose.ui.draw.clip               // <— clip
 
 @Composable
 fun SolarImage(modifier: Modifier = Modifier) {
     Image(
-        painter = painterResource(id = R.drawable.solarpanelss),
+        painter = painterResource(id = R.drawable.solarpanels),
         contentDescription = "Solar panels image",
         contentScale = ContentScale.Crop,
         modifier = modifier
