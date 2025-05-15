@@ -157,18 +157,21 @@ fun SavingGraphDetailScreen(
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.Center
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    if (minPrice != null) {
-                                        SmallStatCard(
-                                            "Lavest besparelse i\n${MonthNames.getName(minPrice.month)}",
-                                            "%.1f kr".format(minPrice.costEquivalent),
-                                            infoTitle = "Hva betyr dette?",
-                                            infoMessage = "Dette er måneden med lavest besparelse. Det vil si at i løpet av ett år, sparer du minst i denne måneden.",
-                                            modifier = Modifier
-                                        )
-                                        Spacer(modifier = Modifier.width(16.dp))
+                                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+                                        if (minPrice != null) {
+                                            SmallStatCard(
+                                                "Lavest besparelse i\n${MonthNames.getName(minPrice.month)}",
+                                                "%.1f kr".format(minPrice.costEquivalent),
+                                                infoTitle = "Hva betyr dette?",
+                                                infoMessage = "Dette er måneden med lavest besparelse. Det vil si at i løpet av ett år, sparer du minst i denne måneden.",
+                                                modifier = Modifier
+                                            )
+                                            Spacer(modifier = Modifier.width(16.dp))
+                                        }
                                     }
+                                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                                     if (maxPrice != null) {
                                         SmallStatCard(
                                             "Størst besparelse i\n${MonthNames.getName(maxPrice.month)}",
@@ -178,6 +181,7 @@ fun SavingGraphDetailScreen(
                                             modifier = Modifier
                                         )
                                     }
+                                        }
                                 }
                             }
 
@@ -191,8 +195,9 @@ fun SavingGraphDetailScreen(
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.Center
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
+                                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
                                     if (minProduction != null) {
                                         SmallStatCard(
                                             "Lavest produksjon i\n${MonthNames.getName(minProduction.month)}",
@@ -203,16 +208,24 @@ fun SavingGraphDetailScreen(
                                         )
                                         Spacer(modifier = Modifier.width(16.dp))
                                     }
-                                    if (maxProduction != null) {
-                                        SmallStatCard(
-                                            "Størst produksjon i\n${MonthNames.getName(maxProduction.month)}",
-                                            "%.1f kWh".format(maxProduction.energyProduced),
-                                            infoTitle = "Hva betyr dette?",
-                                            infoMessage = "Dette er måneden med høyest produksjon. Det vil si at i løpet av ett år, produserer du mest i denne måneden.",
-                                            modifier = Modifier
-                                        )
+                                        }
+                                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                                        if (maxProduction != null) {
+                                            SmallStatCard(
+                                                "Størst produksjon i\n${
+                                                    MonthNames.getName(
+                                                        maxProduction.month
+                                                    )
+                                                }",
+                                                "%.1f kWh".format(maxProduction.energyProduced),
+                                                infoTitle = "Hva betyr dette?",
+                                                infoMessage = "Dette er måneden med høyest produksjon. Det vil si at i løpet av ett år, produserer du mest i denne måneden.",
+                                                modifier = Modifier
+                                            )
+                                        }
                                     }
                                 }
+
                             }
                         }
                     }
@@ -256,7 +269,6 @@ fun SavingGraphDetailScreen(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 ProgressIndicator(
                                     percentage = currentSeasonData.percentageOfYearlyProduction.toFloat(),
-
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(

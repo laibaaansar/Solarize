@@ -40,7 +40,6 @@ fun SmallStatCard(
 
     Card(
         modifier = modifier
-            .width(170.dp)
             .clickable { showInfo = true },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

@@ -3,8 +3,10 @@ package no.uio.ifi.in2000.team39.ui.production.funfactcards
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -19,15 +21,14 @@ fun FunFactCardDeck(viewModel: ProdscreenViewModel, modifier: Modifier){
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
 
     ) {
-
+        Spacer(modifier = Modifier.width(1.dp))
         funFacts.value.forEach {
             FunFactCard(title = it.title, fact = it.fact)
         }
-
+        Spacer(modifier = Modifier.width(1.dp))
     }
 }

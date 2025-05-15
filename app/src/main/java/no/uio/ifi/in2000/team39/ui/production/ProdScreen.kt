@@ -74,25 +74,32 @@ fun ProdScreen(
         selectedHome?.let { viewModel.loadDataForHome(it) } ?: viewModel.resetData()
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .background(MaterialTheme.colorScheme.background)) {
 
         // Bakgrunnsbilde
-        Column(modifier = Modifier.verticalScroll(scrollState).fillMaxSize()) {
+        Column(modifier = Modifier
+            .verticalScroll(scrollState)
+            .fillMaxSize()) {
             Spacer(modifier = Modifier.height(70.dp))
             Image(
                 painter = painterResource(id = R.drawable.background_house),
                 contentDescription = "Bakgrunnsbilde",
                 contentScale = ContentScale.FillWidth,
-                modifier = Modifier.wrapContentSize().fillMaxSize()
+                modifier = Modifier
+                    .wrapContentSize()
+                    .fillMaxSize()
             )
 
             Spacer(modifier = Modifier.height(1000.dp))
         }
         Column(
-            modifier = Modifier.verticalScroll(scrollState)
+            modifier = Modifier
+                .verticalScroll(scrollState)
                 .fillMaxSize(),
-
-        ) {
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
             Column(
                 modifier = Modifier
                     .padding(horizontal = 10.dp),
@@ -121,7 +128,8 @@ fun ProdScreen(
                 ) {
                     Text(
                         "PVGIS",
-                        modifier = Modifier.padding(5.dp)
+                        modifier = Modifier
+                            .padding(5.dp)
                             .clickable { viewModel.setSelectedDataSource(DataSource.PVGIS) },
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -131,7 +139,8 @@ fun ProdScreen(
                     )
                     Text(
                         "FROST",
-                        modifier = Modifier.padding(5.dp)
+                        modifier = Modifier
+                            .padding(5.dp)
                             .clickable { viewModel.setSelectedDataSource(DataSource.FROST) },
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -139,9 +148,9 @@ fun ProdScreen(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(horizontalAlignment = Alignment.Start) {
+                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
                         GraphPreviewCard(
                             title = getCurrentMonthMonthlySavedData(monthlyData),
                             subTitle = "Spares i ${MonthNames.getName(month)}",
@@ -169,7 +178,7 @@ fun ProdScreen(
                             }
                         )
                     }
-                    Column(horizontalAlignment = Alignment.End) {
+                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                         GraphPreviewCard(
                             title = getCurrentMonthKwhData(monthlyData),
                             subTitle = "Produseres i ${MonthNames.getName(month)}",
@@ -220,7 +229,9 @@ fun ProdScreen(
                                 ProgressIndicator(
                                     percentage = percentage,
                                     strokeWidth = 10f,
-                                    modifier = Modifier.width(100.dp).height(80.dp)
+                                    modifier = Modifier
+                                        .width(100.dp)
+                                        .height(80.dp)
                                 )
                             }
                         )
@@ -250,7 +261,9 @@ fun ProdScreen(
                                     percentage = percentage,
                                     strokeWidth = 10f,
                                     indicatorColor = Color.Green,
-                                    modifier = Modifier.width(100.dp).height(80.dp)
+                                    modifier = Modifier
+                                        .width(100.dp)
+                                        .height(80.dp)
                                 )
                             }
                         )
@@ -260,7 +273,7 @@ fun ProdScreen(
                     if (monthlyData.isNotEmpty()) {
                         val monthlySum = monthlyData.sumOf { it.energyProduced }
                         val co2 = calculateCO2(monthlySum, 0.273)
-                        val percentage = if (6000 > 0) {
+                        val percentage = if (co2 > 0.0) {
                             co2.toFloat() * 100 / 6000
                         } else 0f
                         SmallStatCard(
@@ -279,13 +292,36 @@ fun ProdScreen(
                                     percentage = percentage,
                                     strokeWidth = 10f,
                                     indicatorColor = Color.Red,
-                                    modifier = Modifier.width(100.dp).height(80.dp)
+                                    modifier = Modifier
+                                        .width(100.dp)
+                                        .height(80.dp)
                                 )
                             }
                         )
                     }
                 }
+            }
 
+            Row(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                ) {
+                    FunFactCardDeck(
+                        viewModel = viewModel,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -361,58 +397,24 @@ fun ProdScreen(
                     }
                 }
             }
+
+            // val yearlySavings = monthlyData.sumOf { it.costEquivalent }
+            // val avgPrice = monthlyData.map { it.avgPrice }.takeIf { it.isNotEmpty() }?.average()
+
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
-            ) {
-            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-            ) {
-                FunFactCardDeck(
-                    viewModel = viewModel,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        }
-
-           // val yearlySavings = monthlyData.sumOf { it.costEquivalent }
-           // val avgPrice = monthlyData.map { it.avgPrice }.takeIf { it.isNotEmpty() }?.average()
-
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                    .padding(horizontal = 10.dp),
                 horizontalArrangement = Arrangement.Center,
             ) {
-                Spacer(modifier = Modifier.height(16.dp))
+                ProfitSummaryCard(
+                    navController = navController,
+                    savedAmount = yearlySavings
+                )
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
 
-                ) {
-
-                    ProfitSummaryCard(
-                        navController = navController,
-                        savedAmount = yearlySavings
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
-                    )
-                    {
-                        Row(modifier = Modifier.padding(16.dp)) {
-                            Text("Dataene er hentet fra: PVGIS, FROST og HvaKosterStrømmen",
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(bottom = 16.dp),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
             }
+            Spacer(modifier = Modifier.height(5.dp))
         }
         // Snackbar alltid synlig nederst på skjermen
         SnackbarHost(
@@ -422,10 +424,10 @@ fun ProdScreen(
                 .padding(bottom = 12.dp)
         )
     }
-    }
+}
 
 
-fun getCurrentMonthMonthlySavedData(monthlyData: List<MonthlyData>) : String {
+fun getCurrentMonthMonthlySavedData(monthlyData: List<MonthlyData>): String {
     if (monthlyData.isEmpty()) return "Data ikke tilgjengelig"
     val currentMonthValue = getMonthValue()
 
@@ -440,7 +442,7 @@ fun getCurrentMonthMonthlySavedData(monthlyData: List<MonthlyData>) : String {
     }
 }
 
-fun getCurrentMonthKwhData(monthlyData: List<MonthlyData>) : String {
+fun getCurrentMonthKwhData(monthlyData: List<MonthlyData>): String {
     if (monthlyData.isEmpty()) return "Data ikke tilgjengelig"
     val currentMonthValue = getMonthValue()
 
@@ -454,8 +456,9 @@ fun getCurrentMonthKwhData(monthlyData: List<MonthlyData>) : String {
         "Data ikke tilgjengelig"
     }
 }
+
 fun getMonthValue(): Int = LocalDate.now().month.value
 
-fun calculateCO2(kwh: Double, CO2PerKwh:Double) = kwh * CO2PerKwh
+fun calculateCO2(kwh: Double, co2PerKwh: Double) = kwh * co2PerKwh
 
 

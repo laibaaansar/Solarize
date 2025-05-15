@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.sp
 fun FunFactCard(title: String, fact: String) {
     Card(
         modifier = Modifier
-            .padding(8.dp)
             .width(240.dp),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
