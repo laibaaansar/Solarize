@@ -200,8 +200,10 @@ fun ProdScreen(
                 Row {
                     if (monthlyData.isNotEmpty()) {
                         val monthlySumProduction = monthlyData.sumOf { it.energyProduced }
-                        val percentage = monthlyData.take(month).sumOf { it.energyProduced }
-                            .toFloat() * 100 / monthlySumProduction.toFloat()
+                        val percentage = if (monthlySumProduction > 0) {
+                            monthlyData.take(month).sumOf { it.energyProduced }
+                                .toFloat() * 100 / monthlySumProduction.toFloat()
+                        } else 0f
                         SmallStatCard(
                             title = "Årlig produksjon",
                             value = "%.2f kWh".format(monthlySumProduction),
@@ -229,8 +231,10 @@ fun ProdScreen(
                 Row {
                     if (monthlyData.isNotEmpty()) {
                         val monthlySum = monthlyData.sumOf { it.costEquivalent ?: 0.0 }
-                        val percentage = monthlyData.take(month).sumOf { it.costEquivalent ?: 0.0 }
-                            .toFloat() * 100 / monthlySum.toFloat()
+                        val percentage = if (monthlySum > 0) {
+                            monthlyData.take(month).sumOf { it.costEquivalent ?: 0.0 }
+                                .toFloat() * 100 / monthlySum.toFloat()
+                        } else 0f
                         SmallStatCard(
                             title = "Årlig besperalse",
                             value = "%.2f kr".format(monthlySum),
@@ -258,7 +262,9 @@ fun ProdScreen(
                     if (monthlyData.isNotEmpty()) {
                         val monthlySum = monthlyData.sumOf { it.energyProduced }
                         val co2 = calculateCO2(monthlySum, 0.273)
-                        val percentage = co2.toFloat() * 100 / 6000
+                        val percentage = if (6000 > 0) {
+                            co2.toFloat() * 100 / 6000
+                        } else 0f
                         SmallStatCard(
                             title = "Indirekte CO2 besperalse",
                             value = "%.2f kg CO2".format(co2),
