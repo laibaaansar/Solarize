@@ -33,6 +33,7 @@ fun HomeSelectorBarDropdown(
         Surface(
             color = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(12.dp),
+            shadowElevation = 8.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)

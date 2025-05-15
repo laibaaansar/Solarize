@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team39.ui.production
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
@@ -16,10 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
-import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -62,8 +62,6 @@ fun ProdScreen(
     val scrollState = rememberScrollState()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
-    // val avgPrice = monthlyData.map { it.avgPrice }.takeIf { it.isNotEmpty() }?.average()
-    var showInfo by remember { mutableStateOf(false) }
 
     val month = getMonthValue()
 
@@ -76,24 +74,29 @@ fun ProdScreen(
         selectedHome?.let { viewModel.loadDataForHome(it) } ?: viewModel.resetData()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
 
         // Bakgrunnsbilde
-        Column(modifier = Modifier.verticalScroll(scrollState)) {
+        Column(modifier = Modifier.verticalScroll(scrollState).fillMaxSize()) {
+            Spacer(modifier = Modifier.height(70.dp))
             Image(
                 painter = painterResource(id = R.drawable.background_house),
                 contentDescription = "Bakgrunnsbilde",
-                contentScale = ContentScale.None,
-                modifier = Modifier.wrapContentSize()
+                contentScale = ContentScale.FillWidth,
+                modifier = Modifier.wrapContentSize().fillMaxSize()
             )
+
+            Spacer(modifier = Modifier.height(1000.dp))
         }
         Column(
             modifier = Modifier.verticalScroll(scrollState)
-                .fillMaxSize()
+                .fillMaxSize(),
+
         ) {
             Column(
                 modifier = Modifier
-                    .padding(horizontal = 10.dp)
+                    .padding(horizontal = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 Spacer(modifier = Modifier.height(32.dp))
 
@@ -195,8 +198,6 @@ fun ProdScreen(
 
                     }
                 }
-                Spacer(modifier = Modifier.height(20.dp))
-
                 Row {
                     if (monthlyData.isNotEmpty()) {
                         val monthlySumProduction = monthlyData.sumOf { it.energyProduced }
@@ -223,8 +224,6 @@ fun ProdScreen(
                         )
                     }
                 }
-
-                Spacer(modifier = Modifier.height(8.dp))
 
                 Row {
                     if (monthlyData.isNotEmpty()) {
@@ -253,7 +252,6 @@ fun ProdScreen(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(8.dp))
                 Row {
                     if (monthlyData.isNotEmpty()) {
                         val monthlySum = monthlyData.sumOf { it.energyProduced }
@@ -282,7 +280,6 @@ fun ProdScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
