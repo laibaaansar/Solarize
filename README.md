@@ -19,7 +19,7 @@ Prosjektet er laget som del av emnet IN2000 ved Universitetet i Oslo.
 
 ## API-nivå
 
-- **minSdk**: 26 (Android 7.0)
+- **minSdk**: 26 (Android 8.0)
 - **targetSdk**: 35 (Android 14)
 - **compileSdk**: 35
 
