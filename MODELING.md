@@ -211,4 +211,487 @@ flowchart TD
     ValgAdresseGyldig -->|Nei| FeilAdresse["Feilmelding vises"]
     FeilAdresse --> MapScreen
 ````
+```mermaid
+
+classDiagram
+direction LR
+    class FrostDataSource {
+	    - HttpClient ktorHttpClient
+	    + getNearestStationIdResponse(lat: Double, lon: Double) : FrostStationResponse
+	    + getWeatherObservationsResponse(stationId: String, elements: List, startDate: String, endDate: String) : FrostWeatherResponse
+    }
+
+    class FrostRepository {
+	    - FrostDataSource dataSource
+	    + getNearestStationId(lat: Double, lon: Double) : Station
+	    + getWeatherObservation(stationId: String, elements: List, startDate: String, endDate: String) : List~Observation~
+	    + getMonthlyWeatherData(stationId: String, startDate: String, endDate: String) : Map
+	    + getMonthlySolarData(stationId: String, startDate: String, endDate: String, panelArea: Double, panelEfficiency: Double, systemLoss: Double, radiationList: List~Double~) : List~Double~
+	    + getYearlySolarProduction(stationId: String, startDate: String, endDate: String, panelArea: Double, panelEfficiency: Double) : Double
+    }
+
+    class HKSDataSource {
+	    - HttpClient client
+	    + fetchElectricityPrices(params: HKSParams) : List~HKSPriceData~
+    }
+
+    class HKSRepository {
+	    - HKSDataSource dataSource
+	    + getElectricityPrices(params: HKSParams) : List~HKSPriceData~
+	    + getCalculatedMonthlyAveragePrices(params: HKSParams) : List~Double~
+    }
+
+    class PVGISDataSource {
+	    - HttpClient client
+	    + fetchSolarData(params: SolarParams) : PVGISResponse
+	    + fetchMonthlyRadiationData(params: SolarParams) : RadiationResponse
+    }
+
+    class PVGISRepository {
+	    - PVGISDataSource dataSource
+	    + getSolarData(params: SolarParams) : PVGISResponse
+	    + getMonthlyRadiationData(params: SolarParams) : List~Double~
+    }
+
+    class MapDataSource {
+	    + setupRasterLayers(style: Style) : Pair~RasterLayer, RasterLayer~
+    }
+
+    class MapSearchDataSource {
+	    - HttpClient client
+	    + geocodeAddress(address: String) : GeocodingResult?
+	    + getSearchSuggestions(query: String) : List~String~
+    }
+
+    class MapRepository {
+	    - MapSearchDataSource mapSearchDataSource
+	    - MapDataSource mapDataSource
+	    + searchAddress(address: String) : GeocodingResult?
+	    + initializeMapStyle(style: Style, context: Context) : MapLayers
+	    + getSuggestions(query: String) : List~String~
+    }
+
+    class MapLayers {
+	    +RasterLayer osmLayer
+	    +RasterLayer esriLayer
+    }
+
+    class HomeDao {
+	    + insertHome(home: Home) : Long
+	    + getAllHomes() : List~Home~
+	    + getHome(lat: Double, lon: Double) : Home?
+	    + deleteHome(home: Home)
+	    + deleteHomeById(homeId: Int)
+    }
+
+    class FrostDao {
+	    + insertFrostData(frostData: FrostDataEntity) : Long
+	    + getFrostData(lat: Double, lon: Double) : FrostDataEntity?
+	    + insertAllFrostMonthlyData(data: List~FrostMonthlyDataEntity~)
+	    + getMonthlyFrostDataForCoordinates(lat: Double, lon: Double) : List~FrostMonthlyDataEntity~
+	    + getMonthlyFrostDataFromHomeId(homeId: Int) : List~FrostMonthlyDataEntity~
+    }
+
+    class PVGISDao {
+	    + insertPVGISData(data: PVGISDataEntity) : Long
+	    + getPVGISData(lat: Double, lon: Double) : PVGISDataEntity?
+	    + insertAllPVGISMonthlyData(data: List~PVGISMonthlyDataEntity~)
+	    + getMonthlyPVGISDataForCoordinates(lat: Double, lon: Double) : List~PVGISMonthlyDataEntity~
+	    + getMonthlyPVGISDataFromHomeId(homeId: Int) : List~PVGISMonthlyDataEntity~
+    }
+
+    class HKSDao {
+	    + insertAllMonthlyData(data: List~HKSMonthlyDataEntity~)
+	    + getAllMonthlyDataForYear(area: String, year: Int) : List~HKSMonthlyDataEntity~
+	    + deleteAllMonthlyDataForYear(area: String, year: Int)
+	    + deleteAllMonthlyData()
+    }
+
+    class AppDatabase {
+	    + homeDao() : HomeDao
+	    + frostDao() : FrostDao
+	    + pvgisDao() : PVGISDao
+	    + hksDao() : HKSDao
+    }
+
+    class DatabaseRepository {
+	    - HomeDao homeDao
+	    - FrostDao frostDataDao
+	    - PVGISDao pvgisDao
+	    - HKSDao hksDao
+	    - FrostRepository frostRepository
+	    - PVGISRepository pvgisRepository
+	    - HKSRepository hksRepository
+	    + saveHome(home: Home)
+	    + saveFrostData(frostData: FrostDataEntity)
+	    + savePVGISYearlyData(pvgisData: PVGISDataEntity)
+	    + getAllHomes() : List~Home~
+	    + getHome(lat: Double, lon: Double) : Home?
+	    + getFrostData(lat: Double, lon: Double) : FrostDataEntity?
+	    + getPVGISYearlyData(lat: Double, lon: Double) : PVGISDataEntity?
+	    + getAllMonthlyHKSData(area: String, year: Int) : List~HKSMonthlyDataEntity~
+	    + getAllMonthlyPVGISDataFromHomeID(homeId: Int) : List~PVGISMonthlyDataEntity~
+	    + getAllMonthlyFrostDataFromHomeID(homeId: Int) : List~FrostMonthlyDataEntity~
+	    + deleteHome(home: Home)
+	    + deleteHomeById(homeId: Int)
+    }
+
+    class HKSParams {
+    }
+
+    class HKSPriceData {
+    }
+
+    class Station {
+    }
+
+    class Observation {
+    }
+
+    class Element {
+    }
+
+    class FrostStationResponse {
+    }
+
+    class FrostWeatherResponse {
+    }
+
+    class SolarParams {
+    }
+
+    class PVGISResponse {
+    }
+
+    class RadiationResponse {
+    }
+
+    class Style {
+    }
+
+    class RasterLayer {
+    }
+
+    class RasterSource {
+    }
+
+    class TileSet {
+    }
+
+    class GeocodingResult {
+    }
+
+    class PhotonResponse {
+    }
+
+    class FrostDataEntity {
+    }
+
+    class PVGISDataEntity {
+    }
+
+    class HKSMonthlyDataEntity {
+    }
+
+    class FrostMonthlyDataEntity {
+    }
+
+    class PVGISMonthlyDataEntity {
+    }
+
+    class Home {
+	    +id: Int
+	    +address: String
+	    +latitude: Double
+	    +longitude: Double
+	    +roofAreal: Double
+	    +roofAngle: Double
+	    +roofDirection: String
+	    +priceArea: String
+    }
+
+    class MapScreen {
+	    +navController: NavHostController
+	    +mapViewModel: MapViewModel
+	    +sharedHomeViewModel: SharedHomeViewModel
+    }
+
+    class MapViewModel {
+	    - mapRepository: MapRepository
+	    - mapLibreMap: MapLibreMap?
+	    - _uiState: StateFlow~MapUiState~
+	    - _suggestions: StateFlow~List~
+	    + uiState: StateFlow
+	    + fetchSuggestions(query: String)
+	    + searchAddress(address: String)
+	    + setMapLibreMap(map: MapLibreMap, context: Context)
+	    + toggleLayer()
+	    + initializeMap(style: Style, context: Context)
+	    + fetchSuggestions()
+	    + searchAddress()
+	    + toggleLayer()
+    }
+
+    class MapUiState {
+	    + coordinates: LatLng?
+	    + address: String?
+	    + isLoading: Boolean
+	    + isOsmVisible: Boolean
+	    + searchState: SearchState
+	    + cameraPosition: CameraPosition?
+    }
+
+    class SharedHomeViewModel {
+	    + StateFlow~ homes
+	    + StateFlow selectedHome
+	    + homes: StateFlow~
+	    + selectedHome: StateFlow
+	    + loadHomes()
+	    + selectHome(Home)
+	    + saveNewHome(...)
+	    + deleteHome(Home)
+	    + loadHomes()
+	    + selectHome(home: Home)
+	    + saveNewHome(...)
+	    + deleteHome(...)
+    }
+
+    class LoadingScreen {
+    }
+
+    class ProdScreen {
+	    +selectedHome: Home?
+	    +homes: List~Home~
+	    +monthlyCostData: List~MonthlyCostData~
+    }
+
+    class ProfitabilityScreen {
+	    +yearlySavings: Double
+	    +yearlyProduction: Double
+	    +sendsBack: Boolean
+    }
+
+    class ProdscreenViewModel {
+	    - databaseRepository: DatabaseRepository
+	    - _monthlyCostData: StateFlow~List~MonthlyCostData~~
+	    - _funFacts: StateFlow~List~FunFact~~
+	    + monthlyCostData: StateFlow~
+	    + sendsBack: StateFlow
+	    + loadDataForHome(home: Home)
+	    + resetData()
+	    + toggleSendBack(Boolean)
+	    + loadDataForHome(home: Home)
+	    + resetData()
+	    + toggleSendBack()
+    }
+
+    class MapLibreMap {
+    }
+
+    class UserProfileScreen {
+	    +sharedHomeViewModel: SharedHomeViewModel
+	    +userViewModel: UserScreenViewModel
+    }
+
+    class UserScreenViewModel {
+	    - MutableStateFlow _isInfoPopupVisible
+	    - MutableStateFlow _isDropdownOpen
+	    + StateFlow isInfoPopupVisible
+	    + StateFlow isDropdownOpen
+	    + isInfoPopupVisible: StateFlow
+	    + toggleInfoPopup()
+	    + showDropdown()
+	    + hideDropdown()
+	    + selectHome(home: Home, onSelected:(Home) -> Unit)
+	    + toggleInfoPopup()
+    }
+
+    class AppNavigation {
+	    +NavHost
+	    +NavigationBar
+	    +Crossfade
+    }
+
+    class NavigationViewModel {
+	    - MutableStateFlow _navBarSelectedIndex
+	    + StateFlow navBarSelectedIndex
+	    - MutableStateFlow _startDestination
+	    + StateFlow startDestination
+	    + updateNavBarSelectedIndex(index: Int)
+    }
+
+    class SavingGraphDetailScreen {
+    }
+
+    AppNavigation --> NavigationViewModel
+    AppNavigation --> SharedHomeViewModel
+    AppNavigation --> MapScreen
+    AppNavigation --> ProdScreen
+    AppNavigation --> UserProfileScreen
+    AppNavigation --> SavingGraphDetailScreen
+    AppNavigation --> ProfitabilityScreen
+    MapScreen --> MapViewModel
+    ProdScreen --> ProdscreenViewModel
+    SavingGraphDetailScreen --> ProdscreenViewModel
+    UserProfileScreen --> UserScreenViewModel
+    UserProfileScreen --> SharedHomeViewModel
+    ProdScreen --> SharedHomeViewModel
+    ProdScreen --> LoadingScreen
+    ProdscreenViewModel --> DatabaseRepository
+    ProfitabilityScreen --> ProdscreenViewModel
+    MapScreen --> SharedHomeViewModel
+    MapScreen --> LoadingScreen
+    MapViewModel --> MapRepository
+    MapViewModel --> MapUiState
+    MapViewModel --> MapLibreMap
+    DatabaseRepository --> FrostRepository
+    DatabaseRepository --> PVGISRepository
+    DatabaseRepository --> HKSRepository
+    MapRepository --> MapSearchDataSource
+    MapRepository --> MapDataSource
+    MapRepository --> MapLayers
+    MapSearchDataSource --> GeocodingResult
+    MapSearchDataSource --> PhotonResponse
+    MapDataSource --> RasterLayer
+    MapDataSource --> Style
+    MapLayers --> RasterLayer
+    MapDataSource --> RasterLayer
+    MapDataSource --> RasterSource
+    MapDataSource --> TileSet
+    PVGISDataSource --> PVGISResponse
+    PVGISRepository --> PVGISDataSource
+    PVGISDataSource --> SolarParams
+    PVGISDataSource --> RadiationResponse
+    HKSRepository --> HKSDataSource
+    HKSRepository --> HKSPriceData
+    HKSDataSource --> HKSParams
+    HKSDataSource --> HKSPriceData
+    FrostRepository --> FrostDataSource
+    FrostRepository --> Station
+    FrostRepository --> Observation
+    FrostRepository --> Element
+    FrostDataSource --> FrostStationResponse
+    FrostDataSource --> FrostWeatherResponse
+    AppDatabase -- FrostMonthlyDataEntity
+    DatabaseRepository -- HomeDao
+    DatabaseRepository -- FrostDao
+    DatabaseRepository -- PVGISDao
+    DatabaseRepository -- HKSDao
+    HKSDao -- AppDatabase
+    PVGISDao -- AppDatabase
+    PVGISMonthlyDataEntity -- AppDatabase
+    PVGISDataEntity -- AppDatabase
+    HKSMonthlyDataEntity -- AppDatabase
+    FrostDataEntity -- AppDatabase
+    FrostDao -- AppDatabase
+    HomeDao -- AppDatabase
+    Home -- AppDatabase
+
+	style FrostDataSource :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style FrostRepository :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style HKSDataSource :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style HKSRepository :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style PVGISDataSource :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style PVGISRepository :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style MapDataSource :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style MapSearchDataSource :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style MapRepository :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style MapLayers :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style HomeDao :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style FrostDao :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style PVGISDao :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style HKSDao :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style AppDatabase :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style DatabaseRepository :,stroke-width:1px,stroke-dasharray:none,stroke:#374D7C,fill:#E2EBFF,color:#374D7C
+	style HKSParams :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style HKSPriceData :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style Station :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style Observation :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style Element :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style FrostStationResponse :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style FrostWeatherResponse :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style SolarParams :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style PVGISResponse :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style RadiationResponse :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style Style :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style RasterLayer :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style RasterSource :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style TileSet :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style GeocodingResult :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style PhotonResponse :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style FrostDataEntity :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style PVGISDataEntity :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style HKSMonthlyDataEntity :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style FrostMonthlyDataEntity :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style PVGISMonthlyDataEntity :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style Home :,stroke-width:1px,stroke-dasharray:none,stroke:#254336,fill:#27654A,color:#FFFFFF
+	style MapScreen fill:#dfb8cd,stroke:#FFCDD2
+	style MapViewModel fill:#ca7f4d,fill:#73a57f,stroke:#254336
+	style MapUiState fill:#73a57f,stroke:#254336
+	style SharedHomeViewModel fill:#73a57f,stroke:#254336
+	style LoadingScreen fill:#dfb8cd,stroke:#FFCDD2
+	style ProdScreen fill:#dfb8cd,stroke:#FFCDD2
+	style ProfitabilityScreen fill:#dfb8cd,stroke:#FFCDD2
+	style ProdscreenViewModel fill:#73a57f,stroke:#254336
+	style MapLibreMap fill:#73a57f,stroke:#254336
+	style UserProfileScreen fill:#dfb8cd,stroke:#FFCDD2
+	style UserScreenViewModel fill:#73a57f,stroke:#254336
+	style AppNavigation fill:#d4a5a5,stroke:#000000
+	style NavigationViewModel fill:#73a57f,stroke:#254336
+	style SavingGraphDetailScreen fill:#dfb8cd,stroke:#FFCDD2
+
+	class FrostDataSource:::Sky
+	class FrostRepository:::Sky
+	class HKSDataSource:::Sky
+	class HKSRepository:::Sky
+	class PVGISDataSource:::Sky
+	class PVGISRepository:::Sky
+	class MapDataSource:::Sky
+	class MapSearchDataSource:::Sky
+	class MapRepository:::Sky
+	class MapLayers:::Sky
+	class HomeDao:::Sky
+	class FrostDao:::Sky
+	class PVGISDao:::Sky
+	class HKSDao:::Sky
+	class AppDatabase:::Sky
+	class DatabaseRepository:::Sky
+	class HKSParams:::Pine
+	class HKSPriceData:::Pine
+	class Station:::Pine
+	class Observation:::Pine
+	class Element:::Pine
+	class FrostStationResponse:::Pine
+	class FrostWeatherResponse:::Pine
+	class SolarParams:::Pine
+	class PVGISResponse:::Pine
+	class RadiationResponse:::Pine
+	class Style:::Pine
+	class RasterLayer:::Pine
+	class RasterSource:::Pine
+	class TileSet:::Pine
+	class GeocodingResult:::Pine
+	class PhotonResponse:::Pine
+	class FrostDataEntity:::Pine
+	class PVGISDataEntity:::Pine
+	class HKSMonthlyDataEntity:::Pine
+	class FrostMonthlyDataEntity:::Pine
+	class PVGISMonthlyDataEntity:::Pine
+	class Home:::Pine
+	class MapScreen:::Class_02
+	class MapViewModel:::Class_01
+	class MapUiState:::Class_03
+	class SharedHomeViewModel:::Class_01
+	class LoadingScreen:::Class_02
+	class ProdScreen:::Class_02
+	class ProfitabilityScreen:::Class_02
+	class ProdscreenViewModel:::Class_01
+	class MapLibreMap:::Class_03
+	class UserProfileScreen:::Class_02
+	class UserScreenViewModel:::Class_03
+	class AppNavigation:::Class_04
+	class NavigationViewModel:::Class_03
+	class SavingGraphDetailScreen:::Class_02
+
+
 
