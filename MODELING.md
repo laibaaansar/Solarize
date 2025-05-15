@@ -212,7 +212,7 @@ flowchart TD
     FeilAdresse --> MapScreen
 ````
 
-##Forklaring til klassediagrammet:
+## Forklaring til klassediagrammet:
 For enkelhetens skyld har vi valgt å utelate enkelte UI-komponentklasser fra diagrammet. Dette er gjort for å unngå at diagrammet blir visuelt overveldende og vanskelig å lese. I stedet har vi valgt å fokusere på å illustrere de viktigste koblingene mellom datasjiktet (repositories, datakilder og modeller) og hvordan disse delene er bundet sammen. Målet har vært å gi et tydelig overblikk over applikasjonens datastruktur og informasjonsflyt, fremfor å vise hver enkelt UI-del i detalj.
 
 ```mermaid
