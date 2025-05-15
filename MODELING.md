@@ -16,6 +16,7 @@ Som bruker:
 Use case diagram brukes for å se hvordan systemet og aktører forholdoer seg til hverandre. Det er en "beskrivelse" av hvordan systemet oppnår et mål av verdi for en aktør.
 
 Aktør: Bruker
+
 Mål: å registrere en bolig i appen
 
 ![use case diagram](docs/useCaseDiagram.drawio.png)
