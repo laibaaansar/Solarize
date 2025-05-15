@@ -10,7 +10,7 @@ Målet er å gjøre det enkelt for deg å forstå hvordan prosjektet henger samm
 
 ## Teknologi og API-nivå
 
-Appen er bygget i Kotlin for Android ved bruk av Jetpack Compose. Vi benytter Android API-nivå 24 som minimum (Android 7.0), og compile/target SDK 35 (Android 14). 
+Appen er bygget i Kotlin for Android ved bruk av Jetpack Compose. Vi benytter Android API-nivå 26 som minimum (Android 8.0), og compile/target SDK 35 (Android 14). 
 Vi valgte disse nivåene fordi API 24 dekker de fleste brukere, samtidig som vi får tilgang til moderne komponenter gjennom API 35.
 
 Vi bruker en rekke biblioteker og verktøy:
