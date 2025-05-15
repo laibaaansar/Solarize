@@ -13,7 +13,7 @@ Som bruker:
 - ønsker jeg å kunne bruke appen i både mørk og lys modus
 
 #### Fra brukerhistorie til use case diagram:
-Use case diagram brukes for å se hvordan systemet og aktører forholdoer seg til hverandre. Det er en "beskrivelse" av hvordan systemet oppnår et mål av verdi for en aktør.
+Use case diagram brukes for å se hvordan systemet og aktører forholder seg til hverandre. Det er en "beskrivelse" av hvordan systemet oppnår et mål av verdi for en aktør.
 
 Aktør: Bruker
 
