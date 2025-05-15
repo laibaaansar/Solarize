@@ -178,9 +178,9 @@ fun InfoPopup(onDismiss: () -> Unit) {
                     emoji = "",
                     items = listOf(
                         "Legg til bolig fra kartskjermen: Søk på ønsket adresse og fyll inn takets lengde, bredde, vinkel og retning.",
-                        "Hovedsiden viser estimert strømproduksjon og besparelse basert bolig og værdata. Trykk på grafen for detaljerte analyser måned for måned.\",",
+                        "Hovedsiden viser estimert strømproduksjon og besparelse basert bolig og værdata. Trykk på grafen for detaljerte analyser måned for måned.",
                         "På profilsiden finner du informasjon om valgt bolig, med mulighet for å bytte eller slette bolig.",
-                        "Gå til Innstillinger for å aktivere mørk modus, lese personvernpolicy eller tilbakestille appdata."
+                        "Gå til Innstillinger for å lese personvernpolicy eller tilbakestille appdata."
                     )
                 )
 
