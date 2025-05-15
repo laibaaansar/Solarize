@@ -215,6 +215,9 @@ flowchart TD
 ## Forklaring til klassediagrammet:
 For enkelhetens skyld har vi valgt å utelate enkelte UI-komponentklasser fra diagrammet. Dette er gjort for å unngå at diagrammet blir visuelt overveldende og vanskelig å lese. I stedet har vi valgt å fokusere på å illustrere de viktigste koblingene mellom datasjiktet (repositories, datakilder og modeller) og hvordan disse delene er bundet sammen. Målet har vært å gi et tydelig overblikk over applikasjonens datastruktur og informasjonsflyt, fremfor å vise hver enkelt UI-del i detalj.
 
+Hvis det likevel oppleves vanskelig å lese diagrammet i GitHub-visningen, kan det enkelt åpnes og utforskes i større format på Mermaid sin nettside ved å bruke den medfølgende lenken: https://www.mermaidchart.com/raw/d1839169-b9e0-4d88-a849-be1300b6fcc5?theme=light&version=v0.1&format=svg
+
+
 ```mermaid
 
 classDiagram
