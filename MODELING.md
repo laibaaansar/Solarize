@@ -9,7 +9,7 @@
 
 - Navn: Søke etter adresse og vise plassering  
 - Prebetingelser: Brukeren har tilgang til appen og kan søke etter adresser  
-- Postbetingelser: Kartet er oppdatert med valgt adresse og markør, eller feilmelding vises
+- Postbetingelser: Kartet er oppdatert med valgt adresse, eller feilmelding vises
 
 
  Hovedflyt:
@@ -21,7 +21,7 @@
 5. Systemet sender adressen til geokodingstjeneste.  
 6. Systemet mottar et gyldig `GeocodingResult`.  
 7. Systemet trekker ut koordinater og formatterer adressen.  
-8. Kartet oppdateres med ny markør og flytter visningen til valgt lokasjon.  
+8. Kartet oppdateres og flytter visningen til valgt lokasjon.  
 9. Appen viser den formatterte adressen og oppdatert kartutsnitt.
 
 
