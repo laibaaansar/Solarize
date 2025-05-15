@@ -14,7 +14,7 @@ Prosjektet er laget som del av emnet IN2000 ved Universitetet i Oslo.
 
 1. Åpne prosjektet i Android Studio Code.
 2. Bygg prosjektet via Build > Make Project eller med hurtigtasten `Ctrl+F9`.
-3. Kjør appen på emulator eller fysisk Android-enhet (API 24 eller høyere).
+3. Kjør appen på emulator eller fysisk Android-enhet (API 26 eller høyere).
 4. Appen trenger kun tilgang til internett. Den ber ikke om lokasjonstillatelse.
 
 ## API-nivå
