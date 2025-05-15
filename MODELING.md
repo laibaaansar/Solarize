@@ -1,6 +1,6 @@
 # Modellering
 ## Use Case Diagram
-####Brukerhistorier:
+#### Brukerhistorier:
 
 Som bruker:
 - ønsker jeg å legge til detaljer om taket mitt(areal, vinkel, retning), slik at jeg kan lese estimater tilpasset min sitasjon.
@@ -12,7 +12,7 @@ Som bruker:
 - ønsker jeg å få beskjed hvis noe går galt med API-innhenting eller internett, slik at jeg forstå hvorfor jeg ikke får se data.
 - ønsker jeg å kunne bruke appen i både mørk og lys modus
 
-####Fra brukerhistorie til use case diagram:
+#### Fra brukerhistorie til use case diagram:
 Use case diagram brukes for å se hvordan systemet og aktører forholdoer seg til hverandre. Det er en "beskrivelse" av hvordan systemet oppnår et mål av verdi for en aktør.
 
 Aktør: Bruker
