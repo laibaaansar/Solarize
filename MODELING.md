@@ -1,5 +1,23 @@
 # Modellering
+## Use Case Diagram
+Brukerhistorier:
 
+Som bruker:
+- ønsker jeg å legge til detaljer om taket mitt(areal, vinkel, retning), slik at jeg kan lese estimater tilpasset min sitasjon.
+- ønsker jeg å se et estimat på hvor mye strøm solcellene mine kan produsere årlig, slik at jeg kan vurdere om innvesteringen er verdt det.
+- ønsker jeg å lagre detaljer om flere tak, slik at jeg kan sammenligne potensiale ved de ulike
+- ønsker jeg å ha tilgang til korte forklaringer, slik at jeg kan forstå hva de ulike tingene betyr
+- ønsker jeg å vite omtrent hva jeg kan drive med forventet produksjon
+- ønsker jeg å kunne tilbakestille data, slik at jeg har kontroll over hvilke informasjon som er lagret i appen.
+- ønsker jeg å få beskjed hvis noe går galt med API-innhenting eller internett, slik at jeg forstå hvorfor jeg ikke får se data.
+- ønsker jeg å kunne bruke appen i både mørk og lys modus
+
+Fra brukerhistorie til use case diagram:
+Use case diagram brukes for å se hvordan systemet og aktører forholdoer seg til hverandre. Det er en "beskrivelse" av hvordan systemet oppnår et mål av verdi for en aktør.
+
+Aktør: Bruker
+Mål: å registrere en bolig i appen
+![use case diagram](docs/UseCaseDiagram.drawio.png)
 
 
 
