@@ -110,4 +110,105 @@ sequenceDiagram
     end
 ````
 
+## Aktivitetsdiagram
+
+Navn: bruker registrerer bolig
+
+Prebetingelser: bruker har navigert seg i appen tidligere
+
+Postbetingelser: Systemer lagrer en boligobjekt
+
+Hovedflyt:
+
+1. Bruker åpner appen
+2. Bruker blir henvist til map screen 
+3. Bruker trykker på søkefelt
+4. Bruker skriver adresse i søkefelt 
+5. bruker trykker på søkeknapp
+6. drawupsheet blir synlig for bruker med info felt
+7. Bruker fyller ut bolig info 
+8. bruker trykker lagre
+9. Systemet viser loading skjerm
+10. Systemet lagrer lokasjon i databasen som en bolig objekt 
+11. Appen konfigurer grafene i bakgrunnen
+12. Bolig lagt til meldingsvarsel kommer på skjermen 
+13. Bruker blir navigert til vanlig mapscreen igjen
+
+Alternativ flyt:
+
+3.1 Bruker velger kart zoom funksjon til å navigere seg frem
+
+3.2 Bruker skriver adresse i søkefelt 
+
+3.3 bruker trykker på søkeknapp
+
+3.4 Systemet navigerer bruker til steg 6
+
+Alternativ flyt:
+
+7.2 bruker trykker avbryt 
+
+7.3 Systemet navigerer bruker til steg 13
+
+Altrnativ flyt:
+
+5.1 bruker skriver inn en ugyldig adresse 
+
+5.2 bruker får opp feilmelding og blir navigert til steg 2
+```mermaid
+
+---
+config:
+  theme: redux
+---
+flowchart TD
+    Start([Start])
+    Start --> ÅpneApp["Bruker åpner appen"]
+    ÅpneApp --> MapScreen["Bruker blir henvist til map screen"]
+    MapScreen --> ValgSøk{"Trykker bruker
+     søkefelt?"}
+
+    ValgSøk -->|Ja| TrykkSøkefelt["Bruker trykker 
+    på 
+    søkefelt"]
+    TrykkSøkefelt --> SkrivAdresse["Bruker skriver
+     adresse"]
+    SkrivAdresse --> TrykkSøk["Bruker trykker på søkeknapp"]
+    TrykkSøk --> ValgAdresseGyldig{"Er adressen 
+    gyldig?"}
+
+    ValgAdresseGyldig -->|Ja| InfoSheet["Drawupsheet 
+    blir 
+    synlig"]
+    InfoSheet --> FyllUtBolig["Bruker fyller ut boliginfo"]
+    FyllUtBolig --> ValgLagreAvbryt{"Trykker bruker lagre eller avbryt?"}
+
+    ValgLagreAvbryt -->|Lagre| LagreBolig["Bruker trykker lagre"]
+    LagreBolig --> Loading["Systemet viser loading-skjerm"]
+    Loading --> LagreTilDB["Systemet lagrer lokasjon i databasen"]
+    LagreTilDB --> KonfigurerGrafer["App konfigurerer grafer i bakgrunnen"]
+    KonfigurerGrafer --> VisVarsel["'Bolig lagt til'-varsel vises"]
+    VisVarsel --> TilbakeMap["Bruker navigeres til mapscreen igjen"]
+    TilbakeMap --> End([Slutt])
+
+    %% Alternativflyt 3.x – bruker navigerer med kart
+    ValgSøk -->|Nei| ZoomKart["Bruker zoomer 
+    i kartet"]
+    ZoomKart --> SkrivAdresse2["Bruker skriver inn 
+    adresse"]
+    SkrivAdresse2 --> TrykkSøk2["Bruker 
+    trykker 
+    søkeknapp"]
+    TrykkSøk2 --> InfoSheet
+
+    %% Alternativflyt 7.x – bruker avbryter
+    ValgLagreAvbryt -->|Avbryt| AvbrytHandling["Bruker
+     trykker
+     avbryt"]
+    AvbrytHandling --> TilbakeMap
+
+    %% Alternativflyt 5.x – ugyldig adresse
+    ValgAdresseGyldig -->|Nei| FeilAdresse["Feilmelding vises"]
+    FeilAdresse --> MapScreen
+````
 
