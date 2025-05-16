@@ -116,7 +116,7 @@ class ProdscreenViewModel @Inject constructor(
                     MonthlyFrostData(
                         month = frostData.month,
                         energyProduced = frostData.monthlyProduction,
-                        costEquivalent = (frostData.monthlyProduction * (avgPriceEntity?.averagePrice ?: 0.0)),
+                        costEquivalent = (frostData.monthlyProduction * (avgPriceEntity?.averagePrice ?: 0.0)).coerceAtLeast(0.0),
                         avgPrice = avgPriceEntity?.averagePrice,
                         avgTemperature = frostYealyEntity?.avgTemperature,
                         avgSnowCoverage = frostYealyEntity?.avgSnowCoverage,

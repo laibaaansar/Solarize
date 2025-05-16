@@ -28,6 +28,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.patrykandpatrick.vico.compose.cartesian.rememberVicoZoomState
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.R
+import no.uio.ifi.in2000.team39.model.databaseEntities.Home
+import no.uio.ifi.in2000.team39.ui.HomeUiState
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBarDropdown
 import no.uio.ifi.in2000.team39.ui.production.components.GraphPreviewCard
@@ -51,7 +53,7 @@ fun ProdScreen(
 ) {
     val monthlyData by viewModel.monthlyProductionData.collectAsState()
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
-    val homes by sharedHomeViewModel.homes.collectAsState()
+    val homesState by sharedHomeViewModel.homes.collectAsState()
     val selectedDataSource by viewModel.selectedDataSource.collectAsState()
     val investment by viewModel.investment.collectAsState()
 
@@ -107,17 +109,43 @@ fun ProdScreen(
             ) {
                 Spacer(modifier = Modifier.height(32.dp))
 
-                HomeSelectorBarDropdown(
-                    selectedHome = selectedHome,
-                    homes = homes,
-                    onHomeSelected = { sharedHomeViewModel.selectHome(it) },
-                    onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
-                    showSnackBar = {
-                        coroutineScope.launch {
-                            snackbarHostState.showSnackbar("Legg til bolig via kartskjermen")
+                when (homesState) {
+                    HomeUiState.Loading -> {
+                        CircularProgressIndicator()
+                    }
+                    is HomeUiState.Success -> {
+                        val homes = (homesState as HomeUiState.Success<List<Home>>).data
+                        if (homes.isEmpty()) {
+                            Text(
+                                "Ingen boliger er lagt til.",
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        } else {
+                            HomeSelectorBarDropdown(
+                                selectedHome = selectedHome,
+                                homes = homes,
+                                onHomeSelected = { sharedHomeViewModel.selectHome(it) },
+                                onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
+                                showSnackBar = {
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar("Legg til bolig via kartskjermen")
+                                    }
+                                }
+                            )
                         }
                     }
-                )
+                    is HomeUiState.Error -> {
+                        val errorMessage = (homesState as HomeUiState.Error).message ?: "Feil ved lasting av boliger"
+                        Text(
+                            errorMessage,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                    HomeUiState.Idle -> {
+                        // Eventuell initial tilstandsmelding
+                        Text("Laster boliger...")
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(240.dp))
 

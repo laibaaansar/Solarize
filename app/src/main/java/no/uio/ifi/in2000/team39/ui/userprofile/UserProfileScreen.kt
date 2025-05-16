@@ -21,6 +21,7 @@ import androidx.compose.material3.*
 import androidx.compose.ui.layout.ContentScale
 import no.uio.ifi.in2000.team39.R
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
+import no.uio.ifi.in2000.team39.ui.HomeUiState
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SolarImage
 import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedCat
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SettingsIcon
@@ -32,12 +33,34 @@ fun UserProfileScreen(
     sharedHomeViewModel: SharedHomeViewModel,
     userViewModel: UserScreenViewModel = hiltViewModel()
 ) {
-    val homes by sharedHomeViewModel.homes.collectAsState()
+    val homesState by sharedHomeViewModel.homes.collectAsState()
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
     val showInfoPopup by userViewModel.isInfoPopupVisible.collectAsState()
     var showBubble by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var homes by remember { mutableStateOf<List<Home>>(emptyList()) }
 
+    LaunchedEffect(Unit) {
+        sharedHomeViewModel.loadHomes()
+    }
+
+    LaunchedEffect(homesState) {
+        when (homesState) {
+            is HomeUiState.Success -> {
+                homes = (homesState as HomeUiState.Success<List<Home>>).data
+            }
+
+            is HomeUiState.Error -> {
+
+            }
+
+            HomeUiState.Loading -> {
+            }
+
+            HomeUiState.Idle -> {
+            }
+        }
+    }
 
     val homeToShow = selectedHome ?: Home(
         address      = "Ingen bolig valgt",
@@ -49,9 +72,7 @@ fun UserProfileScreen(
         priceArea    = "NO1"
     )
 
-    LaunchedEffect(Unit) {
-        sharedHomeViewModel.loadHomes()
-    }
+
 
     Box(modifier = Modifier
         .fillMaxSize()

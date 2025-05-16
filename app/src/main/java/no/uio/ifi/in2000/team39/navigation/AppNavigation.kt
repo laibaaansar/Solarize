@@ -47,9 +47,6 @@ fun AppNavigation() {
                         onClick = {
                             if (currentDestination != item.title) {
                                 navController.navigate(item.title) {
-                                    popUpTo(navController.graph.startDestinationId) {
-                                        saveState = true
-                                    }
                                     launchSingleTop = true
                                     restoreState = true
                             }
@@ -69,7 +66,7 @@ fun AppNavigation() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = "mapscreen",
+            startDestination = "production",
             modifier = Modifier
                 .fillMaxSize()
                 .padding(bottom = innerPadding.calculateBottomPadding())

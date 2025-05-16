@@ -1,9 +1,7 @@
 package no.uio.ifi.in2000.team39.ui.map
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -14,7 +12,9 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team39.ui.AddingHomeUiState
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
+import no.uio.ifi.in2000.team39.ui.HomeUiState
 import no.uio.ifi.in2000.team39.ui.components.LoadingScreen
 import no.uio.ifi.in2000.team39.ui.map.components.SearchBar
 import no.uio.ifi.in2000.team39.ui.map.components.MapViewComponent
@@ -31,27 +31,28 @@ fun MapScreen(
     sharedHomeViewModel: SharedHomeViewModel
 ) {
     // State and Context
-    val uiState by mapViewModel.uiState.collectAsState()
+    val mapUiState by mapViewModel.uiState.collectAsState()
     val suggestions by mapViewModel.suggestions.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val keyboardController = LocalSoftwareKeyboardController.current
     var searchQuery by remember { mutableStateOf("") }
     val coroutineScope = rememberCoroutineScope()
+
     var showBottomSheet by remember { mutableStateOf(false) }
     var showSuggestions by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
+    val addingHomeState by sharedHomeViewModel.addingHomeState.collectAsState()
+    var isSavingHome by remember { mutableStateOf(false) }
 
-    // Oppdater searchQuery når uiState.address endres
-    LaunchedEffect(uiState.address) {
-        uiState.address?.let { newAddress ->
+    LaunchedEffect(mapUiState.address) {
+        mapUiState.address?.let { newAddress ->
             searchQuery = newAddress
         } ?: run {
-            searchQuery = "" // Tilbakestill søkefeltet hvis adressen er null
+            searchQuery = ""
         }
     }
 
-    // Snackbar Handling
     val snackbarMessage by mapViewModel.snackbarMessage.collectAsState()
     LaunchedEffect(snackbarMessage) {
         snackbarMessage?.let { message ->
@@ -60,8 +61,30 @@ fun MapScreen(
         }
     }
 
-    // Loading State
-    if (uiState.isLoading) {
+    LaunchedEffect(addingHomeState) {
+        when (addingHomeState) {
+            AddingHomeUiState.Loading -> {
+                isSavingHome = true
+            }
+            AddingHomeUiState.Saved -> {
+                isSavingHome = false
+                snackbarHostState.showSnackbar("Bolig lagret!")
+                sharedHomeViewModel.loadHomes()
+                sharedHomeViewModel.resetState()
+            }
+            is AddingHomeUiState.Error -> {
+                isSavingHome = false
+                val errorMessage = (addingHomeState as AddingHomeUiState.Error).message ?: "Feil ved lagring av bolig"
+                snackbarHostState.showSnackbar(errorMessage)
+                sharedHomeViewModel.resetState()
+            }
+            AddingHomeUiState.Idle -> {
+                isSavingHome = false
+            }
+        }
+    }
+
+    if (isSavingHome) {
         LoadingScreen()
         return
     }
@@ -102,8 +125,8 @@ fun MapScreen(
                         showSuggestions = false
                     }
                 },
-                searchState = uiState.searchState,
-                displayName = uiState.address
+                searchState = mapUiState.searchState,
+                displayName = mapUiState.address
             )
 
             // Suggestions Dropdown
@@ -124,9 +147,9 @@ fun MapScreen(
             // Add House Button
             AddHouseButton(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
-                address = uiState.address,
+                address = mapUiState.address,
                 onClick = {
-                    if (uiState.address.isNullOrBlank()) {
+                    if (mapUiState.address.isNullOrBlank()) {
                         coroutineScope.launch {
                             snackbarHostState.showSnackbar("Mangler gyldig adresse")
                         }
@@ -158,9 +181,9 @@ fun MapScreen(
         if (showBottomSheet) {
             ModalBottomSheet(onDismissRequest = { showBottomSheet = false }) {
                 AddressBottomSheet(
-                    geocodingResult = uiState.geocodingResult,
+                    geocodingResult = mapUiState.geocodingResult,
                     onSave = { fullAddress, takareal, vinkel, retning ->
-                        uiState.coordinates?.let { coordinates ->
+                        mapUiState.coordinates?.let { coordinates ->
                             sharedHomeViewModel.saveNewHome(
                                 address = fullAddress,
                                 latitude = coordinates.latitude,
@@ -170,9 +193,6 @@ fun MapScreen(
                                 roofDirection = retning.toFloatOrNull()?.let { mapViewModel.compassToPVGIS(it) }?.toString() ?: "0"
                             )
                             showBottomSheet = false
-                            coroutineScope.launch {
-                                snackbarHostState.showSnackbar("Bolig lagret!")
-                            }
                         }
                     },
                     onDismiss = { showBottomSheet = false }
