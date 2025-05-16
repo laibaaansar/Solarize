@@ -28,7 +28,7 @@ class UserScreenViewModel @Inject constructor() : ViewModel() {
     }
 
     fun toggleQandAPopup() {
-        _isInfoPopupVisible.value = !_isInfoPopupVisible.value
+        _isQandAPopupVisible.value = !_isQandAPopupVisible.value
     }
 
         fun showDropdown() {

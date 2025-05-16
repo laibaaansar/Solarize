@@ -170,6 +170,8 @@ fun UserProfileScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(horizontal=16.dp)
+
             ) {
                 InfoBox(
                     onClick = { userViewModel.toggleInfoPopup() },
@@ -184,6 +186,7 @@ fun UserProfileScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(horizontal=16.dp)
             ) {
                 QandABox(
                     onClick = { userViewModel.toggleQandAPopup()},
