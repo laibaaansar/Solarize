@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team39.ui.userprofile.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,20 +30,7 @@ import no.uio.ifi.in2000.team39.model.databaseEntities.RoofEntity
 
 @Composable
 fun AddressCard(home: Home, roof: RoofEntity, modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier = modifier) {
-        val iconSize = maxWidth * 0.35f
-        Card(
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.TopCenter)
-                .border(
-                    width = 2.dp,
-                    color = MaterialTheme.colorScheme.outline,
-                    shape = RoundedCornerShape(16.dp)
-                ),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-        ) {
+    Box(modifier = modifier) {
             Row(
                 modifier = Modifier
                     .fillMaxSize()
@@ -73,13 +61,6 @@ fun AddressCard(home: Home, roof: RoofEntity, modifier: Modifier = Modifier) {
                 }
 
                 Spacer(modifier = Modifier.width(16.dp))
-                Image(
-                    painter = painterResource(id = R.drawable.logoimage),
-                    contentDescription = "Hus bilde",
-                    modifier = Modifier
-                        .size(iconSize)
-                )
             }
         }
     }
-}

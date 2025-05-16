@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team39.ui.userprofile
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,14 +18,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,11 +36,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -71,7 +77,7 @@ fun UserProfileScreen(
     var showSettingsDialog by remember { mutableStateOf(false) }
     var homes by remember { mutableStateOf<List<Home>>(emptyList()) }
     var showConfirmResetDialog by remember { mutableStateOf(false) }
-    var currentRoofIndex by remember { mutableStateOf(0) }
+    var currentRoofIndex by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
@@ -79,7 +85,7 @@ fun UserProfileScreen(
 
     LaunchedEffect(selectedHome) {
         selectedHome?.id?.let { sharedHomeViewModel.loadRoofsForHome(it) }
-        currentRoofIndex = 0 // Reset index når ny bolig velges
+        currentRoofIndex = 0
     }
 
     LaunchedEffect(homesState) {
@@ -89,15 +95,15 @@ fun UserProfileScreen(
             }
 
             is HomeUiState.Error -> {
-                // Håndter feil
+                // Not used now, maybe in the future
             }
 
             HomeUiState.Loading -> {
-                // Vis loading-indikator
+                // Not used now, maybe in the future
             }
 
             HomeUiState.Idle -> {
-                // Initial tilstand
+                // Not used now, maybe in the future
             }
         }
     }
@@ -131,7 +137,7 @@ fun UserProfileScreen(
                     homes = homes,
                     onHomeSelected = {
                         sharedHomeViewModel.selectHome(it)
-                        showBubble = false   // skjuler bobla når et eller fler hjem er lagret
+                        showBubble = false
                     },
                     onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
                     showSnackBar = {
@@ -151,7 +157,7 @@ fun UserProfileScreen(
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.solarpanel),
-                    contentDescription = "Solar panels image",
+                    contentDescription = "Solcellepanel bilde",
                     contentScale = ContentScale.Crop,
                 )
 
@@ -189,43 +195,58 @@ fun UserProfileScreen(
                 is RoofUiState.Success -> {
                     val roofs = (roofsState as RoofUiState.Success<List<RoofEntity>>).data
                     if (roofs.isNotEmpty()) {
-                        Row(
+                        Card(
+                            shape = RoundedCornerShape(16.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                                .padding(horizontal = 16.dp)
+                                .border(
+                                    width = 2.dp,
+                                    color = MaterialTheme.colorScheme.outline,
+                                    shape = RoundedCornerShape(16.dp)
+                                ),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+
                         ) {
-                            Button(
-                                onClick = { if (currentRoofIndex > 0) currentRoofIndex-- },
-                                enabled = currentRoofIndex > 0
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Forrige sesong",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            Box(
+                            Row(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .padding(horizontal = 8.dp)
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                AddressCard(
-                                    home = homeToShow,
-                                    roof = roofs[currentRoofIndex],
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            Button(
-                                onClick = { if (currentRoofIndex < roofs.size - 1) currentRoofIndex++ },
-                                enabled = currentRoofIndex < roofs.size - 1
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.ArrowForward,
-                                    contentDescription = "Forrige sesong",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
+                                IconButton(
+                                    onClick = { if (currentRoofIndex > 0) currentRoofIndex-- },
+                                    enabled = currentRoofIndex > 0
+                                ) {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = "Forrige sesong",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(horizontal = 4.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    AddressCard(
+                                        home = homeToShow,
+                                        roof = roofs[currentRoofIndex],
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { if (currentRoofIndex < roofs.size - 1) currentRoofIndex++ },
+                                    enabled = currentRoofIndex < roofs.size - 1
+                                ) {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.ArrowForward,
+                                        contentDescription = "Neste sesong",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                             }
                         }
                     } else {
@@ -237,7 +258,7 @@ fun UserProfileScreen(
                             AddressCard(
                                 home = homeToShow,
                                 roof = RoofEntity(0, 0, 1, 0.0, 0.0, "", 0.0, 0)
-                            ) // Viser boliginfo selv uten tak
+                            )
                         }
                     }
                 }
@@ -259,12 +280,12 @@ fun UserProfileScreen(
                         AddressCard(
                             home = homeToShow,
                             roof = RoofEntity(0, 0, 1, 0.0, 0.0, "", 0.0, 0)
-                        ) // Viser boliginfo i initialtilstand
+                        )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.padding(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Box(
                 modifier = Modifier
@@ -275,11 +296,11 @@ fun UserProfileScreen(
                 InfoBox(
                     onClick = { userViewModel.toggleInfoPopup() },
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
                 )
             }
 
-            Spacer(modifier = Modifier.padding(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Box(
                 modifier = Modifier
@@ -289,7 +310,7 @@ fun UserProfileScreen(
                 QandABox(
                     onClick = { userViewModel.toggleQandAPopup() },
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
                 )
             }
 
@@ -337,6 +358,7 @@ fun UserProfileScreen(
                     }
                 )
             }
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }

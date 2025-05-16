@@ -1,14 +1,14 @@
 package no.uio.ifi.in2000.team39
-
+/*
 import android.app.Application
 import android.content.Context
 import androidx.test.runner.AndroidJUnitRunner
 import dagger.hilt.android.testing.HiltTestApplication
 
 
-/*
 
- // Kan slettes, brukes ikke lenger
+
+ // Not used anymore, was used earlier
 
 class HiltTestRunner : AndroidJUnitRunner() {
     override fun newApplication(
