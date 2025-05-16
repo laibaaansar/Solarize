@@ -37,7 +37,7 @@ fun QandABox(onClick: () -> Unit, modifier: Modifier = Modifier) {
             )
             .clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onTertiary)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         BoxWithConstraints(
             modifier = Modifier.fillMaxWidth()
@@ -57,13 +57,13 @@ fun QandABox(onClick: () -> Unit, modifier: Modifier = Modifier) {
                     Text(
                         text = "Q+A",
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "Få svar på ofte stilte spørsmål:",
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
 

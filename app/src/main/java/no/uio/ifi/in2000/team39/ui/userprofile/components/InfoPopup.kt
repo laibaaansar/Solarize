@@ -36,12 +36,12 @@ fun InfoPopup(onDismiss: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize(),
             shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.surface
         ) {
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
-                    .background(color = MaterialTheme.colorScheme.background)
+                    .background(color = MaterialTheme.colorScheme.surface)
                     .padding(20.dp)
             ) {
                 IconButton(
@@ -57,7 +57,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                 Text(
                     text = "Lær mer om solcellepaneler",
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 Spacer(Modifier.height(20.dp))
@@ -75,7 +75,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
                 InfoSection(
@@ -93,7 +93,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
                 InfoSection(
@@ -110,7 +110,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
                 InfoSection(
@@ -127,7 +127,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
                 InfoSection(
@@ -144,7 +144,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
 
@@ -153,7 +153,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
                 InfoSection(
@@ -171,7 +171,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
             }

@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import no.uio.ifi.in2000.team39.ui.theme.EvenLighter
 import androidx.compose.material3.HorizontalDivider
 
 @Composable
@@ -37,12 +36,13 @@ fun QandAPopup(onDismiss: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize(),
             shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.surface
         ) {
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
-                    .background(color = EvenLighter)
+                    .background(color = MaterialTheme.colorScheme.surface
+                    )
                     .padding(20.dp)
             ) {
                 IconButton(
@@ -58,7 +58,7 @@ fun QandAPopup(onDismiss: () -> Unit) {
                 Text(
                     text = "Ofte stilte spørsmål",
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 Spacer(Modifier.height(20.dp))
@@ -74,7 +74,7 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 InfoSection(
                     title = "Fungerer solceller på vinteren?",
@@ -88,7 +88,7 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 InfoSection(
                     title = "Hva skjer når det er overskyet?",
@@ -101,7 +101,7 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 InfoSection(
                     title = "Hvor mye kan jeg spare?",
@@ -114,7 +114,7 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 InfoSection(
                     title = "Trenger jeg vedlikehold?",
@@ -127,7 +127,7 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 InfoSection(
                     title = "Hvor lenge varer solcellepaneler?",
@@ -140,7 +140,7 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 InfoSection(
                     title = "Må jeg ha batteri?",
@@ -153,7 +153,7 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 InfoSection(
                     title = "Hva skjer når jeg ikke er hjemme?",
@@ -167,7 +167,7 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
 

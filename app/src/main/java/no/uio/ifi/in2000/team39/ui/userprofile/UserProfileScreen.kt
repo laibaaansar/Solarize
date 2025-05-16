@@ -276,8 +276,8 @@ fun UserProfileScreen(
             if (showConfirmResetDialog) {
                 AlertDialog(
                     onDismissRequest = { showConfirmResetDialog = false },
-                    title = { Text("Slett alle data?") },
-                    text = { Text("Er du sikker på at du vil slette alle lagrede data? Dette kan ikke angres.") },
+                    title = { Text("Slett alle data?", color = MaterialTheme.colorScheme.primary) },
+                    text = { Text("Er du sikker på at du vil slette alle lagrede data? Dette kan ikke angres.", color = MaterialTheme.colorScheme.primary) },
                     confirmButton = {
                         TextButton(onClick = {
                             sharedHomeViewModel.clearAllAppData()
@@ -291,7 +291,7 @@ fun UserProfileScreen(
                         TextButton(onClick = {
                             showConfirmResetDialog = false
                         }) {
-                            Text("Avbryt")
+                            Text("Avbryt", color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 )

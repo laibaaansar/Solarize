@@ -33,8 +33,6 @@ private val LightColorScheme = lightColorScheme(
     background = White,
     surface = SurfaceLight,
     onPrimary = OrangePrimary, //brukes til loading ikon go dividers
-    //onSecondary =
-   // onTertiary =
     onBackground = DarkBrown, //brukes til Overskrifter
     outline = Brown //brukes til kanter på bokser
 

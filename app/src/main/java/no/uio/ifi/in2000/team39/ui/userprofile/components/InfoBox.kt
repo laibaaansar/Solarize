@@ -37,7 +37,7 @@ fun InfoBox(onClick: () -> Unit, modifier: Modifier = Modifier) {
             )
             .clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onTertiary)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         BoxWithConstraints(
             modifier = Modifier.fillMaxWidth()
@@ -57,13 +57,13 @@ fun InfoBox(onClick: () -> Unit, modifier: Modifier = Modifier) {
                     Text(
                         text = "Om Solcellepaneler",
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "Lær mer om hvordan solceller fungerer, støtteordninger og installasjon:",
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
 

@@ -22,7 +22,7 @@ fun SettingsIcon(
         Icon(
             painter = painterResource(R.drawable.settings_icon),
             contentDescription = "Innstillinger",
-            tint = MaterialTheme.colorScheme.onBackground
+            tint = MaterialTheme.colorScheme.primary
         )
     }
 }
