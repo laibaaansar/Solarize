@@ -14,19 +14,6 @@ data class Home(
     val address: String,
     val latitude: Double,
     val longitude: Double,
-    val roofAreal: Double,
-    val roofAngle: Double,
-    val roofDirection: String,
     val priceArea: String
 )
-
-// eks opprettng av et nytt home objekt
-//val newHome = Home(
-//    address = "gaustadalleen 23b, Oslo",
-//    latitude = 59.9139,
-//    longitude = 10.7522,
-//    roofAreal = 35.0,
-//    roofAngle = 30.0,
-//    roofDirection = "SØ"
-//)
 

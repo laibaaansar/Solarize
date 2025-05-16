@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.DatabaseRepository
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
+import no.uio.ifi.in2000.team39.model.databaseEntities.RoofEntity
 import no.uio.ifi.in2000.team39.model.hks.PowerPriceArea
 import javax.inject.Inject
 
@@ -27,8 +28,24 @@ class SharedHomeViewModel @Inject constructor(
     private val _selectedHome = MutableStateFlow<Home?>(null)
     val selectedHome: StateFlow<Home?> = _selectedHome.asStateFlow()
 
+    private val _roofsForSelectedHome = MutableStateFlow<RoofUiState<List<RoofEntity>>>(RoofUiState.Idle)
+    val roofsForSelectedHome: StateFlow<RoofUiState<List<RoofEntity>>> = _roofsForSelectedHome.asStateFlow()
+
+
     init {
         loadHomes()
+    }
+
+    fun loadRoofsForHome(homeId: Int) {
+        _roofsForSelectedHome.update { RoofUiState.Loading }
+        viewModelScope.launch {
+            try {
+                val loadedRoofs = homeRepo.getAllRoofSurfacesForHome(homeId)
+                _roofsForSelectedHome.update { RoofUiState.Success(loadedRoofs) }
+            } catch (e: Exception) {
+                _roofsForSelectedHome.update { RoofUiState.Error(message = "Feil ved lasting av tak for bolig $homeId", throwable = e) }
+            }
+        }
     }
 
     fun loadHomes() {
@@ -41,6 +58,9 @@ class SharedHomeViewModel @Inject constructor(
                 // Automatisk velg siste bolig hvis ingen er valgt
                 if (_selectedHome.value == null && loadedHomes.isNotEmpty()) {
                     _selectedHome.value = loadedHomes.lastOrNull()
+                    _selectedHome.value?.let { loadRoofsForHome(it.id) } // Last tak for den første boligen ved oppstart
+                } else if (_selectedHome.value != null) {
+                    _selectedHome.value?.let { loadRoofsForHome(it.id) } // Oppdater taklisten hvis en bolig allerede er valgt ved lasting
                 }
             } catch (e: Exception) {
                 _homes.update { HomeUiState.Error(message = "Feil ved lasting av boliger", throwable = e) }
@@ -61,37 +81,45 @@ class SharedHomeViewModel @Inject constructor(
         return PowerPriceArea.NO1.name
     }
 
-    fun saveNewHome(
+    fun saveNewHomeWithRoof(
         address: String,
         latitude: Double,
         longitude: Double,
-        roofAreal: String,
-        roofAngle: String,
-        roofDirection: String
+        length: Double,
+        width: Double,
+        angle: Double,
+        direction: String
     ) {
         _addingHomeState.update { AddingHomeUiState.Loading }
         viewModelScope.launch {
             try {
-                val areal = roofAreal.toDoubleOrNull() ?: 0.0
-                val vinkel = roofAngle.toDoubleOrNull() ?: 0.0
+                val existingHome = homeRepo.findHomeByAddress(address)
 
-                val newHome = Home(
-                    address = address,
-                    latitude = latitude,
-                    longitude = longitude,
-                    roofAreal = areal,
-                    roofAngle = vinkel,
-                    roofDirection = roofDirection,
-                    priceArea = getPriceArea(address)
-                )
-                homeRepo.saveHome(newHome)
-
-                val updatedHomes = homeRepo.getAllHomes()
-                _homes.update { HomeUiState.Success(updatedHomes) }
-
-                _selectedHome.value = updatedHomes.lastOrNull()
-
-                _addingHomeState.update { AddingHomeUiState.Saved }
+                if (existingHome != null) {
+                    homeRepo.addRoofSurface(
+                        homeId = existingHome.id,
+                        length = length,
+                        width = width,
+                        direction = direction,
+                        angle = angle
+                    )
+                    loadHomes()
+                    _addingHomeState.update { AddingHomeUiState.Saved }
+                } else {
+                    val priceArea = getPriceArea(address)
+                    homeRepo.createNewHomeWithRoof(
+                        address = address,
+                        latitude = latitude,
+                        longitude = longitude,
+                        length = length,
+                        width = width,
+                        angle = angle,
+                        direction = direction,
+                        priceArea = priceArea
+                    )
+                    loadHomes()
+                    _addingHomeState.update { AddingHomeUiState.Saved }
+                }
 
             } catch (e: Exception) {
                 _homes.update { HomeUiState.Error(message = "Feil ved lagring av bolig", throwable = e) }
@@ -148,4 +176,11 @@ sealed class AddingHomeUiState {
     object Loading : AddingHomeUiState()
     object Saved : AddingHomeUiState()
     data class Error(val message: String? = null, val throwable: Throwable? = null) : AddingHomeUiState()
+}
+
+sealed class RoofUiState<out T> {
+    object Loading : RoofUiState<Nothing>()
+    data class Success<out T>(val data: T) : RoofUiState<T>()
+    data class Error(val message: String? = null, val throwable: Throwable? = null) : RoofUiState<Nothing>()
+    object Idle : RoofUiState<Nothing>()
 }

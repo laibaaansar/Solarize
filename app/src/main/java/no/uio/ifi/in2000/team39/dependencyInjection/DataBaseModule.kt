@@ -12,6 +12,7 @@ import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.FrostDao
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.HKSDao
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.HomeDao
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.PVGISDao
+import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.RoofDao
 import javax.inject.Singleton
 
 
@@ -58,5 +59,10 @@ object DatabaseModule {
     @Provides
     fun provideHKSDao(appDatabase: AppDatabase): HKSDao {
         return appDatabase.hksDao()
+    }
+
+    @Provides
+    fun provideRoofDao(appDatabase: AppDatabase): RoofDao {
+        return appDatabase.roofDao()
     }
 }

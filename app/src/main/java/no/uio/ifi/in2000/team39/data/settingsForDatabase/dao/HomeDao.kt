@@ -14,9 +14,14 @@ interface HomeDao {
     @Query("SELECT * FROM home_table")
     suspend fun getAllHomes(): List<Home>
 
-    //SELECT * WHERE latitude = :lat AND longitude = :lon: Henter en bestemt bolig.
     @Query("SELECT * FROM home_table WHERE latitude = :lat AND longitude = :lon")
     suspend fun getHome(lat: Double, lon: Double): Home?
+
+    @Query("SELECT * FROM home_table WHERE address = :address")
+    suspend fun getHomeByAddress(address: String): Home?
+
+    @Query("SELECT * FROM home_table WHERE id = :homeId")
+    suspend fun getHomeById(homeId: Int): Home?
 
     @Delete
     suspend fun deleteHome(home: Home)

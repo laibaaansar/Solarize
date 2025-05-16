@@ -14,7 +14,6 @@ import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.ui.AddingHomeUiState
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
-import no.uio.ifi.in2000.team39.ui.HomeUiState
 import no.uio.ifi.in2000.team39.ui.components.LoadingScreen
 import no.uio.ifi.in2000.team39.ui.map.components.SearchBar
 import no.uio.ifi.in2000.team39.ui.map.components.MapViewComponent
@@ -182,15 +181,16 @@ fun MapScreen(
             ModalBottomSheet(onDismissRequest = { showBottomSheet = false }) {
                 AddressBottomSheet(
                     geocodingResult = mapUiState.geocodingResult,
-                    onSave = { fullAddress, takareal, vinkel, retning ->
+                    onSave = { fullAddress, lengde, bredde, vinkel, retning ->
                         mapUiState.coordinates?.let { coordinates ->
-                            sharedHomeViewModel.saveNewHome(
+                            sharedHomeViewModel.saveNewHomeWithRoof(
                                 address = fullAddress,
                                 latitude = coordinates.latitude,
                                 longitude = coordinates.longitude,
-                                roofAreal = takareal,
-                                roofAngle = (vinkel.toFloatOrNull() ?: 0f).toString(),
-                                roofDirection = retning.toFloatOrNull()?.let { mapViewModel.compassToPVGIS(it) }?.toString() ?: "0"
+                                length = lengde.toDouble(),
+                                width = bredde.toDouble(),
+                                angle = vinkel.toDouble(),
+                                direction = retning
                             )
                             showBottomSheet = false
                         }

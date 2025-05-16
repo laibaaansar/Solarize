@@ -15,11 +15,12 @@ import no.uio.ifi.in2000.team39.model.map.components.AddressInputValidator as Va
 @Composable
 fun AddressBottomSheet(
     geocodingResult: GeocodingResult?,
-    onSave: (String, String, String, String) -> Unit,
+    onSave: (String, String, String, String, String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var takareal by remember { mutableStateOf("") }
+    var lengde by remember { mutableStateOf("") }
+    var bredde by remember { mutableStateOf("") }
     var vinkel by remember { mutableStateOf("") }
     var retning by remember { mutableStateOf("") }
 
@@ -30,11 +31,12 @@ fun AddressBottomSheet(
     val parsedNumber = address?.house_number ?: displayWords.lastOrNull { it.any { c -> c.isDigit() } }
     val parsedRoad = address?.road ?: displayWords.dropLast(1).joinToString(" ").takeIf { it.isNotBlank() }
 
-    val isTakarealValid = Validator.isPositiveInt(takareal)
+    val isLengdeValid = Validator.isPositiveDouble(lengde)
+    val isBreddeValid = Validator.isPositiveDouble(bredde)
     val isVinkelValid = Validator.isAngleValid(vinkel)
     val isRetningValid = Validator.isDirectionValid(retning)
     val isAddressValid = !parsedRoad.isNullOrBlank() && !parsedNumber.isNullOrBlank()
-    val isValid = isAddressValid && isTakarealValid && isVinkelValid && isRetningValid
+    val isValid = isAddressValid && isLengdeValid && isBreddeValid && isVinkelValid && isRetningValid
 
     val fullAddress = buildString {
         if (!parsedRoad.isNullOrBlank() && !parsedNumber.isNullOrBlank()) append("$parsedRoad $parsedNumber")
@@ -62,20 +64,41 @@ fun AddressBottomSheet(
         Spacer(modifier = Modifier.height(16.dp))
 
         OutlinedTextField(
-            value = takareal,
+            value = lengde,
             onValueChange = {
-                if (Validator.isDigitsOnly(it)) takareal = Validator.clampArea(it)
+                if (Validator.isDigitsOrDot(it)) lengde = Validator.clampDimension(it)
             },
-            label = { Text("Takareal (m²)") },
-            isError = !isTakarealValid && takareal.isNotBlank(),
+            label = { Text("Taklengde (m)") },
+            isError = !isLengdeValid && lengde.isNotBlank(),
             supportingText = {
-                if (!isTakarealValid && takareal.isNotBlank())
-                    Text("Takareal må være minst 1 m²")
+                if (!isLengdeValid && lengde.isNotBlank())
+                    Text("Taklengde må være positiv")
             },
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions.Default.copy(
                 keyboardType = KeyboardType.Number,
-                imeAction = ImeAction.Done
+                imeAction = ImeAction.Next
+            ),
+            colors = OutlinedTextFieldDefaults.colors()
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = bredde,
+            onValueChange = {
+                if (Validator.isDigitsOrDot(it)) bredde = Validator.clampDimension(it)
+            },
+            label = { Text("Takbredde (m)") },
+            isError = !isBreddeValid && bredde.isNotBlank(),
+            supportingText = {
+                if (!isBreddeValid && bredde.isNotBlank())
+                    Text("Takbredde må være positiv")
+            },
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions.Default.copy(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Next
             ),
             colors = OutlinedTextFieldDefaults.colors()
         )
@@ -94,7 +117,7 @@ fun AddressBottomSheet(
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions.Default.copy(
                 keyboardType = KeyboardType.Number,
-                imeAction = ImeAction.Done
+                imeAction = ImeAction.Next
             ),
             colors = OutlinedTextFieldDefaults.colors()
         )
@@ -133,7 +156,7 @@ fun AddressBottomSheet(
 
             Button(
                 onClick = {
-                    onSave(fullAddress, takareal, vinkel, retning)
+                    onSave(fullAddress, lengde, bredde, vinkel, retning)
                 },
                 enabled = isValid,
                 modifier = Modifier.weight(1f)

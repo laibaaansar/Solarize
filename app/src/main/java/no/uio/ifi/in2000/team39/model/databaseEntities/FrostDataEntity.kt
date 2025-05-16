@@ -9,17 +9,17 @@ import androidx.room.PrimaryKey
     tableName = "frost_data_table",
     foreignKeys = [
         ForeignKey(
-            entity = Home::class,
+            entity = RoofEntity::class,
             parentColumns = ["id"],
-            childColumns = ["homeId"],
+            childColumns = ["roofId"],
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index(value = ["homeId"], unique = true)]
+    indices = [Index(value = ["roofId"], unique = true)]
 )
 data class FrostDataEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
-    val homeId: Long,
+    val roofId: Long,
     val latitude: Double,
     val longitude: Double,
     val avgTemperature: Double?,

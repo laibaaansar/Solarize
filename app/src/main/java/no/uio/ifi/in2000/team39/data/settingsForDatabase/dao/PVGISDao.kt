@@ -14,16 +14,23 @@ interface PVGISDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPVGISData(pvgisData: PVGISDataEntity): Long // Returnerer ID
 
-    @Query("SELECT * FROM pvgis_data_table WHERE homeId = :homeId")
-    suspend fun getPVGISData(homeId: Int): PVGISDataEntity?
+    @Query("SELECT * FROM pvgis_data_table WHERE roofId = :roofId")
+    suspend fun getPVGISDataForRoof(roofId: Int): PVGISDataEntity?
 
     // PVGIS (Månedlig)
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAllPVGISMonthlyData(monthlyData: List<PVGISMonthlyDataEntity>)
 
-    @Query("SELECT * FROM pvgis_monthly_data_table WHERE parentLatitude = :lat AND parentLongitude = :lon")
-    suspend fun getMonthlyPVGISDataForCoordinates(lat: Double, lon: Double): List<PVGISMonthlyDataEntity>
+    @Query("DELETE FROM pvgis_data_table WHERE roofId = :roofId")
+    suspend fun deletePVGISDataForRoof(roofId: Int)
 
-    @Query("SELECT * FROM pvgis_monthly_data_table WHERE homeId = :homeId")
-    suspend fun getMonthlyPVGISDataFromHomeId(homeId: Int): List<PVGISMonthlyDataEntity>
+    @Query("DELETE FROM pvgis_monthly_data_table WHERE roofId = :roofId")
+    suspend fun deleteAllMonthlyPVGISDataForRoof(roofId: Int)
+
+    // Legg til funksjoner for å hente data knyttet til en Home (for å summere data fra alle tak)
+    @Query("SELECT * FROM pvgis_data_table WHERE roofId IN (SELECT id FROM roof_surface_table WHERE homeId = :homeId)")
+    suspend fun getAllPVGISDataForHome(homeId: Int): List<PVGISDataEntity>
+
+    @Query("SELECT * FROM pvgis_monthly_data_table WHERE roofId IN (SELECT id FROM roof_surface_table WHERE homeId = :homeId)")
+    suspend fun getAllMonthlyPVGISDataForHome(homeId: Int): List<PVGISMonthlyDataEntity>
 }

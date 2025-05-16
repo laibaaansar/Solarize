@@ -15,21 +15,21 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.CASCADE
         ),
         ForeignKey(
-            entity = Home::class,
+            entity = RoofEntity::class,
             parentColumns = ["id"],
-            childColumns = ["homeId"],
+            childColumns = ["roofId"],
             onDelete = ForeignKey.CASCADE
         )
     ],
     indices = [
         Index(value = ["frostDataId"]),
-        Index(value = ["homeId"]),
+        Index(value = ["roofId"]),
         Index(value = ["frostDataId", "month"], unique = true)
     ]
 )
 data class FrostMonthlyDataEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
-    val homeId: Long,
+    val roofId: Long,
     val frostDataId: Int,
     val parentLatitude: Double,
     val parentLongitude: Double,

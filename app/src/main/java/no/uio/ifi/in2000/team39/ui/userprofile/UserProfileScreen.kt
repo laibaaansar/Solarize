@@ -17,11 +17,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.*
 import androidx.compose.ui.layout.ContentScale
 import no.uio.ifi.in2000.team39.R
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
+import no.uio.ifi.in2000.team39.model.databaseEntities.RoofEntity
 import no.uio.ifi.in2000.team39.ui.HomeUiState
+import no.uio.ifi.in2000.team39.ui.RoofUiState
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SolarImage
 import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedSun
 import no.uio.ifi.in2000.team39.ui.userprofile.components.QandABox
@@ -29,13 +34,13 @@ import no.uio.ifi.in2000.team39.ui.userprofile.components.QandAPopup
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SettingsIcon
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SettingsPopup
 
-
 @Composable
 fun UserProfileScreen(
     sharedHomeViewModel: SharedHomeViewModel,
     userViewModel: UserScreenViewModel = hiltViewModel()
 ) {
     val homesState by sharedHomeViewModel.homes.collectAsState()
+    val roofsState by sharedHomeViewModel.roofsForSelectedHome.collectAsState()
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
     val showInfoPopup by userViewModel.isInfoPopupVisible.collectAsState()
     val showQandAPopup by userViewModel.isQandAPopupVisible.collectAsState()
@@ -43,10 +48,15 @@ fun UserProfileScreen(
     var showSettingsDialog by remember { mutableStateOf(false) }
     var homes by remember { mutableStateOf<List<Home>>(emptyList()) }
     var showConfirmResetDialog by remember { mutableStateOf(false) }
-
+    var currentRoofIndex by remember { mutableStateOf(0) }
 
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
+    }
+
+    LaunchedEffect(selectedHome) {
+        selectedHome?.id?.let { sharedHomeViewModel.loadRoofsForHome(it) }
+        currentRoofIndex = 0 // Reset index når ny bolig velges
     }
 
     LaunchedEffect(homesState) {
@@ -56,33 +66,31 @@ fun UserProfileScreen(
             }
 
             is HomeUiState.Error -> {
-
+                // Håndter feil
             }
 
             HomeUiState.Loading -> {
+                // Vis loading-indikator
             }
 
             HomeUiState.Idle -> {
+                // Initial tilstand
             }
         }
     }
 
     val homeToShow = selectedHome ?: Home(
-        address      = "Ingen bolig valgt",
-        latitude     = 0.0,
-        longitude    = 0.0,
-        roofAreal    = 0.0,
-        roofAngle    = 0.0,
-        roofDirection= "-",
-        priceArea    = "NO1"
+        address = "Ingen bolig valgt",
+        latitude = 0.0,
+        longitude = 0.0,
+        priceArea = "NO1"
     )
 
-
-
-    Box(modifier = Modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colorScheme.background)) {
-
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -90,31 +98,29 @@ fun UserProfileScreen(
                 .padding(top = 50.dp)
         ) {
             Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    HomeSelectorBarDropdown(
-                        selectedHome = selectedHome,
-                        homes = homes,
-                        onHomeSelected = {
-                            sharedHomeViewModel.selectHome(it)
-                            showBubble = false   // skjuler bobla når et eller fler hjem er lagret
-                        },
-                        onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
-                        showSnackBar = {
-                            showBubble = true
-                        },
-                        modifier = Modifier.weight(0.8f)
-
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    SettingsIcon(
-                        onClick = { showSettingsDialog = true }
-                    )
-                }
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                HomeSelectorBarDropdown(
+                    selectedHome = selectedHome,
+                    homes = homes,
+                    onHomeSelected = {
+                        sharedHomeViewModel.selectHome(it)
+                        showBubble = false   // skjuler bobla når et eller fler hjem er lagret
+                    },
+                    onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
+                    showSnackBar = {
+                        showBubble = true
+                    },
+                    modifier = Modifier.weight(0.8f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                SettingsIcon(
+                    onClick = { showSettingsDialog = true }
+                )
+            }
 
             Box(
                 modifier = Modifier
@@ -152,19 +158,75 @@ fun UserProfileScreen(
                         )
                     }
                 }
-
             }
 
-                Box(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                ) {
-                    AddressCard(
-                        home = homeToShow,
+            Spacer(modifier = Modifier.height(16.dp))
+
+            when (roofsState) {
+                is RoofUiState.Success -> {
+                    val roofs = (roofsState as RoofUiState.Success<List<RoofEntity>>).data
+                    if (roofs.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Button(
+                                onClick = { if (currentRoofIndex > 0) currentRoofIndex-- },
+                                enabled = currentRoofIndex > 0
+                            ) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Forrige sesong",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = 8.dp)
+                            ) {
+                                AddressCard(home = homeToShow, roof = roofs[currentRoofIndex], modifier = Modifier.fillMaxWidth())
+                            }
+                            Button(
+                                onClick = { if (currentRoofIndex < roofs.size - 1) currentRoofIndex++ },
+                                enabled = currentRoofIndex < roofs.size - 1
+                            ) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = "Forrige sesong",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                        ) {
+                            AddressCard(home = homeToShow, roof = RoofEntity(0, 0, 1, 0.0, 0.0, "", 0.0, 0)) // Viser boliginfo selv uten tak
+                        }
+                    }
+                }
+                is RoofUiState.Loading -> {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                }
+                is RoofUiState.Error -> {
+                    Text("Feil ved lasting av tak.", color = MaterialTheme.colorScheme.error)
+                }
+                else -> {
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                    )
+                            .padding(horizontal = 16.dp)
+                    ) {
+                        AddressCard(home = homeToShow, roof = RoofEntity(0, 0, 1, 0.0, 0.0, "", 0.0, 0)) // Viser boliginfo i initialtilstand
+                    }
                 }
+            }
 
             Spacer(modifier = Modifier.padding(16.dp))
 
@@ -179,10 +241,9 @@ fun UserProfileScreen(
                     modifier = Modifier
                         .fillMaxSize()
                 )
-
             }
 
-                Spacer(modifier = Modifier.padding(16.dp))
+            Spacer(modifier = Modifier.padding(16.dp))
 
             Box(
                 modifier = Modifier
@@ -190,13 +251,11 @@ fun UserProfileScreen(
                     .padding(horizontal=16.dp)
             ) {
                 QandABox(
-                    onClick = { userViewModel.toggleQandAPopup()},
+                    onClick = { userViewModel.toggleQandAPopup() },
                     modifier = Modifier
                         .fillMaxSize()
                 )
             }
-
-
 
             if (showInfoPopup) {
                 InfoPopup(onDismiss = { userViewModel.toggleInfoPopup() })
@@ -205,13 +264,11 @@ fun UserProfileScreen(
                 QandAPopup(onDismiss = { userViewModel.toggleQandAPopup() })
             }
 
-
             if (showSettingsDialog) {
                 SettingsPopup(
-                    onDismiss= {showSettingsDialog = false},
+                    onDismiss = { showSettingsDialog = false },
                     onResetAppData = {
                         showConfirmResetDialog = true
-
                     }
                 )
             }
@@ -239,11 +296,6 @@ fun UserProfileScreen(
                     }
                 )
             }
-
-
         }
-
     }
 }
-
-
