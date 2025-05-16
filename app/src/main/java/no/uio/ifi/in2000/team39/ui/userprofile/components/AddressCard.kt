@@ -42,7 +42,7 @@ fun AddressCard(home: Home, roof: RoofEntity, modifier: Modifier = Modifier) {
                     color = MaterialTheme.colorScheme.outline,
                     shape = RoundedCornerShape(16.dp)
                 ),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiary)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Row(
                 modifier = Modifier
@@ -56,15 +56,15 @@ fun AddressCard(home: Home, roof: RoofEntity, modifier: Modifier = Modifier) {
                     Text(
                         text = home.address,
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Lengde: ${roof.roofLength} m", color = MaterialTheme.colorScheme.onBackground)
-                    Text("Bredde: ${roof.roofWidth} m", color = MaterialTheme.colorScheme.onBackground)
-                    Text("Vinkel: ${roof.roofAngle}°", color = MaterialTheme.colorScheme.onBackground)
-                    Text("Retning: ${roof.roofDirection}", color = MaterialTheme.colorScheme.onBackground)
-                    Text("Antall paneler det er plass til: ${roof.panels}", color = MaterialTheme.colorScheme.onBackground)
+                    Text("Lengde: ${roof.roofLength} m", color = MaterialTheme.colorScheme.primary)
+                    Text("Bredde: ${roof.roofWidth} m", color = MaterialTheme.colorScheme.primary)
+                    Text("Vinkel: ${roof.roofAngle}°", color = MaterialTheme.colorScheme.primary)
+                    Text("Retning: ${roof.roofDirection}", color = MaterialTheme.colorScheme.primary)
+                    Text("Antall paneler det er plass til: ${roof.panels}", color = MaterialTheme.colorScheme.primary)
                 }
 
                 Spacer(modifier = Modifier.width(16.dp))

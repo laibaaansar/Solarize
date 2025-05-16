@@ -14,28 +14,26 @@ import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = White,
-    secondary = PurpleGrey80,
-    tertiary = Pink80,
-    background = Black,
-    surface = SurfaceBlackThemeDarkOrange,
+    //|primary = White,
+    //secondary = PurpleGrey80,
+    //tertiary = Pink80,
+    //background = Black,
+    //surface = SurfaceBlackThemeDarkOrange,
     //onPrimary = Color.White,
     //onSecondary = Lighter,
-    onTertiary = Color.White,
-    onBackground = Color.Black,
-    onSurface = Color.Black
+    //onTertiary = Color.White,
+    //onBackground = Color.Black,
+    //onSurface = Color.Black
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = Black,
-    secondary = OrangeLight,
-    tertiary = Lighter,
+    secondary = OrangeSecondary,
+    tertiary = OrangeTertiary,
     background = White,
     surface = SurfaceLight,
-    onPrimary = OrangePrimary,
-    //onSecondary = Color.Black,
-    onTertiary = EvenLighter,
-    onBackground = DarkBrown, //brukes til tekst
+    onPrimary = OrangePrimary, //brukes til loading ikon go dividers
+    onBackground = DarkBrown, //brukes til Overskrifter
     outline = Brown //brukes til kanter på bokser
 
 )

@@ -54,11 +54,11 @@ fun AddressBottomSheet(
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Legg til bolig", style = MaterialTheme.typography.headlineSmall)
+        Text("Legg til bolig", style = MaterialTheme.typography.headlineSmall, color= MaterialTheme.colorScheme.primary)
 
         if (fullAddress.isNotBlank()) {
             Spacer(modifier = Modifier.height(4.dp))
-            Text("Adresse: $fullAddress", style = MaterialTheme.typography.bodyLarge)
+            Text("Adresse: $fullAddress", style = MaterialTheme.typography.bodyLarge,color = MaterialTheme.colorScheme.primary)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -79,7 +79,7 @@ fun AddressBottomSheet(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Next
             ),
-            colors = OutlinedTextFieldDefaults.colors()
+            colors = OutlinedTextFieldDefaults.colors( focusedTextColor = MaterialTheme.colorScheme.primary,)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -100,7 +100,7 @@ fun AddressBottomSheet(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Next
             ),
-            colors = OutlinedTextFieldDefaults.colors()
+            colors = OutlinedTextFieldDefaults.colors( focusedTextColor = MaterialTheme.colorScheme.primary,)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -119,9 +119,8 @@ fun AddressBottomSheet(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Next
             ),
-            colors = OutlinedTextFieldDefaults.colors()
+            colors = OutlinedTextFieldDefaults.colors(       )
         )
-
         Spacer(modifier = Modifier.height(8.dp))
 
         OutlinedTextField(
@@ -136,9 +135,9 @@ fun AddressBottomSheet(
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions.Default.copy(
                 keyboardType = KeyboardType.Number,
-                imeAction = ImeAction.Done
-            ),
-            colors = OutlinedTextFieldDefaults.colors()
+                imeAction = ImeAction.Done,
+              ),
+            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.primary)
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -151,17 +150,17 @@ fun AddressBottomSheet(
                 onClick = onDismiss,
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Avbryt")
+                Text("Avbryt", color = MaterialTheme.colorScheme.primary)
             }
 
-            Button(
+            OutlinedButton(
                 onClick = {
                     onSave(fullAddress, lengde, bredde, vinkel, retning)
                 },
                 enabled = isValid,
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Lagre")
+                Text("Lagre", color = MaterialTheme.colorScheme.primary)
             }
         }
     }

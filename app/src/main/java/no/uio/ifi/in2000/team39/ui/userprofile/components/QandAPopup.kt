@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import no.uio.ifi.in2000.team39.ui.theme.EvenLighter
 import androidx.compose.material3.HorizontalDivider
 
 @Composable
@@ -37,12 +36,13 @@ fun QandAPopup(onDismiss: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize(),
             shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.surface
         ) {
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
-                    .background(color = EvenLighter)
+                    .background(color = MaterialTheme.colorScheme.surface
+                    )
                     .padding(20.dp)
             ) {
                 IconButton(
@@ -58,15 +58,15 @@ fun QandAPopup(onDismiss: () -> Unit) {
                 Text(
                     text = "Ofte stilte spørsmål",
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 Spacer(Modifier.height(20.dp))
 
                 InfoSection(
-                    title = "Ofte stilte spørsmål",
+                    title = "Hva skjer med overskuddsstrøm?",
                     items = listOf(
-                        "Hva skjer med overskuddsstrøm?\n– Du kan selge overskuddsstrøm tilbake til strømnettet og få betalt fra strømleverandøren din.",
+                        "Du kan selge overskuddsstrøm tilbake til strømnettet og få betalt fra strømleverandøren din.",
                     )
                 )
                 HorizontalDivider(
@@ -74,12 +74,12 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 InfoSection(
-                    title = "Ofte stilte spørsmål",
+                    title = "Fungerer solceller på vinteren?",
                     items = listOf(
-                        "Fungerer solceller på vinteren?\n– Ja, men produksjonen er lavere. Solceller fungerer faktisk best i kaldt vær, men snø og mørketid reduserer produksjonen.",
+                        "Ja, men produksjonen er lavere. Solceller fungerer faktisk best i kaldt vær, men snø og mørketid reduserer produksjonen.",
                     )
                 )
 
@@ -88,12 +88,12 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 InfoSection(
-                    title = "Ofte stilte spørsmål",
+                    title = "Hva skjer når det er overskyet?",
                     items = listOf(
-                        "Hva skjer når det er overskyet?\n– Solceller produserer fortsatt strøm, men mindre enn på solrike dager.",
+                        "Solceller produserer fortsatt strøm, men mindre enn på solrike dager.",
                     )
                 )
                 HorizontalDivider(
@@ -101,12 +101,12 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 InfoSection(
-                    title = "Ofte stilte spørsmål",
+                    title = "Hvor mye kan jeg spare?",
                     items = listOf(
-                        "Hvor mye kan jeg spare?\n– Det varierer, men mange sparer flere tusen kroner i året, spesielt med høye strømpriser.",
+                        "Det varierer, men mange sparer flere tusen kroner i året, spesielt med høye strømpriser.",
                     )
                 )
                 HorizontalDivider(
@@ -114,12 +114,12 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 InfoSection(
-                    title = "Ofte stilte spørsmål",
+                    title = "Trenger jeg vedlikehold?",
                     items = listOf(
-                        "Trenger jeg vedlikehold?\n– Nei, solceller er nesten vedlikeholdsfrie. Du bør likevel fjerne snø og smuss for best effekt.",
+                        "Nei, solceller er nesten vedlikeholdsfrie. Du bør likevel fjerne snø og smuss for best effekt.",
                     )
                 )
                 HorizontalDivider(
@@ -127,12 +127,12 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 InfoSection(
-                    title = "Ofte stilte spørsmål",
+                    title = "Hvor lenge varer solcellepaneler?",
                     items = listOf(
-                        "Hvor lenge varer solcellepaneler?\n– De fleste har en levetid på 25–30 år og kommer med garanti på 20–25 år.",
+                        "De fleste har en levetid på 25–30 år og kommer med garanti på 20–25 år.",
                     )
                 )
                 HorizontalDivider(
@@ -140,12 +140,12 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 InfoSection(
-                    title = "Ofte stilte spørsmål",
+                    title = "Må jeg ha batteri?",
                     items = listOf(
-                        "Må jeg ha batteri?\n– Nei, men batterier kan lagre strøm til senere bruk og gjøre deg mindre avhengig av strømnettet.",
+                        "Nei, men batterier kan lagre strøm til senere bruk og gjøre deg mindre avhengig av strømnettet.",
                     )
                 )
                 HorizontalDivider(
@@ -153,12 +153,12 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 InfoSection(
-                    title = "Ofte stilte spørsmål",
+                    title = "Hva skjer når jeg ikke er hjemme?",
                     items = listOf(
-                        "Hva skjer når jeg ikke er hjemme?\n– Strømmen du ikke bruker, sendes til nettet automatisk – du taper ikke produksjon."
+                        "Strømmen du ikke bruker, sendes til nettet automatisk – du taper ikke produksjon."
                     )
                 )
 
@@ -167,7 +167,7 @@ fun QandAPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
 

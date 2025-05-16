@@ -27,7 +27,7 @@ fun LayerToggleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         Icon(
             painter = painterResource(id = R.drawable.map),
             contentDescription = "Map icon",
-            //tint = MaterialTheme.colorScheme.primary
+            tint = MaterialTheme.colorScheme.primary
         )
     }
 }

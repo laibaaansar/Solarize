@@ -100,7 +100,7 @@ fun SavingGraphDetailScreen(
                         if (selectedIndex.intValue < tabPositions.size) {
                             TabRowDefaults.SecondaryIndicator(
                                 Modifier.tabIndicatorOffset(tabPositions[selectedIndex.intValue]),
-                                color = Color(0xffff5500)
+                                color = MaterialTheme.colorScheme.onPrimary
                             )
                         }
                     },

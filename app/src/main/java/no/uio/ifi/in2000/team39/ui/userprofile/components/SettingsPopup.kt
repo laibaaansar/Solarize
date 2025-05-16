@@ -48,7 +48,7 @@ fun SettingsPopup(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Tilbake",
-                        tint = MaterialTheme.colorScheme.onSurface
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
 
@@ -60,30 +60,38 @@ fun SettingsPopup(
                     Text(
                         text = "Innstillinger",
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = MaterialTheme.colorScheme.primary
+
                     )
                     Spacer(Modifier.height(16.dp))
 
 
                     HorizontalDivider(
                         thickness = 2.dp,
-                        color = MaterialTheme.colorScheme.secondary
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
 
                     Spacer(Modifier.height(32.dp))
 
                     // 1) App-versjon
                     SettingItem(label = "App-versjon", content = {
-                        Text("1.0.0", color = MaterialTheme.colorScheme.onBackground)
+                        Text("1.0.0", color = MaterialTheme.colorScheme.primary)
                     })
-
+                    HorizontalDivider(
+                        thickness = 2.dp,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
 
                     // 2) Personvernpolicy (åpner egen popup)
                     SettingItem(label = "Personvernpolicy", content = {
                         TextButton(onClick = { showPrivacyDialog = true }) {
-                            Text("Les")
+                            Text("Les", color = MaterialTheme.colorScheme.primary)
                         }
                     })
+                    HorizontalDivider(
+                        thickness = 2.dp,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
 
                     // 3) Tilbakestill appdata
                     SettingItem(label = "Tilbakestill appdata", content = {
@@ -109,7 +117,7 @@ fun SettingsPopup(
     if (showPrivacyDialog) {
         AlertDialog(
             onDismissRequest = { showPrivacyDialog = false },
-            title = { Text("Personvernpolicy") },
+            title = { Text("Personvernpolicy", color = MaterialTheme.colorScheme.primary) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()).fillMaxHeight(0.6f)) {
                     Text(
@@ -122,13 +130,14 @@ fun SettingsPopup(
                                 "Ingen av funksjonene i appen krever tilgang til sensitive tillatelser som kamera, kontakter eller posisjon.\n" +
                                 "\n" +
                                 "Ved å bruke denne appen samtykker du til denne praksisen.\n",
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             },
             confirmButton = {
                 TextButton(onClick = { showPrivacyDialog = false }) {
-                    Text("Lukk")
+                    Text("Lukk", color = MaterialTheme.colorScheme.primary)
                 }
             }
         )
@@ -149,7 +158,7 @@ private fun SettingItem(
         Text(
             text = label,
             modifier = Modifier.weight(1f),
-            color = MaterialTheme.colorScheme.onBackground
+            color = MaterialTheme.colorScheme.primary
         )
         content()
     }

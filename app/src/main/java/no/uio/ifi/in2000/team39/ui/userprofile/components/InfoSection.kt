@@ -18,7 +18,7 @@ fun InfoSection(title: String, items: List<String>) {
             text = title,
             style = MaterialTheme.typography.titleMedium.copy(
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.outline
+                color = MaterialTheme.colorScheme.primary
             )
         )
         Spacer(Modifier.height(16.dp))

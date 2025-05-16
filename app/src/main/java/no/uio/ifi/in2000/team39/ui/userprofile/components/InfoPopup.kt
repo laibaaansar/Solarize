@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import no.uio.ifi.in2000.team39.ui.theme.EvenLighter
 import androidx.compose.material3.HorizontalDivider
 
 @Composable
@@ -37,12 +36,12 @@ fun InfoPopup(onDismiss: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize(),
             shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.surface
         ) {
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
-                    .background(color = EvenLighter)
+                    .background(color = MaterialTheme.colorScheme.surface)
                     .padding(20.dp)
             ) {
                 IconButton(
@@ -58,7 +57,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                 Text(
                     text = "Lær mer om solcellepaneler",
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 Spacer(Modifier.height(20.dp))
@@ -76,7 +75,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
                 InfoSection(
@@ -94,7 +93,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
                 InfoSection(
@@ -111,7 +110,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
                 InfoSection(
@@ -128,7 +127,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
                 InfoSection(
@@ -145,26 +144,16 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
-                InfoSection(
-                    title = "Hvordan komme i gang?",
-                    items = listOf(
-                        "1. Finn ut om det kan være aktuelt å installere solcellepaneler på din bolig",
-                        "3. Få en befaring eller vurdering av takets egnethet",
-                        "4. Installatøren fester solcellepanelene til taket ditt",
-                        "5. Få det godkjent og søk støtte fra Enova",
-                        "Start å produsere din egen strøm!"
-                    )
-                )
 
                 HorizontalDivider(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
                 InfoSection(
@@ -182,7 +171,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
 
             }
