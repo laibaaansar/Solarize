@@ -19,18 +19,21 @@ class HKSRepository @Inject constructor(
         val monthlyPrices = MutableList(12) { mutableListOf<Double>() }
 
         for (month in 1..12) {
-                val dayParams = HKSParams(
-                    year = year.toString(),
-                    month = "%02d".format(month),
-                    day = 10.toString(),
-                    area = params.area
+            val dayParams = HKSParams(
+                year = year.toString(),
+                month = "%02d".format(month),
+                day = 10.toString(),
+                area = params.area
+            )
+            try {
+                val prices = fetchElectricityPrices(dayParams)
+                prices.forEach { monthlyPrices[month - 1].add(it.nokPerKWh) }
+            } catch (e: Exception) {
+                Log.e(
+                    "HKSRepository",
+                    "Feil ved henting av priser for $year-${"%02d".format(month)}-15}: ${e.message}"
                 )
-                try {
-                    val prices = fetchElectricityPrices(dayParams)
-                    prices.forEach { monthlyPrices[month - 1].add(it.NOK_per_kWh) }
-                } catch (e: Exception) {
-                    Log.e("HKSRepository", "Feil ved henting av priser for $year-${"%02d".format(month)}-15}: ${e.message}")
-                }
+            }
         }
 
         return monthlyPrices.map {

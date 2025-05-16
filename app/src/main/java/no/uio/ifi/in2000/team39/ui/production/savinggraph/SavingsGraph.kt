@@ -1,7 +1,9 @@
 package no.uio.ifi.in2000.team39.ui.production.savinggraph
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -119,7 +121,7 @@ fun SavingGraph(
     columnThickness: Dp = 16.dp,
     zoomState: VicoZoomState
 ) {
-    val costs = monthlyCostData.map { it.costEquivalent ?:0.0}
+    val costs = monthlyCostData.map { it.costEquivalent ?: 0.0 }
     val months = monthlyCostData.map { MonthNames.getName(it.month).take(3) }
 
     ColumnChart(
@@ -224,7 +226,7 @@ fun SavingLineGraph(
     zoomState: VicoZoomState
 ) {
 
-    val costs = monthlyCostData.map { it.energyProduced}
+    val costs = monthlyCostData.map { it.energyProduced }
     val months = monthlyCostData.map { MonthNames.getName(it.month).take(3) }
 
     LineChart(

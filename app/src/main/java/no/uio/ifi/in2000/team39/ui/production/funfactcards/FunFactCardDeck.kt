@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team39.ui.production
+package no.uio.ifi.in2000.team39.ui.production.funfactcards
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -10,9 +10,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFactCard
 import no.uio.ifi.in2000.team39.ui.production.model.MonthlyData
 import kotlin.math.floor
+
+// FunFactCardDeck. Used to display the fun facts in the ProductionScreen.
 
 data class FunFact(val title: String, val fact: String)
 
@@ -30,7 +31,7 @@ fun FunFactCardDeck(monthlyData: MonthlyData, modifier: Modifier) {
         ),
         FunFact(
             title = "Dager med TV",
-            fact = "Du kan se på TV i ca. ${floor(monthlyData.energyProduced / (0.1 *24)).toInt()} dager med den produserte energien for denne måneden.",
+            fact = "Du kan se på TV i ca. ${floor(monthlyData.energyProduced / (0.1 * 24)).toInt()} dager med den produserte energien for denne måneden.",
         )
     )
 

@@ -3,7 +3,6 @@ package no.uio.ifi.in2000.team39.ui.userprofile.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,6 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,16 +24,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.HorizontalDivider
 
 @Composable
 fun InfoPopup(onDismiss: () -> Unit) {
 
-    Dialog(onDismissRequest = onDismiss,
+    Dialog(
+        onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
@@ -65,7 +65,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
                 InfoSection(
                     title = "Fordeler i Norge",
                     items = listOf(
-                        "Kaldt klima vil si høyere effektivitet. Solcellepaneler yter faktisk bedre når de er kalde. -5°C er nærmest ideelt." ,
+                        "Kaldt klima vil si høyere effektivitet. Solcellepaneler yter faktisk bedre når de er kalde. -5°C er nærmest ideelt.",
                         "Lange, lyse sommerdager gir høy produksjon."
                     )
                 )

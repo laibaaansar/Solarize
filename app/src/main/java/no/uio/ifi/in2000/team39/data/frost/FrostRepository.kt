@@ -1,12 +1,12 @@
 package no.uio.ifi.in2000.team39.data.frost
 
+import no.uio.ifi.in2000.team39.model.frost.Element
 import no.uio.ifi.in2000.team39.model.frost.Observation
 import no.uio.ifi.in2000.team39.model.frost.Station
-import no.uio.ifi.in2000.team39.model.frost.Element
 import javax.inject.Inject
 
 class FrostRepository @Inject constructor(
-    private val frostDataSource : FrostDataSource
+    private val frostDataSource: FrostDataSource
 ) {
     suspend fun fetchNearestStation(lat: Double, lon: Double): Station =
         frostDataSource.getNearestStationIdResponse(lat, lon).data.first()
@@ -17,18 +17,27 @@ class FrostRepository @Inject constructor(
         startDate: String,
         endDate: String
     ): List<Observation> =
-        frostDataSource.getWeatherObservationsResponse(stationId, elementTypes, startDate, endDate)?.data
+        frostDataSource.getWeatherObservationsResponse(
+            stationId,
+            elementTypes,
+            startDate,
+            endDate
+        )?.data
             ?: emptyList()
 
     suspend fun calculateMonthlyWeatherAverages(
         stationId: String,
         startDate: String,
         endDate: String,
-    ) : MutableMap<String, MutableList<Double>> {
+    ): MutableMap<String, MutableList<Double>> {
 
         val observationsResponse = frostDataSource.getWeatherObservationsResponse(
             stationId,
-            listOf("mean(air_temperature P1M)", "mean(snow_coverage_type P1M)", "mean(cloud_area_fraction P1M)"),
+            listOf(
+                "mean(air_temperature P1M)",
+                "mean(snow_coverage_type P1M)",
+                "mean(cloud_area_fraction P1M)"
+            ),
             startDate,
             endDate
         )?.data
@@ -80,7 +89,7 @@ class FrostRepository @Inject constructor(
         systemLoss: Double,
         radiationData: List<List<Double>>,
         weatherData: Map<String, List<Double>>
-    ) : List <Double> {
+    ): List<Double> {
 
         val k1 = -0.017237
         val k2 = -0.040465
@@ -93,10 +102,10 @@ class FrostRepository @Inject constructor(
 
         return List(12) { monthIndex ->
             val hourlyRadiationList = radiationData.getOrElse(monthIndex) { emptyList() }
-           
+
             val averageTemperatureForMonth =
                 checkNaN(weatherData["air_temperature"]?.getOrElse(monthIndex) { 6.0 }, 6.0)
-            
+
             val averageSnowCoverageForMonth =
                 checkNaN(weatherData["snow_coverage_type"]?.getOrElse(monthIndex) { 1.2 }, 0.2)
 
@@ -134,6 +143,7 @@ class FrostRepository @Inject constructor(
             monthlyEnergy * daysPerMonth[monthIndex]
         }
     }
+
     private fun checkNaN(value: Double?, defaultValue: Double): Double =
         if (value == null || value.isNaN()) defaultValue else value
 }

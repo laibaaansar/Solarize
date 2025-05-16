@@ -1,8 +1,7 @@
 package no.uio.ifi.in2000.team39.ui.userprofile.components
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -63,8 +62,14 @@ fun AddressCard(home: Home, roof: RoofEntity, modifier: Modifier = Modifier) {
                     Text("Lengde: ${roof.roofLength} m", color = MaterialTheme.colorScheme.primary)
                     Text("Bredde: ${roof.roofWidth} m", color = MaterialTheme.colorScheme.primary)
                     Text("Vinkel: ${roof.roofAngle}°", color = MaterialTheme.colorScheme.primary)
-                    Text("Retning: ${roof.roofDirection}", color = MaterialTheme.colorScheme.primary)
-                    Text("Antall paneler det er plass til: ${roof.panels}", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        "Retning: ${roof.roofDirection}",
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        "Antall paneler det er plass til: ${roof.panels}",
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
 
                 Spacer(modifier = Modifier.width(16.dp))

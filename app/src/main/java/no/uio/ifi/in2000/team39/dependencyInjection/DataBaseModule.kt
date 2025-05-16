@@ -17,12 +17,8 @@ import javax.inject.Singleton
 
 
 /**
- * DatabaseModule
- *
- * - Registrerer AppDatabase som en singleton med Hilt
- * - Gir ut de forskjellige DAO-ene som dependencies
- * - Gjør at Room kan brukes overalt i prosjektet via @Inject
- */
+  Dependency injection for the database.
+**/
 
 @Module
 @InstallIn(SingletonComponent::class)

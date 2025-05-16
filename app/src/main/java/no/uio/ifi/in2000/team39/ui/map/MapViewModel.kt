@@ -33,7 +33,6 @@ import org.maplibre.android.style.layers.PropertyFactory.iconAnchor
 import org.maplibre.android.style.layers.PropertyFactory.iconColor
 import org.maplibre.android.style.layers.PropertyFactory.iconIgnorePlacement
 import org.maplibre.android.style.layers.PropertyFactory.iconImage
-import org.maplibre.android.style.layers.PropertyFactory.iconOffset
 import org.maplibre.android.style.layers.PropertyFactory.visibility
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
@@ -53,7 +52,7 @@ class MapViewModel @Inject constructor(
     val suggestions: StateFlow<List<String>> = _suggestions.asStateFlow()
 
     // Map Settings
-    val mapSettings = MapSettings()
+    private val mapSettings = MapSettings()
     private var _mapLayers: MapLayers? = null
     private var mapLibreMap: MapLibreMap? = null
 
@@ -77,15 +76,16 @@ class MapViewModel @Inject constructor(
 
             addOnCameraIdleListener {
                 _uiState.update { currentState ->
-                    currentState.copy(cameraPosition = cameraPosition, currentZoom = cameraPosition.zoom)
+                    currentState.copy(
+                        cameraPosition = cameraPosition,
+                        currentZoom = cameraPosition.zoom
+                    )
                 }
                 updateMarker()
             }
 
-
-
             setStyle(Style.Builder().fromUri("asset://map/empty.json")) { style ->
-                initializeMap(style, context)
+                initializeMap(style)
                 initializeMarkerLayer(style, context)
                 updateMarker()
                 _uiState.update { it.copy(isLoading = false) }
@@ -93,8 +93,8 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    fun initializeMap(style: Style, context: Context) {
-        _mapLayers = mapRepository.initializeMapStyle(style, context, mapSettings)
+    private fun initializeMap(style: Style) {
+        _mapLayers = mapRepository.initializeMapStyle(style)
         updateLayerVisibility(uiState.value.isOsmVisible)
     }
 
@@ -135,7 +135,7 @@ class MapViewModel @Inject constructor(
     }
 
     // Layer Toggle with Feedback
-    fun toggleLayer(context: Context) {
+    fun toggleLayer() {
         val isOsmVisible = !uiState.value.isOsmVisible
         val currentZoom = mapLibreMap?.cameraPosition?.zoom ?: 0.0
 
@@ -172,7 +172,7 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    // Handles the address search and updates the UI state accordingly
+    // Handles the address search and updates the UI state
     fun searchAddress(address: String) {
         _uiState.update { it.copy(isLoading = true, searchState = SearchState.Loading) }
 
@@ -183,12 +183,18 @@ class MapViewModel @Inject constructor(
                     handleSearchSuccess(result)
                 } else {
                     _uiState.update {
-                        it.copy(searchState = SearchState.Error("Ingen adresser funnet"), isLoading = false)
+                        it.copy(
+                            searchState = SearchState.Error("Ingen adresser funnet"),
+                            isLoading = false
+                        )
                     }
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(searchState = SearchState.Error(e.message ?: "Ukjent feil"), isLoading = false)
+                    it.copy(
+                        searchState = SearchState.Error(e.message ?: "Ukjent feil"),
+                        isLoading = false
+                    )
                 }
             }
         }
@@ -205,7 +211,7 @@ class MapViewModel @Inject constructor(
             result.address?.let { addr ->
                 listOfNotNull(
                     addr.road,
-                    addr.house_number,
+                    addr.houseNumber,
                     addr.postcode,
                     addr.city ?: addr.town ?: addr.village,
                     addr.county
@@ -238,12 +244,18 @@ class MapViewModel @Inject constructor(
                     handleReverseGeocodeSuccess(result, LatLng(latitude, longitude))
                 } else {
                     _uiState.update {
-                        it.copy(searchState = SearchState.Error("Ingen adresse funnet"), isLoading = false)
+                        it.copy(
+                            searchState = SearchState.Error("Ingen adresse funnet"),
+                            isLoading = false
+                        )
                     }
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(searchState = SearchState.Error(e.message ?: "Ukjent feil"), isLoading = false)
+                    it.copy(
+                        searchState = SearchState.Error(e.message ?: "Ukjent feil"),
+                        isLoading = false
+                    )
                 }
             }
         }
@@ -254,7 +266,7 @@ class MapViewModel @Inject constructor(
             result.address?.let { addr ->
                 listOfNotNull(
                     addr.road,
-                    addr.house_number,
+                    addr.houseNumber,
                     addr.postcode,
                     addr.city ?: addr.town ?: addr.village,
                     addr.county
@@ -288,7 +300,7 @@ class MapViewModel @Inject constructor(
 
     private fun updateMarker() {
         getMarkerGeoJson()?.let { geoJson ->
-            mapLibreMap?.getStyle()?.getSourceAs<GeoJsonSource>("marker-source")?.setGeoJson(geoJson)
+            mapLibreMap?.style?.getSourceAs<GeoJsonSource>("marker-source")?.setGeoJson(geoJson)
         }
     }
 
@@ -307,7 +319,5 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    fun compassToPVGIS(compass: Float): Float {
-        return (180f - compass + 360f) % 360f
-    }
+
 }

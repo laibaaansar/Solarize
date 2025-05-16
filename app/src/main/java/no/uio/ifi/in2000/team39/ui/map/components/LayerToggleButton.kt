@@ -8,10 +8,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import no.uio.ifi.in2000.team39.R // Make sure your R import matches your app's package
+import no.uio.ifi.in2000.team39.R
+
+// Toggle between map and satellite view
 
 @Composable
 fun LayerToggleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {

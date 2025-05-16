@@ -19,12 +19,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team39.model.map.SearchState
 
+// This is the search bar component on map screen
 
 @Composable
 fun SearchBar(
@@ -38,20 +38,33 @@ fun SearchBar(
     Column(
         modifier = modifier
             .padding(horizontal = 30.dp)
-            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.95f), shape = RoundedCornerShape(12.dp))
+            .background(
+                MaterialTheme.colorScheme.background.copy(alpha = 0.95f),
+                shape = RoundedCornerShape(12.dp)
+            )
             .padding(8.dp)
     ) {
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            placeholder = { Text("Søk på adresse", color =  MaterialTheme.colorScheme.primary,) },
-            leadingIcon = { Icon(imageVector = Icons.Filled.Place, contentDescription = "Kart ikon", tint = MaterialTheme.colorScheme.primary) },
+            placeholder = { Text("Søk på adresse", color = MaterialTheme.colorScheme.primary) },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Filled.Place,
+                    contentDescription = "Kart ikon",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            },
             trailingIcon = {
                 IconButton(
                     onClick = onSearch,
                     enabled = query.isNotBlank()
                 ) {
-                    Icon(imageVector = Icons.Filled.Search, contentDescription = "Søk", tint =  MaterialTheme.colorScheme.primary,)
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = "Søk",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
             },
             singleLine = true,
@@ -60,7 +73,7 @@ fun SearchBar(
             modifier = Modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = MaterialTheme.colorScheme.primary
-        )
+            )
         )
 
         if (!displayName.isNullOrBlank()) {

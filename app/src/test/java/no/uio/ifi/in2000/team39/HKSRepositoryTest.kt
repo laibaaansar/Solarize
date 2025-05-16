@@ -27,10 +27,10 @@ class HKSRepositoryTest {
     fun testCalculateMonthlyAveragePrices() = runBlocking {
         // Arrange
         val params = HKSParams(year = "2025", month = "01", day = "10", area = "NO1")
-        val mockPricesJan = listOf(HKSPriceData(NOK_per_kWh = 1.0), HKSPriceData(NOK_per_kWh = 1.2))
-        val mockPricesFeb = listOf(HKSPriceData(NOK_per_kWh = 1.5), HKSPriceData(NOK_per_kWh = 1.7))
+        val mockPricesJan = listOf(HKSPriceData(nokPerKWh = 1.0), HKSPriceData(nokPerKWh = 1.2))
+        val mockPricesFeb = listOf(HKSPriceData(nokPerKWh = 1.5), HKSPriceData(nokPerKWh = 1.7))
         val mockPricesMar = emptyList<HKSPriceData>()
-        val mockPricesApr = listOf(HKSPriceData(NOK_per_kWh = 2.0))
+        val mockPricesApr = listOf(HKSPriceData(nokPerKWh = 2.0))
 
         coEvery { mockDataSource.fetchElectricityPrices(HKSParams(year = "2025", month = "01", day = "10", area = "NO1")) } returns mockPricesJan
         coEvery { mockDataSource.fetchElectricityPrices(HKSParams(year = "2025", month = "02", day = "10", area = "NO1")) } returns mockPricesFeb

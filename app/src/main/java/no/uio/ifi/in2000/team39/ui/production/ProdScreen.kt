@@ -3,16 +3,32 @@ package no.uio.ifi.in2000.team39.ui.production
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -25,9 +41,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
 import com.patrykandpatrick.vico.compose.cartesian.rememberVicoZoomState
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.R
@@ -37,9 +55,10 @@ import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBarDropdown
 import no.uio.ifi.in2000.team39.ui.components.WelcomeScreen
 import no.uio.ifi.in2000.team39.ui.production.components.GraphPreviewCard
+import no.uio.ifi.in2000.team39.ui.production.components.ProfitSummaryCard
 import no.uio.ifi.in2000.team39.ui.production.components.ProgressIndicator
-import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
-import no.uio.ifi.in2000.team39.ui.production.components.*
+import no.uio.ifi.in2000.team39.ui.production.components.StatsCard
+import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFactCardDeck
 import no.uio.ifi.in2000.team39.ui.production.model.MonthNames
 import no.uio.ifi.in2000.team39.ui.production.model.MonthlyData
 import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingGraph
@@ -87,6 +106,7 @@ fun ProdScreen(
         HomeUiState.Loading -> {
             CircularProgressIndicator()
         }
+
         is HomeUiState.Success -> {
             homes = (homesState as HomeUiState.Success<List<Home>>).data
             if (homes.isEmpty()) {
@@ -97,13 +117,16 @@ fun ProdScreen(
                 )
             }
         }
+
         is HomeUiState.Error -> {
-            val errorMessage = (homesState as HomeUiState.Error).message ?: "Feil ved lasting av boliger"
+            val errorMessage =
+                (homesState as HomeUiState.Error).message ?: "Feil ved lasting av boliger"
             Text(
                 errorMessage,
                 color = MaterialTheme.colorScheme.error
             )
         }
+
         is HomeUiState.Idle -> {
 
         }
@@ -114,14 +137,17 @@ fun ProdScreen(
         return
     }
 
-    Box(modifier = Modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colorScheme.background)) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
 
-        // Bakgrunnsbilde
-        Column(modifier = Modifier
-            .verticalScroll(scrollState)
-            .fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(scrollState)
+                .fillMaxSize()
+        ) {
             Spacer(modifier = Modifier.height(70.dp))
             Image(
                 painter = painterResource(id = R.drawable.background_house),
@@ -139,7 +165,7 @@ fun ProdScreen(
                 .verticalScroll(scrollState)
                 .fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
+        ) {
             Column(
                 modifier = Modifier
                     .padding(horizontal = 10.dp)
@@ -254,7 +280,7 @@ fun ProdScreen(
                             monthlyData.take(month).sumOf { it.energyProduced }
                                 .toFloat() * 100 / monthlySumProduction.toFloat()
                         } else 0f
-                        SmallStatCard(
+                        StatsCard(
                             title = "Årlig produksjon",
                             value = "%.2f kWh".format(monthlySumProduction),
                             infoTitle = "Hva er den årlige produksjonen?",
@@ -285,7 +311,7 @@ fun ProdScreen(
                             monthlyData.take(month).sumOf { it.costEquivalent ?: 0.0 }
                                 .toFloat() * 100 / monthlySum.toFloat()
                         } else 0f
-                        SmallStatCard(
+                        StatsCard(
                             title = "Årlig besperalse",
                             value = "%.2f kr".format(monthlySum),
                             infoTitle = "Hva er den årlige besperalsen?",
@@ -316,7 +342,7 @@ fun ProdScreen(
                         val percentage = if (co2 > 0.0) {
                             co2.toFloat() * 100 / 6000
                         } else 0f
-                        SmallStatCard(
+                        StatsCard(
                             title = "Indirekte CO2 besperalse",
                             value = "%.2f kg CO2".format(co2),
                             infoTitle = "CO2 besparelse?",
@@ -350,7 +376,7 @@ fun ProdScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                 ) {
-                    if(getCurrentMonthMonthlyData(monthlyData) != null) {
+                    if (getCurrentMonthMonthlyData(monthlyData) != null) {
                         FunFactCardDeck(
                             monthlyData = getCurrentMonthMonthlyData(monthlyData)!!,
                             modifier = Modifier.fillMaxWidth()
@@ -401,11 +427,11 @@ fun ProdScreen(
                                         onClick = { viewModel.decreaseInvestment() },
                                         enabled = investment > 10000
                                     ) {
-                                            Image(
-                                                painter = painterResource(id = R.drawable.remove_icon),
-                                                contentDescription = "Reduser kostnad",
-                                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
-                                            )
+                                        Image(
+                                            painter = painterResource(id = R.drawable.remove_icon),
+                                            contentDescription = "Reduser kostnad",
+                                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
+                                        )
                                     }
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Text(
@@ -442,9 +468,6 @@ fun ProdScreen(
                 }
             }
 
-            // val yearlySavings = monthlyData.sumOf { it.costEquivalent }
-            // val avgPrice = monthlyData.map { it.avgPrice }.takeIf { it.isNotEmpty() }?.average()
-
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -460,7 +483,6 @@ fun ProdScreen(
             }
             Spacer(modifier = Modifier.height(5.dp))
         }
-        // Snackbar alltid synlig nederst på skjermen
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier

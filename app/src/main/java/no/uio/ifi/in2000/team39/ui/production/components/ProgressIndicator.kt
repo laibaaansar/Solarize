@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.ui.theme.OrangePrimary
 
+// ProgressIndicator. Used to display the progress indicator in the ProductionScreen and SavingsGraphDetailScreen.
+
 @Composable
 fun ProgressIndicator(
     percentage: Float,
@@ -46,7 +48,9 @@ fun ProgressIndicator(
     }
 
     Box(
-        modifier = modifier.size(200.dp).padding(10.dp),
+        modifier = modifier
+            .size(200.dp)
+            .padding(10.dp),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {

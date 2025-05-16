@@ -9,7 +9,13 @@ import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.HKSDao
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.HomeDao
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.PVGISDao
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.RoofDao
-import no.uio.ifi.in2000.team39.model.databaseEntities.*
+import no.uio.ifi.in2000.team39.model.databaseEntities.FrostDataEntity
+import no.uio.ifi.in2000.team39.model.databaseEntities.FrostMonthlyDataEntity
+import no.uio.ifi.in2000.team39.model.databaseEntities.HKSMonthlyDataEntity
+import no.uio.ifi.in2000.team39.model.databaseEntities.Home
+import no.uio.ifi.in2000.team39.model.databaseEntities.PVGISDataEntity
+import no.uio.ifi.in2000.team39.model.databaseEntities.PVGISMonthlyDataEntity
+import no.uio.ifi.in2000.team39.model.databaseEntities.RoofEntity
 import no.uio.ifi.in2000.team39.model.hks.HKSParams
 import no.uio.ifi.in2000.team39.model.hks.PowerPriceArea
 import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
@@ -29,18 +35,18 @@ class DatabaseRepository @Inject constructor(
 ) {
 
 
-    private val panelLength = 1.7
-    private val panelWidth = 1.0
+    private val maxeon3PanelLength = 1.7
+    private val maxeon3PanelWidth = 1.0
 
-    fun calculateMaxPanels(roofLength: Double, roofWidth: Double): Int {
-        // Antall paneler ved liggende montering
-        val panelsLyingLength = floor(roofLength / panelLength)
-        val panelsLyingWidth = floor(roofWidth / panelWidth)
+    // Panels orientation. Solarpanels are not complete square.
+    private fun calculateMaxPanels(roofLength: Double, roofWidth: Double): Int {
+
+        val panelsLyingLength = floor(roofLength / maxeon3PanelLength)
+        val panelsLyingWidth = floor(roofWidth / maxeon3PanelWidth)
         val maxPanelsLying = (panelsLyingLength * panelsLyingWidth).toInt()
 
-        // Antall paneler ved stående montering
-        val panelsStandingLength = floor(roofLength / panelWidth)
-        val panelsStandingWidth = floor(roofWidth / panelLength)
+        val panelsStandingLength = floor(roofLength / maxeon3PanelWidth)
+        val panelsStandingWidth = floor(roofWidth / maxeon3PanelLength)
         val maxPanelsStanding = (panelsStandingLength * panelsStandingWidth).toInt()
 
         return max(maxPanelsLying, maxPanelsStanding)
@@ -90,7 +96,14 @@ class DatabaseRepository @Inject constructor(
         }
     }
 
-    suspend fun addRoofSurface(homeId: Int, length: Double, width: Double, direction: String, angle: Double, year: Int) {
+    suspend fun addRoofSurface(
+        homeId: Int,
+        length: Double,
+        width: Double,
+        direction: String,
+        angle: Double,
+        year: Int
+    ) {
         val home = homeDao.getHomeById(homeId) ?: return
         val existingSurfaces = roofDao.getAllRoofSurfacesForHome(homeId)
         val nextSurfaceNumber = if (existingSurfaces.size < 4) {
@@ -119,8 +132,20 @@ class DatabaseRepository @Inject constructor(
 
     private suspend fun performApiCallsForRoofSurface(home: Home, roof: RoofEntity, homeId: Long) {
         val numberOfPanels = roof.panels
-        savePVGISDataForRoofSurface(home, numberOfPanels.toDouble(), roof.roofAngle, roof.roofDirection, homeId)
-        saveFrostDataForRoofSurface(home, numberOfPanels.toDouble(), roof.roofAngle, roof.roofDirection, homeId)
+        savePVGISDataForRoofSurface(
+            home,
+            numberOfPanels.toDouble(),
+            roof.roofAngle,
+            roof.roofDirection,
+            homeId
+        )
+        saveFrostDataForRoofSurface(
+            home,
+            numberOfPanels.toDouble(),
+            roof.roofAngle,
+            roof.roofDirection,
+            homeId
+        )
     }
 
     private suspend fun savePVGISDataForRoofSurface(
@@ -142,7 +167,10 @@ class DatabaseRepository @Inject constructor(
             Log.d("DatabaseRepository", "Kaller PVGIS API med parametere: $solarParamsForApi")
             val pvgisResponse = pvgisRepository.fetchSolarData(solarParamsForApi)
             val endTimeApi = System.currentTimeMillis()
-            Log.d("DatabaseRepository", "PVGIS API respons mottatt etter ${endTimeApi - startTime} ms")
+            Log.d(
+                "DatabaseRepository",
+                "PVGIS API respons mottatt etter ${endTimeApi - startTime} ms"
+            )
 
             val outputs = pvgisResponse.outputs
 
@@ -156,9 +184,10 @@ class DatabaseRepository @Inject constructor(
             Log.d("DatabaseRepository", "PVGIS Yearly ID for roof surface: $pvgisYearlyId")
 
             val monthlyApiData = outputs.monthly.fixed
-            val monthlyEntities = monthlyApiData.mapNotNull { monthlyEntry ->
+            val monthlyEntities = monthlyApiData.map { monthlyEntry ->
                 val month = monthlyEntry.month
-                val monthlyProductionPerm2 = monthlyEntry.monthlyEnergyProduction ?: return@mapNotNull null
+                val monthlyProductionPerm2 =
+                    monthlyEntry.monthlyEnergyProduction
                 PVGISMonthlyDataEntity(
                     roofId = roofId,
                     pvgisDataId = pvgisYearlyId.toInt(),
@@ -172,11 +201,18 @@ class DatabaseRepository @Inject constructor(
             if (monthlyEntities.isNotEmpty()) {
                 pvgisDao.insertAllPVGISMonthlyData(monthlyEntities)
             } else {
-                Log.w("DatabaseRepository", "Månedlig PVGIS-data manglet for takoverflate ved ${home.latitude}, ${home.longitude}")
+                Log.w(
+                    "DatabaseRepository",
+                    "Månedlig PVGIS-data manglet for takoverflate ved ${home.latitude}, ${home.longitude}"
+                )
             }
 
         } catch (e: Exception) {
-            Log.e("DatabaseRepository", "Feil ved henting og lagring av PVGIS-data for takoverflate ved ${home.latitude}, ${home.longitude}", e)
+            Log.e(
+                "DatabaseRepository",
+                "Feil ved henting og lagring av PVGIS-data for takoverflate ved ${home.latitude}, ${home.longitude}",
+                e
+            )
         }
     }
 
@@ -198,7 +234,10 @@ class DatabaseRepository @Inject constructor(
             val station = frostRepository.fetchNearestStation(home.latitude, home.longitude)
 
             val radiationList = pvgisRepository.fetchMonthlyRadiation(solarParamsForApi)
-            Log.d("DatabaseRepository", "Verdien av radiationList etter API-kall for takoverflate: $radiationList")
+            Log.d(
+                "DatabaseRepository",
+                "Verdien av radiationList etter API-kall for takoverflate: $radiationList"
+            )
 
             var weatherData: MutableMap<String, MutableList<Double>> = mutableMapOf()
 
@@ -209,7 +248,11 @@ class DatabaseRepository @Inject constructor(
                     endDate = "2025-01-01"
                 )
             } catch (e: Exception) {
-                Log.e("DatabaseRepository", "Feil ved henting av userdata for takoverflate ved ${home.latitude}, ${home.longitude}", e)
+                Log.e(
+                    "DatabaseRepository",
+                    "Feil ved henting av userdata for takoverflate ved ${home.latitude}, ${home.longitude}",
+                    e
+                )
             }
 
             val frostProduction = frostRepository.estimateMonthlySolarEnergy(
@@ -219,13 +262,18 @@ class DatabaseRepository @Inject constructor(
                 weatherData = weatherData
             ).map { it * roofArea }
 
-            Log.d("DatabaseRepository", "Verdien av frostProduction etter API-kall for takoverflate: $frostProduction")
+            Log.d(
+                "DatabaseRepository",
+                "Verdien av frostProduction etter API-kall for takoverflate: $frostProduction"
+            )
             val yearlyProduction = frostProduction.sum()
 
 
             val avgTemperature = weatherData["air_temperature"]?.average()?.takeIf { it.isFinite() }
-            val avgSnowCoverage = weatherData["snow_coverage_type"]?.average()?.takeIf { it.isFinite() }
-            val avgCloudCoverage = weatherData["cloud_area_fraction"]?.average()?.takeIf { it.isFinite() }
+            val avgSnowCoverage =
+                weatherData["snow_coverage_type"]?.average()?.takeIf { it.isFinite() }
+            val avgCloudCoverage =
+                weatherData["cloud_area_fraction"]?.average()?.takeIf { it.isFinite() }
 
             val frostData = FrostDataEntity(
                 roofId = roofId,
@@ -253,17 +301,22 @@ class DatabaseRepository @Inject constructor(
             if (monthlyEntities.isNotEmpty()) {
                 frostDataDao.insertAllFrostMonthlyData(monthlyEntities)
             } else {
-                Log.w("DatabaseRepository", "Månedlig Frost-data manglet for takoverflate ved ${home.latitude}, ${home.longitude}")
+                Log.w(
+                    "DatabaseRepository",
+                    "Månedlig Frost-data manglet for takoverflate ved ${home.latitude}, ${home.longitude}"
+                )
             }
 
         } catch (e: Exception) {
-            Log.w("DatabaseRepository", "Frost API feilet under lagring for takoverflate ved ${home.latitude}, ${home.longitude}: ${e.message}")
+            Log.w(
+                "DatabaseRepository",
+                "Frost API feilet under lagring for takoverflate ved ${home.latitude}, ${home.longitude}: ${e.message}"
+            )
         }
     }
 
-
     private suspend fun fetchAndInsertPowerPrices(year: Int, area: String) {
-        try{
+        try {
             val hksParams = HKSParams(year = year.toString(), area = area)
             val prices = hksRepository.calculateMonthlyAveragePrices(hksParams)
             val powerPriceAreaEnum = PowerPriceArea.entries.find { it.name == area }
@@ -283,8 +336,7 @@ class DatabaseRepository @Inject constructor(
             } else {
                 Log.w("DatabaseRepository", "Månedlig Strøm-data manglet for $area")
             }
-        }
-        catch (e: Exception) {
+        } catch (e: Exception) {
             Log.e("DatabaseRepository", "Feil ved henting av strømpriser", e)
         }
     }
@@ -304,46 +356,18 @@ class DatabaseRepository @Inject constructor(
         }
     }
 
-    suspend fun saveFrostData(frostData: FrostDataEntity) {
-        frostDataDao.insertFrostData(frostData)
-    }
 
-    suspend fun savePVGISYearlyData(pvgisData: PVGISDataEntity) {
-        pvgisDao.insertPVGISData(pvgisData)
-    }
+    suspend fun getAllRoofSurfacesForHome(homeId: Int): List<RoofEntity> =
+        roofDao.getAllRoofSurfacesForHome(homeId)
 
-    suspend fun getAllRoofSurfacesForHome(homeId: Int): List<RoofEntity> = roofDao.getAllRoofSurfacesForHome(homeId)
-
-
-    // Hente home
     suspend fun getAllHomes(): List<Home> {
         return homeDao.getAllHomes()
     }
 
-    suspend fun getHome(lat: Double, lon: Double): Home? {
-        return homeDao.getHome(lat, lon)
-    }
-
-    // Hente årlig soldata
-    suspend fun getFrostDataForRoof(roofId: Int): FrostDataEntity? {
-        return frostDataDao.getFrostDataForRoof(roofId)
-    }
-
-    suspend fun getPVGISYearlyDataForRoof(roofId: Int): PVGISDataEntity? {
-        return pvgisDao.getPVGISDataForRoof(roofId)
-    }
-
-    suspend fun getTotalYearlyPVGISProductionForHome(homeId: Int): Double {
-        val allPvgisData = pvgisDao.getAllPVGISDataForHome(homeId)
-        return allPvgisData.sumOf { it.yearlyProduction }
-    }
 
     suspend fun getFirstFrostDataForHome(homeId: Int): FrostDataEntity? {
         return frostDataDao.getFirstFrostDataForHome(homeId)
     }
-
-
-    // Viktigste for grafene
 
     suspend fun getAllMonthlyHKSData(area: String, year: Int): List<HKSMonthlyDataEntity> {
         try {
@@ -355,7 +379,11 @@ class DatabaseRepository @Inject constructor(
                     fetchAndInsertPowerPrices(year, area)
                     return hksDao.getAllMonthlyDataForYear(area, year)
                 } catch (ePrevious: Exception) {
-                    Log.e("DatabaseRepository", "Feil ved henting av HKS data for $area i ${year - 1}", ePrevious)
+                    Log.e(
+                        "DatabaseRepository",
+                        "Feil ved henting av HKS data for $area i ${year - 1}",
+                        ePrevious
+                    )
                     return emptyList()
                 }
             }
@@ -373,21 +401,41 @@ class DatabaseRepository @Inject constructor(
         return frostDataDao.getAllMonthlyFrostDataForHome(homeId)
     }
 
-    //For å slette Home
     suspend fun deleteHome(home: Home) {
         homeDao.deleteHome(home)
-        // På grunn av onDelete = ForeignKey.CASCADE i Entity-klassene,
-        // vil også alle tilhørende PVGIS- og frostdata automatisk bli slettet.
         Log.i("DatabaseRepository", "Bolig med ID ${home.id} slettet.")
-    }
-
-    suspend fun deleteHomeById(homeId: Int) {
-        homeDao.deleteHomeById(homeId)
-        Log.i("DatabaseRepository", "Bolig med ID $homeId slettet.")
     }
 
     suspend fun deleteAllData() {
         homeDao.deleteAllHomes()
     }
+
+/* These were never used
+    suspend fun saveFrostData(frostData: FrostDataEntity) {
+        frostDataDao.insertFrostData(frostData)
+    }
+
+    suspend fun savePVGISYearlyData(pvgisData: PVGISDataEntity) {
+        pvgisDao.insertPVGISData(pvgisData)
+    }
+
+    suspend fun getFrostDataForRoof(roofId: Int): FrostDataEntity? {
+        return frostDataDao.getFrostDataForRoof(roofId)
+    }
+
+    suspend fun getPVGISYearlyDataForRoof(roofId: Int): PVGISDataEntity? {
+        return pvgisDao.getPVGISDataForRoof(roofId)
+    }
+
+    suspend fun getHome(lat: Double, lon: Double): Home? {
+        return homeDao.getHome(lat, lon)
+    }
+
+    suspend fun getTotalYearlyPVGISProductionForHome(homeId: Int): Double {
+        val allPvgisData = pvgisDao.getAllPVGISDataForHome(homeId)
+        return allPvgisData.sumOf { it.yearlyProduction }
+    }
+ */
+
 }
 

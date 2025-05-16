@@ -2,14 +2,17 @@ package no.uio.ifi.in2000.team39.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
@@ -30,11 +33,11 @@ fun WelcomeScreen() {
                     )
                 )
             ),
-        contentAlignment = Alignment.Center // Sentrerer innholdet i Box-en
+        contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp) // Avstand mellom tekstelementene
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
                 "Velkommen til SolariZe!",
@@ -46,8 +49,8 @@ fun WelcomeScreen() {
             Image(
                 painter = painterResource(id = R.drawable.background_house),
                 contentDescription = "Bakgrunnsbilde av hus",
-                contentScale = ContentScale.Inside, // Tilpass bildet inne i tilgjengelig plass
-                modifier = Modifier.size(200.dp) // Juster størrelsen etter ønske
+                contentScale = ContentScale.Inside,
+                modifier = Modifier.size(200.dp)
             )
 
             Text(

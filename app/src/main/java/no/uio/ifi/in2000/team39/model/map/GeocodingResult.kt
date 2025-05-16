@@ -5,19 +5,19 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class GeocodingResult(
     val lat: String,
-    val lon: String, // Endrer lng til lon fordi Nominatim bruker det
+    val lon: String,
     val displayName: String? = null,
     val address: AddressDetails? = null
 )
 
 @Serializable
 data class AddressDetails(
-    val road: String? = null, // Gate
-    val house_number: String? = null, // Husnummer
-    val postcode: String? = null, // Postnummer
-    val city: String? = null, // By
-    val town: String? = null, // Tettsted, fallback
-    val village: String? = null, // Landsby, fallback
+    val road: String? = null,
+    val houseNumber: String? = null,
+    val postcode: String? = null,
+    val city: String? = null,
+    val town: String? = null,
+    val village: String? = null,
     val county: String? = null,
 )
 

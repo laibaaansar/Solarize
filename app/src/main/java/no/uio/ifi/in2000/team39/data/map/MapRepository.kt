@@ -1,12 +1,9 @@
 package no.uio.ifi.in2000.team39.data.map
 
-import android.content.Context
 import no.uio.ifi.in2000.team39.model.map.GeocodingResult
-import no.uio.ifi.in2000.team39.model.map.MapSettings
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.RasterLayer
 import javax.inject.Inject
-import no.uio.ifi.in2000.team39.data.map.MapSearchDataSource
 
 class MapRepository @Inject constructor(
     private val mapSearchDataSource: MapSearchDataSource,
@@ -20,7 +17,7 @@ class MapRepository @Inject constructor(
         return mapSearchDataSource.reverseGeocode(latitude, longitude)
     }
 
-    fun initializeMapStyle(style: Style, context: Context, mapSettings: MapSettings): MapLayers {
+    fun initializeMapStyle(style: Style): MapLayers {
         val (osmLayer, esriLayer) = mapDataSource.setupRasterLayers(style)
         return MapLayers(osmLayer, esriLayer)
     }

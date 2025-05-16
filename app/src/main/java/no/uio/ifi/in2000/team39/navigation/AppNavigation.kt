@@ -1,30 +1,29 @@
 package no.uio.ifi.in2000.team39.navigation
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 import no.uio.ifi.in2000.team39.ui.map.MapScreen
 import no.uio.ifi.in2000.team39.ui.map.MapViewModel
 import no.uio.ifi.in2000.team39.ui.production.ProdScreen
 import no.uio.ifi.in2000.team39.ui.production.ProdscreenViewModel
-import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingGraphDetailScreen
-import no.uio.ifi.in2000.team39.ui.userprofile.UserProfileScreen
-import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.navigation.compose.currentBackStackEntryAsState
 import no.uio.ifi.in2000.team39.ui.production.ProfitabilityScreen
+import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingsGraphDetailScreen
+import no.uio.ifi.in2000.team39.ui.userprofile.UserProfileScreen
 
 @Composable
 fun AppNavigation() {
@@ -49,8 +48,8 @@ fun AppNavigation() {
                                 navController.navigate(item.title) {
                                     launchSingleTop = true
                                     restoreState = true
+                                }
                             }
-                        }
                         },
                         icon = {
                             Icon(
@@ -73,12 +72,12 @@ fun AppNavigation() {
         ) {
             composable("mapScreen") { entry ->
                 val mapViewModel: MapViewModel = hiltViewModel(entry)
-                MapScreen(navController, mapViewModel, sharedHomeViewModel)
+                MapScreen(mapViewModel, sharedHomeViewModel)
             }
 
             composable("production") { entry ->
                 val prodViewModel: ProdscreenViewModel = hiltViewModel(entry)
-                ProdScreen(prodViewModel, sharedHomeViewModel,navController)
+                ProdScreen(prodViewModel, sharedHomeViewModel, navController)
             }
 
             composable("savingGraphDetails") { entry ->
@@ -86,10 +85,10 @@ fun AppNavigation() {
                     navController.getBackStackEntry("production")
                 }
                 val prodViewModel: ProdscreenViewModel = hiltViewModel(parentEntry)
-                SavingGraphDetailScreen(prodViewModel, navController)
+                SavingsGraphDetailScreen(prodViewModel, navController)
             }
 
-            composable("userProfile") { entry ->
+            composable("userProfile") { _ ->
                 UserProfileScreen(sharedHomeViewModel)
             }
 

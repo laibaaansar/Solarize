@@ -5,9 +5,9 @@ import android.util.Log
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
-import io.ktor.client.request.*
+import io.ktor.client.request.parameter
 import io.ktor.client.statement.request
-import io.ktor.http.*
+import io.ktor.http.isSuccess
 import no.uio.ifi.in2000.team39.model.frost.FrostStationResponse
 import no.uio.ifi.in2000.team39.model.frost.FrostWeatherResponse
 import javax.inject.Inject
@@ -19,9 +19,9 @@ class FrostDataSource @Inject constructor(
 ) {
 
     suspend fun getNearestStationIdResponse(
-        lat : Double,
-        lon : Double
-    ) : FrostStationResponse {
+        lat: Double,
+        lon: Double
+    ): FrostStationResponse {
         return ktorHttpClient.get("sources/v0.jsonld?") {
             parameter("types", "SensorSystem")
             parameter("geometry", "nearest(POINT($lon $lat))")
@@ -45,8 +45,11 @@ class FrostDataSource @Inject constructor(
 
             if (response.status.isSuccess()) {
                 return response.body()
-              } else {
-                Log.w(TAG, "FROST API returnerte feil (${response.status}): ${response.request.url}")
+            } else {
+                Log.w(
+                    TAG,
+                    "FROST API returnerte feil (${response.status}): ${response.request.url}"
+                )
                 return null
             }
         } catch (e: Exception) {

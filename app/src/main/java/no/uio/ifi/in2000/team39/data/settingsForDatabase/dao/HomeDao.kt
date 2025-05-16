@@ -1,13 +1,17 @@
 package no.uio.ifi.in2000.team39.data.settingsForDatabase.dao
 
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
 import androidx.room.OnConflictStrategy
-
+import androidx.room.Query
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
+
+// For Homes.
 
 @Dao
 interface HomeDao {
-    // Home
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertHome(home: Home): Long
 

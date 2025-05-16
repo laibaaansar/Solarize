@@ -29,8 +29,10 @@ class SharedHomeViewModel @Inject constructor(
     private val _selectedHome = MutableStateFlow<Home?>(null)
     val selectedHome: StateFlow<Home?> = _selectedHome.asStateFlow()
 
-    private val _roofsForSelectedHome = MutableStateFlow<RoofUiState<List<RoofEntity>>>(RoofUiState.Idle)
-    val roofsForSelectedHome: StateFlow<RoofUiState<List<RoofEntity>>> = _roofsForSelectedHome.asStateFlow()
+    private val _roofsForSelectedHome =
+        MutableStateFlow<RoofUiState<List<RoofEntity>>>(RoofUiState.Idle)
+    val roofsForSelectedHome: StateFlow<RoofUiState<List<RoofEntity>>> =
+        _roofsForSelectedHome.asStateFlow()
 
 
     init {
@@ -44,7 +46,12 @@ class SharedHomeViewModel @Inject constructor(
                 val loadedRoofs = homeRepo.getAllRoofSurfacesForHome(homeId)
                 _roofsForSelectedHome.update { RoofUiState.Success(loadedRoofs) }
             } catch (e: Exception) {
-                _roofsForSelectedHome.update { RoofUiState.Error(message = "Feil ved lasting av tak for bolig $homeId", throwable = e) }
+                _roofsForSelectedHome.update {
+                    RoofUiState.Error(
+                        message = "Feil ved lasting av tak for bolig $homeId",
+                        throwable = e
+                    )
+                }
             }
         }
     }
@@ -65,7 +72,12 @@ class SharedHomeViewModel @Inject constructor(
                     _selectedHome.value?.let { loadRoofsForHome(it.id) } // Oppdater taklisten hvis en bolig allerede er valgt ved lasting
                 }
             } catch (e: Exception) {
-                _homes.update { HomeUiState.Error(message = "Feil ved lasting av boliger", throwable = e) }
+                _homes.update {
+                    HomeUiState.Error(
+                        message = "Feil ved lasting av boliger",
+                        throwable = e
+                    )
+                }
             }
         }
     }
@@ -129,8 +141,18 @@ class SharedHomeViewModel @Inject constructor(
                 }
 
             } catch (e: Exception) {
-                _homes.update { HomeUiState.Error(message = "Feil ved lagring av bolig", throwable = e) }
-                _addingHomeState.update { AddingHomeUiState.Error(message = "Feil ved lagring av bolig", throwable = e) }
+                _homes.update {
+                    HomeUiState.Error(
+                        message = "Feil ved lagring av bolig",
+                        throwable = e
+                    )
+                }
+                _addingHomeState.update {
+                    AddingHomeUiState.Error(
+                        message = "Feil ved lagring av bolig",
+                        throwable = e
+                    )
+                }
             }
         }
     }
@@ -149,13 +171,18 @@ class SharedHomeViewModel @Inject constructor(
                     _selectedHome.value = updatedHomes.lastOrNull()
                 }
             } catch (e: Exception) {
-                _homes.update { HomeUiState.Error(message = "Feil ved sletting av bolig", throwable = e) }
+                _homes.update {
+                    HomeUiState.Error(
+                        message = "Feil ved sletting av bolig",
+                        throwable = e
+                    )
+                }
             }
         }
     }
 
     fun resetState() {
-        _addingHomeState.update{ AddingHomeUiState.Idle }
+        _addingHomeState.update { AddingHomeUiState.Idle }
     }
 
     fun clearAllAppData() {
@@ -175,7 +202,9 @@ class SharedHomeViewModel @Inject constructor(
 sealed class HomeUiState<out T> {
     object Loading : HomeUiState<Nothing>()
     data class Success<out T>(val data: T) : HomeUiState<T>()
-    data class Error(val message: String? = null, val throwable: Throwable? = null) : HomeUiState<Nothing>()
+    data class Error(val message: String? = null, val throwable: Throwable? = null) :
+        HomeUiState<Nothing>()
+
     object Idle : HomeUiState<Nothing>()
 }
 
@@ -183,12 +212,15 @@ sealed class AddingHomeUiState {
     object Idle : AddingHomeUiState()
     object Loading : AddingHomeUiState()
     object Saved : AddingHomeUiState()
-    data class Error(val message: String? = null, val throwable: Throwable? = null) : AddingHomeUiState()
+    data class Error(val message: String? = null, val throwable: Throwable? = null) :
+        AddingHomeUiState()
 }
 
 sealed class RoofUiState<out T> {
     object Loading : RoofUiState<Nothing>()
     data class Success<out T>(val data: T) : RoofUiState<T>()
-    data class Error(val message: String? = null, val throwable: Throwable? = null) : RoofUiState<Nothing>()
+    data class Error(val message: String? = null, val throwable: Throwable? = null) :
+        RoofUiState<Nothing>()
+
     object Idle : RoofUiState<Nothing>()
 }

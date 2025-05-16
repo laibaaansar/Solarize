@@ -1,8 +1,8 @@
 package no.uio.ifi.in2000.team39.model.databaseEntities
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
 import androidx.room.Index
+import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "monthly_power_price_estimate",
@@ -12,8 +12,8 @@ import androidx.room.Index
 )
 data class HKSMonthlyDataEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
-    val area: String, // Strømprisområde (NO1, NO2 osv.)
+    val area: String,
     val year: Int,
     val month: Int,
-    val averagePrice: Double // Estimert gjennomsnittspris for måneden
+    val averagePrice: Double
 )

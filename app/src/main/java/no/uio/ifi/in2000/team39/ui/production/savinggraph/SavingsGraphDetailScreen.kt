@@ -1,20 +1,49 @@
 package no.uio.ifi.in2000.team39.ui.production.savinggraph
 
-import androidx.compose.animation.*
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.*
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material3.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
-import androidx.compose.runtime.*
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.patrykandpatrick.vico.compose.cartesian.rememberVicoZoomState
@@ -22,14 +51,14 @@ import no.uio.ifi.in2000.team39.ui.production.GraphType
 import no.uio.ifi.in2000.team39.ui.production.ProdscreenViewModel
 import no.uio.ifi.in2000.team39.ui.production.components.MonthlyDetailCard
 import no.uio.ifi.in2000.team39.ui.production.components.ProgressIndicator
-import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
+import no.uio.ifi.in2000.team39.ui.production.components.StatsCard
 import no.uio.ifi.in2000.team39.ui.production.model.MonthNames
 import no.uio.ifi.in2000.team39.ui.production.model.getSeasonForMonth
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SavingGraphDetailScreen(
+fun SavingsGraphDetailScreen(
     viewModel: ProdscreenViewModel,
     navController: NavController,
 ) {
@@ -68,7 +97,12 @@ fun SavingGraphDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Detaljert ${if (selectedGraph == GraphType.COLUMN) "besparelse" else "produksjon"}", color = MaterialTheme.colorScheme.primary) },
+                title = {
+                    Text(
+                        "Detaljert ${if (selectedGraph == GraphType.COLUMN) "besparelse" else "produksjon"}",
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = {
                         if (navController.previousBackStackEntry != null) {
@@ -152,16 +186,22 @@ fun SavingGraphDetailScreen(
                                 if (monthlyData.isNotEmpty()) {
                                     SavingGraph(monthlyData, zoomState = zoomState)
                                 } else {
-                                    Text("Ingen data å vise enda.", color = MaterialTheme.colorScheme.primary)
+                                    Text(
+                                        "Ingen data å vise enda.",
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
                                 }
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        horizontalAlignment = Alignment.Start
+                                    ) {
                                         if (minPrice != null) {
-                                            SmallStatCard(
+                                            StatsCard(
                                                 "Lavest besparelse i\n${MonthNames.getName(minPrice.month)}",
                                                 "%.1f kr".format(minPrice.costEquivalent),
                                                 infoTitle = "Hva betyr dette?",
@@ -171,17 +211,20 @@ fun SavingGraphDetailScreen(
                                             Spacer(modifier = Modifier.width(16.dp))
                                         }
                                     }
-                                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                                    if (maxPrice != null) {
-                                        SmallStatCard(
-                                            "Størst besparelse i\n${MonthNames.getName(maxPrice.month)}",
-                                            "%.1f kr".format(maxPrice.costEquivalent),
-                                            infoTitle = "Hva betyr dette?",
-                                            infoMessage = "Dette er måneden med størst besparelse. Det vil si at i løpet av ett år, sparer du mest i denne måneden.",
-                                            modifier = Modifier
-                                        )
-                                    }
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        horizontalAlignment = Alignment.End
+                                    ) {
+                                        if (maxPrice != null) {
+                                            StatsCard(
+                                                "Størst besparelse i\n${MonthNames.getName(maxPrice.month)}",
+                                                "%.1f kr".format(maxPrice.costEquivalent),
+                                                infoTitle = "Hva betyr dette?",
+                                                infoMessage = "Dette er måneden med størst besparelse. Det vil si at i løpet av ett år, sparer du mest i denne måneden.",
+                                                modifier = Modifier
+                                            )
                                         }
+                                    }
                                 }
                             }
 
@@ -189,7 +232,10 @@ fun SavingGraphDetailScreen(
                                 if (monthlyData.isNotEmpty()) {
                                     SavingLineGraph(monthlyData, zoomState = zoomState)
                                 } else {
-                                    Text("Ingen data å vise enda.", color = MaterialTheme.colorScheme.primary)
+                                    Text(
+                                        "Ingen data å vise enda.",
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
                                 }
 
                                 Spacer(modifier = Modifier.height(16.dp))
@@ -197,21 +243,31 @@ fun SavingGraphDetailScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
-                                    if (minProduction != null) {
-                                        SmallStatCard(
-                                            "Lavest produksjon i\n${MonthNames.getName(minProduction.month)}",
-                                            "%.1f kWh".format(minProduction.energyProduced),
-                                            infoTitle = "Hva betyr dette?",
-                                            infoMessage = "Dette er måneden med lavest produksjon. Det vil si at i løpet av ett år, produserer du minst i denne måneden.",
-                                            modifier = Modifier
-                                        )
-                                        Spacer(modifier = Modifier.width(16.dp))
-                                    }
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        horizontalAlignment = Alignment.Start
+                                    ) {
+                                        if (minProduction != null) {
+                                            StatsCard(
+                                                "Lavest produksjon i\n${
+                                                    MonthNames.getName(
+                                                        minProduction.month
+                                                    )
+                                                }",
+                                                "%.1f kWh".format(minProduction.energyProduced),
+                                                infoTitle = "Hva betyr dette?",
+                                                infoMessage = "Dette er måneden med lavest produksjon. Det vil si at i løpet av ett år, produserer du minst i denne måneden.",
+                                                modifier = Modifier
+                                            )
+                                            Spacer(modifier = Modifier.width(16.dp))
                                         }
-                                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                                    }
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        horizontalAlignment = Alignment.End
+                                    ) {
                                         if (maxProduction != null) {
-                                            SmallStatCard(
+                                            StatsCard(
                                                 "Størst produksjon i\n${
                                                     MonthNames.getName(
                                                         maxProduction.month
@@ -236,7 +292,8 @@ fun SavingGraphDetailScreen(
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
                     "Detaljer per sesong",
-                    style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Card(
@@ -246,10 +303,12 @@ fun SavingGraphDetailScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                    modifier = Modifier.fillMaxWidth().padding(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
                         if (currentSeasonData != null) {
                             IconButton(
                                 onClick = {

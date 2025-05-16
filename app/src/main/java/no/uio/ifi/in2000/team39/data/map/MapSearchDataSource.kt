@@ -1,14 +1,13 @@
 package no.uio.ifi.in2000.team39.data.map
 
-import io.ktor.client.*
-import io.ktor.client.call.*
-import io.ktor.client.request.*
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.parameter
 import no.uio.ifi.in2000.team39.model.map.GeocodingResult
 import no.uio.ifi.in2000.team39.model.map.PhotonResponse
 import javax.inject.Inject
-
-// Forslag til forbedring: FeilhåndteringF
-// Søker man på noe ugyldig, får man null. Kan f.eks. sende feilmelding til Viewmodel
 
 
 class MapSearchDataSource @Inject constructor(private val client: HttpClient) {
@@ -27,6 +26,7 @@ class MapSearchDataSource @Inject constructor(private val client: HttpClient) {
             null
         }
     }
+
     suspend fun reverseGeocode(latitude: Double, longitude: Double): GeocodingResult? {
         return try {
             val response = client.get("https://nominatim.openstreetmap.org/reverse") {

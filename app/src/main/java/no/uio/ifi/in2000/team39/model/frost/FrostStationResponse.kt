@@ -2,7 +2,6 @@ package no.uio.ifi.in2000.team39.model.frost
 
 import kotlinx.serialization.Serializable
 
-// Finne stasjon id:
 @Serializable
 data class FrostStationResponse(
     val data: List<Station>,
@@ -18,7 +17,6 @@ data class Station(
     val validFrom: String? = null,
 )
 
-// Kan sløyfes
 @Serializable
 data class Geometry(
     val coordinates: List<Double>

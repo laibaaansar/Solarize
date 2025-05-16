@@ -2,17 +2,14 @@ package no.uio.ifi.in2000.team39.ui.production
 
 import android.app.Application
 import android.util.Log
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
+import androidx.navigation.NavController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
-import javax.inject.Inject
-import androidx.lifecycle.AndroidViewModel
-import androidx.navigation.NavController
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.DatabaseRepository
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 import no.uio.ifi.in2000.team39.ui.production.model.MonthlyData
@@ -22,6 +19,7 @@ import no.uio.ifi.in2000.team39.ui.production.model.Season
 import no.uio.ifi.in2000.team39.ui.production.model.SeasonalData
 import no.uio.ifi.in2000.team39.ui.production.model.getSeasonForMonth
 import java.time.LocalDate
+import javax.inject.Inject
 
 @HiltViewModel
 class ProdscreenViewModel @Inject constructor(
@@ -41,8 +39,6 @@ class ProdscreenViewModel @Inject constructor(
     private var cachedPvgisSeasonalData: List<SeasonalData> = emptyList()
     private var cachedFrostSeasonalData: List<SeasonalData> = emptyList()
 
-    private val _isLoading = MutableStateFlow(true)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     private val _selectedGraphType = MutableStateFlow(GraphType.COLUMN)
     val selectedGraphType: StateFlow<GraphType> = _selectedGraphType.asStateFlow()
@@ -75,18 +71,25 @@ class ProdscreenViewModel @Inject constructor(
             DataSource.FROST -> cachedFrostSeasonalData
         }
         _monthlyProductionData.value = when (dataSource) {
-            DataSource.PVGIS -> cachedPvgisSeasonalData.flatMap { it.monthlyData }.sortedBy { it.month }
-            DataSource.FROST -> cachedFrostSeasonalData.flatMap { it.monthlyData }.sortedBy { it.month }
+            DataSource.PVGIS -> cachedPvgisSeasonalData.flatMap { it.monthlyData }
+                .sortedBy { it.month }
+
+            DataSource.FROST -> cachedFrostSeasonalData.flatMap { it.monthlyData }
+                .sortedBy { it.month }
         }
     }
 
     fun loadDataForHome(home: Home) {
         viewModelScope.launch {
-            _isLoading.value = true
             try {
-                val allPvgisMonthlyDataEntities = databaseRepository.getAllMonthlyPVGISDataFromHomeID(home.id)
-                val allFrostMonthlyDataEntities = databaseRepository.getAllMonthlyFrostDataFromHomeID(home.id)
-                val hksMonthlyDataEntities = databaseRepository.getAllMonthlyHKSData(home.priceArea, LocalDate.now().year - 1)
+                val allPvgisMonthlyDataEntities =
+                    databaseRepository.getAllMonthlyPVGISDataFromHomeID(home.id)
+                val allFrostMonthlyDataEntities =
+                    databaseRepository.getAllMonthlyFrostDataFromHomeID(home.id)
+                val hksMonthlyDataEntities = databaseRepository.getAllMonthlyHKSData(
+                    home.priceArea,
+                    LocalDate.now().year - 1
+                )
                 val frostYearlyEntity = databaseRepository.getFirstFrostDataForHome(home.id)
 
                 // Summer månedlig PVGIS-produksjon for alle tak
@@ -97,7 +100,8 @@ class ProdscreenViewModel @Inject constructor(
                         MonthlyPvgisData(
                             month = month,
                             energyProduced = totalProduction,
-                            costEquivalent = (totalProduction * (avgPriceEntity?.averagePrice ?: 0.0)).coerceAtLeast(0.0),
+                            costEquivalent = (totalProduction * (avgPriceEntity?.averagePrice
+                                ?: 0.0)).coerceAtLeast(0.0),
                             avgPrice = avgPriceEntity?.averagePrice
                         )
                     }.sortedBy { it.month }
@@ -110,7 +114,8 @@ class ProdscreenViewModel @Inject constructor(
                         MonthlyFrostData(
                             month = month,
                             energyProduced = totalProduction,
-                            costEquivalent = (totalProduction * (avgPriceEntity?.averagePrice ?: 0.0)).coerceAtLeast(0.0),
+                            costEquivalent = (totalProduction * (avgPriceEntity?.averagePrice
+                                ?: 0.0)).coerceAtLeast(0.0),
                             avgPrice = avgPriceEntity?.averagePrice,
                             avgTemperature = frostYearlyEntity?.avgTemperature,
                             avgSnowCoverage = frostYearlyEntity?.avgSnowCoverage,
@@ -140,8 +145,6 @@ class ProdscreenViewModel @Inject constructor(
                 cachedFrostSeasonalData = emptyList()
                 cachedPvgisSeasonalData = emptyList()
                 _seasonalData.value = emptyList()
-            } finally {
-                _isLoading.value = false
             }
         }
     }
@@ -154,11 +157,13 @@ class ProdscreenViewModel @Inject constructor(
         val totalYearlyProduction = monthlyData.sumOf { it.energyProduced }
         val totalYearlySavings = monthlyData.sumOf { it.costEquivalent ?: 0.0 }
 
-       val calculatedSeasonalData = groupedData.map { (season, monthlyList) ->
+        val calculatedSeasonalData = groupedData.map { (season, monthlyList) ->
             val seasonTotalEnergy = monthlyList.sumOf { it.energyProduced }
             val seasonTotalSavings = monthlyList.sumOf { it.costEquivalent ?: 0.0 }
-            val percentageProduction = if (totalYearlyProduction > 0) (seasonTotalEnergy / totalYearlyProduction) * 100 else 0.0
-            val percentageSavings = if (totalYearlySavings > 0) (seasonTotalSavings / totalYearlySavings) * 100 else 0.0
+            val percentageProduction =
+                if (totalYearlyProduction > 0) (seasonTotalEnergy / totalYearlyProduction) * 100 else 0.0
+            val percentageSavings =
+                if (totalYearlySavings > 0) (seasonTotalSavings / totalYearlySavings) * 100 else 0.0
 
             SeasonalData(
                 season = season,
@@ -187,6 +192,7 @@ class ProdscreenViewModel @Inject constructor(
     }
 
 }
+
 enum class GraphType {
     COLUMN,
     LINE

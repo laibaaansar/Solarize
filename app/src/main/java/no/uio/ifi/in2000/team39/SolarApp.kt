@@ -6,6 +6,4 @@ import dagger.hilt.android.HiltAndroidApp
 // Trengs for Dagger Hilt
 
 @HiltAndroidApp
-class SolarApp : Application() {
-
-}
+class SolarApp : Application()

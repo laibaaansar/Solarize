@@ -1,9 +1,9 @@
 package no.uio.ifi.in2000.team39.ui.map
 
-import org.maplibre.android.geometry.LatLng
+import no.uio.ifi.in2000.team39.model.map.GeocodingResult
 import no.uio.ifi.in2000.team39.model.map.SearchState
 import org.maplibre.android.camera.CameraPosition
-import no.uio.ifi.in2000.team39.model.map.GeocodingResult
+import org.maplibre.android.geometry.LatLng
 
 data class MapUiState(
     val coordinates: LatLng? = null,

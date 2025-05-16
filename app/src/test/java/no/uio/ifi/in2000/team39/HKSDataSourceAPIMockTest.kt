@@ -27,11 +27,11 @@ class HKSDataSourceAPIMockTest {
         var actualUrl: String? = null
         val mockResponseData = listOf(
             HKSPriceData(
-                NOK_per_kWh = 1.0,
-                EUR_per_kWh = 0.1,
-                EXR = 102.0,
-                time_start = "00:00",
-                time_end = "01.00"
+                nokPerKWh = 1.0,
+                eurPerKWh = 0.1,
+                exr = 102.0,
+                timeStart = "00:00",
+                timeEnd = "01.00"
             )
         )
 

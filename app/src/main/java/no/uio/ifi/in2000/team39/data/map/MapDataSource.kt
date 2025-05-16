@@ -16,7 +16,10 @@ class MapDataSource @Inject constructor() {
 
         val esriSource = RasterSource(
             "esri-source",
-            TileSet("esri-tiles", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"),
+            TileSet(
+                "esri-tiles",
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+            ),
             256
         )
 

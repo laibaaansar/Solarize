@@ -51,7 +51,6 @@ sealed class Element {
     ) : Element()
 }
 
-// Kan potensielt sløyfes også egt
 @Serializable
 data class Level(
     val levelType: String? = null,
