@@ -15,21 +15,21 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.CASCADE
         ),
         ForeignKey(
-            entity = Home::class,
+            entity = RoofEntity::class,
             parentColumns = ["id"],
-            childColumns = ["homeId"],
+            childColumns = ["roofId"],
             onDelete = ForeignKey.CASCADE
         )
     ],
     indices = [
         Index(value = ["pvgisDataId"]),
-        Index(value = ["homeId"]),
+        Index(value = ["roofId"]),
         Index(value = ["pvgisDataId", "month"], unique = true)
     ]
 )
 data class PVGISMonthlyDataEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
-    val homeId: Long,
+    val roofId: Long,
     val pvgisDataId: Int,
     val parentLatitude: Double,
     val parentLongitude: Double,

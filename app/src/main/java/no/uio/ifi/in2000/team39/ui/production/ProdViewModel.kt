@@ -95,49 +95,53 @@ class ProdscreenViewModel @Inject constructor(
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                val pvgisMonthlyDataEntities = databaseRepository.getAllMonthlyPVGISDataFromHomeID(home.id)
-                val frostMonthlyDataEntities = databaseRepository.getAllMonthlyFrostDataFromHomeID(home.id)
-                val hksMonthlyDataEntities = databaseRepository.getAllMonthlyHKSData(home.priceArea, LocalDate.now().year-1)
-                val frostYealyEntity = databaseRepository.getFrostData(home.id)
+                val allPvgisMonthlyDataEntities = databaseRepository.getAllMonthlyPVGISDataFromHomeID(home.id)
+                val allFrostMonthlyDataEntities = databaseRepository.getAllMonthlyFrostDataFromHomeID(home.id)
+                val hksMonthlyDataEntities = databaseRepository.getAllMonthlyHKSData(home.priceArea, LocalDate.now().year - 1)
+                val frostYearlyEntity = databaseRepository.getFirstFrostDataForHome(home.id)
 
-                val pvgisData = pvgisMonthlyDataEntities.map { pvgisData ->
-                    val avgPriceEntity = hksMonthlyDataEntities.find { it.month == pvgisData.month }
-                    MonthlyPvgisData(
-                        month = pvgisData.month,
-                        energyProduced = pvgisData.monthlyProduction,
-                        costEquivalent = (pvgisData.monthlyProduction * (avgPriceEntity?.averagePrice ?: 0.0)).coerceAtLeast(0.0),
-                        avgPrice = avgPriceEntity?.averagePrice
+                // Summer månedlig PVGIS-produksjon for alle tak
+                val summedPvgisData = allPvgisMonthlyDataEntities.groupBy { it.month }
+                    .map { (month, monthlyDataList) ->
+                        val totalProduction = monthlyDataList.sumOf { it.monthlyProduction }
+                        val avgPriceEntity = hksMonthlyDataEntities.find { it.month == month }
+                        MonthlyPvgisData(
+                            month = month,
+                            energyProduced = totalProduction,
+                            costEquivalent = (totalProduction * (avgPriceEntity?.averagePrice ?: 0.0)).coerceAtLeast(0.0),
+                            avgPrice = avgPriceEntity?.averagePrice
+                        )
+                    }.sortedBy { it.month }
 
-                    )
-                }.sortedBy { it.month }
-
-                val frostData = frostMonthlyDataEntities.map { frostData ->
-                    val avgPriceEntity = hksMonthlyDataEntities.find { it.month == frostData.month}
-                    MonthlyFrostData(
-                        month = frostData.month,
-                        energyProduced = frostData.monthlyProduction,
-                        costEquivalent = (frostData.monthlyProduction * (avgPriceEntity?.averagePrice ?: 0.0)).coerceAtLeast(0.0),
-                        avgPrice = avgPriceEntity?.averagePrice,
-                        avgTemperature = frostYealyEntity?.avgTemperature,
-                        avgSnowCoverage = frostYealyEntity?.avgSnowCoverage,
-                        avgCloudCoverage = frostYealyEntity?.avgCloudCoverage
-
-                    )
-                }.sortedBy { it.month }
+                // Summer månedlig Frost-produksjon for alle tak
+                val summedFrostData = allFrostMonthlyDataEntities.groupBy { it.month }
+                    .map { (month, monthlyDataList) ->
+                        val totalProduction = monthlyDataList.sumOf { it.monthlyProduction }
+                        val avgPriceEntity = hksMonthlyDataEntities.find { it.month == month }
+                        MonthlyFrostData(
+                            month = month,
+                            energyProduced = totalProduction,
+                            costEquivalent = (totalProduction * (avgPriceEntity?.averagePrice ?: 0.0)).coerceAtLeast(0.0),
+                            avgPrice = avgPriceEntity?.averagePrice,
+                            avgTemperature = frostYearlyEntity?.avgTemperature,
+                            avgSnowCoverage = frostYearlyEntity?.avgSnowCoverage,
+                            avgCloudCoverage = frostYearlyEntity?.avgCloudCoverage
+                        )
+                    }.sortedBy { it.month }
 
                 _monthlyProductionData.value = when (_selectedDataSource.value) {
-                    DataSource.PVGIS -> pvgisData
-                    DataSource.FROST -> frostData
+                    DataSource.PVGIS -> summedPvgisData
+                    DataSource.FROST -> summedFrostData
                 }
 
-                calculateSeasonalProduction(pvgisData) { cachedPvgisSeasonalData = it }
-                calculateSeasonalProduction(frostData) { cachedFrostSeasonalData = it }
+                calculateSeasonalProduction(summedPvgisData) { cachedPvgisSeasonalData = it }
+                calculateSeasonalProduction(summedFrostData) { cachedFrostSeasonalData = it }
 
                 if (_selectedDataSource.value == DataSource.PVGIS) {
-                    _monthlyProductionData.value = pvgisData
+                    _monthlyProductionData.value = summedPvgisData
                     _seasonalData.value = cachedPvgisSeasonalData
                 } else {
-                    _monthlyProductionData.value = frostData
+                    _monthlyProductionData.value = summedFrostData
                     _seasonalData.value = cachedFrostSeasonalData
                 }
 

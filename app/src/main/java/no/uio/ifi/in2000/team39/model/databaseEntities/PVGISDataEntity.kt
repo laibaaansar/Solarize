@@ -9,17 +9,17 @@ import androidx.room.PrimaryKey
     tableName = "pvgis_data_table",
     foreignKeys = [
         ForeignKey(
-            entity = Home::class,
+            entity = RoofEntity::class,
             parentColumns = ["id"],
-            childColumns = ["homeId"],
+            childColumns = ["roofId"],
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index(value = ["homeId"], unique = true)]
+    indices = [Index(value = ["roofId"], unique = true)]
 )
 data class PVGISDataEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
-    val homeId: Long, // Trenger ikke long, men bare best praksis
+    val roofId: Long,
     val latitude: Double,
     val longitude: Double,
     val yearlyProduction: Double

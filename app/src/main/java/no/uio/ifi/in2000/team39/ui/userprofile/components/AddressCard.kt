@@ -21,15 +21,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team39.R
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
+import no.uio.ifi.in2000.team39.model.databaseEntities.RoofEntity
 
 @Composable
-fun AddressCard(home: Home, modifier: Modifier = Modifier) {
+fun AddressCard(home: Home, roof: RoofEntity, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier = modifier) {
         val iconSize = maxWidth * 0.35f
         Card(
@@ -60,13 +60,11 @@ fun AddressCard(home: Home, modifier: Modifier = Modifier) {
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Lengde: ${home.roofAreal} m²", color = MaterialTheme.colorScheme.onBackground)
-                    Text("Bredde: ${home.roofAreal} m²", color = MaterialTheme.colorScheme.onBackground)
-                    Text("Areal: ${home.roofAreal} m²", color = MaterialTheme.colorScheme.onBackground)
-                    Text("Vinkel: ${home.roofAngle}°", color = MaterialTheme.colorScheme.onBackground)
-                    Text("Retning: ${home.roofDirection}", color = MaterialTheme.colorScheme.onBackground)
-                    Text("Antall paneler det er plass til på taket ditt: ${home.roofDirection}", color = MaterialTheme.colorScheme.onBackground)
-
+                    Text("Lengde: ${roof.roofLength} m", color = MaterialTheme.colorScheme.onBackground)
+                    Text("Bredde: ${roof.roofWidth} m", color = MaterialTheme.colorScheme.onBackground)
+                    Text("Vinkel: ${roof.roofAngle}°", color = MaterialTheme.colorScheme.onBackground)
+                    Text("Retning: ${roof.roofDirection}", color = MaterialTheme.colorScheme.onBackground)
+                    Text("Antall paneler det er plass til: ${roof.panels}", color = MaterialTheme.colorScheme.onBackground)
                 }
 
                 Spacer(modifier = Modifier.width(16.dp))
@@ -78,6 +76,5 @@ fun AddressCard(home: Home, modifier: Modifier = Modifier) {
                 )
             }
         }
-
     }
 }
