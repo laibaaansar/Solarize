@@ -109,8 +109,8 @@ fun MapScreen(
                 .fillMaxWidth()
                 .align(Alignment.TopCenter)
                 .padding(horizontal = 16.dp)
+                .padding(top = 50.dp)
         ) {
-            Spacer(modifier = Modifier.height(34.dp))
             SearchBar(
                 query = searchQuery,
                 onQueryChange = {

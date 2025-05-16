@@ -33,7 +33,6 @@ fun SettingsPopup(
     onSave: () -> Unit,
     onResetAppData: () -> Unit
 ) {
-    // Lokale states
     var darkModeEnabled by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
     var showHomeSelectorDialog by remember { mutableStateOf(false) }
@@ -51,7 +50,6 @@ fun SettingsPopup(
                     onClick = onDismiss,
                     modifier = Modifier
                         .padding(16.dp)
-                        .size(36.dp)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -72,7 +70,6 @@ fun SettingsPopup(
                     )
                     Spacer(Modifier.height(16.dp))
 
-                    // Her putter du dine toggles/sliders osv.
                     Text("Her kan du justere app-innstillinger.",
                         color = MaterialTheme.colorScheme.onBackground)
 
@@ -131,8 +128,7 @@ fun SettingsPopup(
                     Button(
                         onClick = onSave,
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp),
+                            .fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.secondary,
                             contentColor = MaterialTheme.colorScheme.onBackground,
@@ -155,7 +151,7 @@ fun SettingsPopup(
             onDismissRequest = { showPrivacyDialog = false },
             title = { Text("Personvernpolicy") },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState()).height(200.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()).fillMaxHeight(0.6f)) {
                     Text("Her kommer hele teksten i privacy‐policy…\n\n" +
                             "Lorem ipsum dolor sit amet, consectetur adipiscing elit…",
                         style = MaterialTheme.typography.bodyMedium)

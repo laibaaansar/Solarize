@@ -23,7 +23,8 @@ import no.uio.ifi.in2000.team39.R
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 import no.uio.ifi.in2000.team39.ui.HomeUiState
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SolarImage
-import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedCat
+import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedSun
+import no.uio.ifi.in2000.team39.ui.userprofile.components.QandABox
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SettingsIcon
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SettingsPopup
 
@@ -36,6 +37,7 @@ fun UserProfileScreen(
     val homesState by sharedHomeViewModel.homes.collectAsState()
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
     val showInfoPopup by userViewModel.isInfoPopupVisible.collectAsState()
+    val showQandAPopup by userViewModel.isQandAPopupVisible.collectAsState()
     var showBubble by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
     var homes by remember { mutableStateOf<List<Home>>(emptyList()) }
@@ -84,7 +86,6 @@ fun UserProfileScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(top = 50.dp)
         ) {
-            // 1. Dropdown-seksjon
             Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -96,7 +97,7 @@ fun UserProfileScreen(
                         homes = homes,
                         onHomeSelected = {
                             sharedHomeViewModel.selectHome(it)
-                            showBubble = false   // skjuler bobla når et hjem er valgt
+                            showBubble = false   // skjuler bobla når et eller fler hjem er lagret
                         },
                         onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
                         showSnackBar = {
@@ -107,7 +108,6 @@ fun UserProfileScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
 
-                    // Innstillinger-ikon
                     SettingsIcon(
                         onClick = { showSettingsDialog = true }
                     )
@@ -116,55 +116,50 @@ fun UserProfileScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1.9f)
-                    //.background(UserScreen)
             ) {
                 SolarImage(
                     modifier = Modifier
-                        .fillMaxWidth(0.8f)   // 80% av skjermbredden
-                        .aspectRatio(1.9f)
+                        .fillMaxWidth()
                         .align(Alignment.Center)
                 )
-                // nederst-høyre blokk
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    contentAlignment = Alignment.BottomEnd
+
+                BoxWithConstraints(
+                    modifier = Modifier.fillMaxWidth()
                 ) {
+                    val rowWidth = maxWidth
                     Row(
-                        verticalAlignment   = Alignment.Bottom,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.Bottom
                     ) {
                         if (showBubble) {
                             Image(
-                                painter           = painterResource(R.drawable.speech_bubble),
-                                contentDescription= null,
+                                painter = painterResource(R.drawable.speech_bubble),
+                                contentDescription = null,
                                 modifier = Modifier
-                                    .size(width = 200.dp, height = 120.dp)
-                                    .offset(y = (-50).dp)
-
+                                    .width(rowWidth * 0.6f)
+                                    .aspectRatio(1.6f)
+                                    .offset(y = (-30).dp)
                             )
                         }
-                        AnimatedCat(
+
+                        AnimatedSun(
                             modifier = Modifier
-                                .size(150.dp)
+                                .size(rowWidth * 0.4f)
                         )
                     }
-
                 }
+
             }
 
-            //addresscard
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
                         .padding(horizontal = 16.dp)
                 ) {
                     AddressCard(
                         home = homeToShow,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(250.dp)
                     )
                 }
 
@@ -172,7 +167,6 @@ fun UserProfileScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp)
-                    .height(180.dp)
             ) {
                 InfoBox(
                     onClick = { userViewModel.toggleInfoPopup() },
@@ -181,8 +175,25 @@ fun UserProfileScreen(
                 )
             }
 
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                QandABox(
+                    onClick = { userViewModel.toggleInfoPopup() },
+                    modifier = Modifier
+                        .fillMaxSize()
+                )
+            }
+
+
+
             if (showInfoPopup) {
                 InfoPopup(onDismiss = { userViewModel.toggleInfoPopup() })
+            }
+            if (showQandAPopup) {
+                InfoPopup(onDismiss = { userViewModel.toggleQandAPopup() })
             }
 
 

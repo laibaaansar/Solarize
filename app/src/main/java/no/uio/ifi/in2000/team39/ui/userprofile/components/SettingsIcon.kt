@@ -17,10 +17,10 @@ fun SettingsIcon(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = modifier.size(32.dp)  // juster ønsket størrelse
+        modifier = modifier.size(32.dp)
     ) {
         Icon(
-            painter = painterResource(R.drawable.settings_icon),  // ditt settings-ikon
+            painter = painterResource(R.drawable.settings_icon),
             contentDescription = "Innstillinger",
             tint = MaterialTheme.colorScheme.onBackground
         )
