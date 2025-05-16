@@ -163,25 +163,28 @@ fun UserProfileScreen(
                     )
                 }
 
+            Spacer(modifier = Modifier.padding(16.dp))
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
             ) {
                 InfoBox(
                     onClick = { userViewModel.toggleInfoPopup() },
                     modifier = Modifier
                         .fillMaxSize()
                 )
+
             }
+
+                Spacer(modifier = Modifier.padding(16.dp))
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
             ) {
                 QandABox(
-                    onClick = { userViewModel.toggleInfoPopup() },
+                    onClick = { userViewModel.toggleQandAPopup()},
                     modifier = Modifier
                         .fillMaxSize()
                 )
@@ -199,12 +202,7 @@ fun UserProfileScreen(
 
             if (showSettingsDialog) {
                 SettingsPopup(
-                    homes = homes,
-                    selectedHome = selectedHome,
-                    onHomeSelected = { sharedHomeViewModel.selectHome(it) },
-                    onDeleteHome   = { sharedHomeViewModel.deleteHome(it) },
-                    onDismiss      = { showSettingsDialog = false },
-                    onSave         = { showSettingsDialog = false },
+                    onDismiss= {showSettingsDialog = false},
                     onResetAppData = {
                         sharedHomeViewModel.clearAllAppData()
                         showSettingsDialog = false

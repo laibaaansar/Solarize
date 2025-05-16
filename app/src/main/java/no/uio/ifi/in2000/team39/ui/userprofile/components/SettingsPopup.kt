@@ -25,16 +25,11 @@ import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBarDropdown
 
 @Composable
 fun SettingsPopup(
-    homes: List<Home>,
-    selectedHome: Home?,
-    onHomeSelected: (Home) -> Unit,
-    onDeleteHome: (Home) -> Unit,
     onDismiss: () -> Unit,
-    onSave: () -> Unit,
     onResetAppData: () -> Unit
 ) {
     var showPrivacyDialog by remember { mutableStateOf(false) }
-    var showHomeSelectorDialog by remember { mutableStateOf(false) }
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -69,16 +64,13 @@ fun SettingsPopup(
                     )
                     Spacer(Modifier.height(16.dp))
 
-                    Text("Her kan du justere app-innstillinger.",
-                        color = MaterialTheme.colorScheme.onBackground)
 
-                    Spacer(Modifier.height(8.dp))
                     HorizontalDivider(
                         thickness = 2.dp,
                         color = MaterialTheme.colorScheme.secondary
                     )
 
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(32.dp))
 
                     // 1) App-versjon
                     SettingItem(label = "App-versjon", content = {
@@ -86,22 +78,14 @@ fun SettingsPopup(
                     })
 
 
-
-                    // 3) Standard bolig
-                    SettingItem(label = "Standard bolig", content = {
-                        TextButton(onClick = { showHomeSelectorDialog = true }) {
-                            Text("Velg")
-                        }
-                    })
-
-                    // 4) Personvernpolicy (åpner egen popup)
+                    // 2) Personvernpolicy (åpner egen popup)
                     SettingItem(label = "Personvernpolicy", content = {
                         TextButton(onClick = { showPrivacyDialog = true }) {
                             Text("Les")
                         }
                     })
 
-                    // 5) Tilbakestill appdata
+                    // 3) Tilbakestill appdata
                     SettingItem(label = "Tilbakestill appdata", content = {
                         TextButton(
                             onClick = onResetAppData,
@@ -115,24 +99,7 @@ fun SettingsPopup(
 
                     Spacer(Modifier.padding(32.dp))
 
-                    // Lagre-knapp
 
-                    // 3) Lagre‐knapp nederst
-                    Button(
-                        onClick = onSave,
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.secondary,
-                            contentColor = MaterialTheme.colorScheme.onBackground,
-                        ),
-                        border = BorderStroke(
-                            width = 2.dp,
-                            color = MaterialTheme.colorScheme.outline
-                        )
-                    ) {
-                        Text("Lagre")
-                    }
                 }
             }
         }
@@ -145,9 +112,18 @@ fun SettingsPopup(
             title = { Text("Personvernpolicy") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()).fillMaxHeight(0.6f)) {
-                    Text("Her kommer hele teksten i privacy‐policy…\n\n" +
-                            "Lorem ipsum dolor sit amet, consectetur adipiscing elit…",
-                        style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "Denne appen samler ikke inn, lagrer eller deler noen form for personlig informasjon med tredjepart.\n" +
+                                "\n" +
+                                "All data du legger inn i appen (som adresse, takvinkel og areal) lagres kun lokalt på enheten din. Dette betyr at ingen av dine data blir sendt til, eller lagret på, eksterne servere.\n" +
+                                "\n" +
+                                "Du har når som helst mulighet til å slette alle lagrede data via menyvalget \"Slett alle data\" i innstillinger.\n" +
+                                "\n" +
+                                "Ingen av funksjonene i appen krever tilgang til sensitive tillatelser som kamera, kontakter eller posisjon.\n" +
+                                "\n" +
+                                "Ved å bruke denne appen samtykker du til denne praksisen.\n",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
             },
             confirmButton = {
@@ -157,34 +133,6 @@ fun SettingsPopup(
             }
         )
     }
-
-    if (showHomeSelectorDialog) {
-        AlertDialog(
-            onDismissRequest = { showHomeSelectorDialog = false },
-            title = { Text("Velg standard bolig") },
-            text = {
-                Column {
-                    HomeSelectorBarDropdown(
-                        selectedHome = selectedHome,
-                        homes = homes,
-                        onHomeSelected = {
-                            onHomeSelected(it)
-                            showHomeSelectorDialog = false
-                        },
-                        onDeleteHome = onDeleteHome,
-                        showSnackBar = {},
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showHomeSelectorDialog = false }) {
-                    Text("Lukk")
-                }
-            }
-        )
-    }
-
 }
 
 @Composable
