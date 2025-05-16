@@ -14,16 +14,14 @@ import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    //|primary = White,
-    //secondary = PurpleGrey80,
-    //tertiary = Pink80,
-    //background = Black,
-    //surface = SurfaceBlackThemeDarkOrange,
-    //onPrimary = Color.White,
-    //onSecondary = Lighter,
-    //onTertiary = Color.White,
-    //onBackground = Color.Black,
-    //onSurface = Color.Black
+    primary = White,
+    secondary =  OrangeSecondaryDark,
+    tertiary = OrangeTertiaryDark,
+    background = Black,
+    surface = SurfaceDark,
+    onPrimary = OrangePrimaryDark,
+    onBackground = LightBeige,
+    outline = Beige
 )
 
 private val LightColorScheme = lightColorScheme(
