@@ -14,37 +14,50 @@ import org.junit.runner.RunWith
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.AppDatabase
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.HomeDao
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.PVGISDao
+import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.RoofDao
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 import no.uio.ifi.in2000.team39.model.databaseEntities.PVGISDataEntity
 import no.uio.ifi.in2000.team39.model.databaseEntities.PVGISMonthlyDataEntity
+import no.uio.ifi.in2000.team39.model.databaseEntities.RoofEntity
 
 @RunWith(AndroidJUnit4::class)
 class PVGISDatabaseTest {
 
     private lateinit var pvgisDao: PVGISDao
     private lateinit var homeDao: HomeDao
+    private lateinit var roofDao: RoofDao
     private lateinit var db: AppDatabase
     private var testHomeId: Long = 0
+    private var testRoofId: Long = 0
 
     @Before
-    fun createDbAndInsertHome() = runBlocking {
+    fun createDbAndInsertHomeAndRoof() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(
             context, AppDatabase::class.java
         ).build()
         pvgisDao = db.pvgisDao()
         homeDao = db.homeDao()
+        roofDao = db.roofDao()
 
         val testHome = Home(
             address = "Fellesveien 1",
             latitude = 64.0,
             longitude = 14.0,
-            roofAreal = 80.0,
-            roofAngle = 50.0,
-            roofDirection = "Ø",
             priceArea = "Trøndelag"
         )
         testHomeId = homeDao.insertHome(testHome)
+
+        val testRoof = RoofEntity(
+            homeId = testHomeId.toInt(),
+            roofNumber = 1,
+            roofLength = 10.0,
+            roofWidth = 5.0,
+            roofDirection = "S",
+            roofAngle = 30.0,
+            panels = 10
+        )
+        testRoofId = roofDao.insertRoofSurface(testRoof)
     }
 
     @After
@@ -53,10 +66,10 @@ class PVGISDatabaseTest {
     }
 
     @Test
-    fun insertAndGetPVGISData() = runBlocking {
+    fun insertAndGetPVGISDataForRoof() = runBlocking {
         // Arrange
         val expectedPVGISData = PVGISDataEntity(
-            homeId = testHomeId,
+            roofId = testRoofId,
             latitude = 64.0,
             longitude = 14.0,
             yearlyProduction = 1700.0
@@ -64,17 +77,17 @@ class PVGISDatabaseTest {
 
         // Act
         val id = pvgisDao.insertPVGISData(expectedPVGISData)
-        val actualPVGISData = pvgisDao.getPVGISData(expectedPVGISData.latitude, expectedPVGISData.longitude)
+        val actualPVGISData = pvgisDao.getPVGISDataForRoof(testRoofId.toInt())
 
         // Assert
         assertEquals(expectedPVGISData.copy(id = id.toInt()), actualPVGISData)
     }
 
     @Test
-    fun insertAndGetMonthlyPVGISData() = runBlocking {
+    fun insertAndGetMonthlyPVGISDataForRoof() = runBlocking {
         // Arrange
         val yearlyPVGISData = PVGISDataEntity(
-            homeId = testHomeId,
+            roofId = testRoofId,
             latitude = 64.0,
             longitude = 14.0,
             yearlyProduction = 1800.0
@@ -83,7 +96,7 @@ class PVGISDatabaseTest {
 
         val expectedMonthlyData = listOf(
             PVGISMonthlyDataEntity(
-                homeId = testHomeId,
+                roofId = testRoofId,
                 pvgisDataId = parentId.toInt(),
                 parentLatitude = 64.0,
                 parentLongitude = 14.0,
@@ -91,7 +104,7 @@ class PVGISDatabaseTest {
                 monthlyProduction = 160.0
             ),
             PVGISMonthlyDataEntity(
-                homeId = testHomeId,
+                roofId = testRoofId,
                 pvgisDataId = parentId.toInt(),
                 parentLatitude = 64.0,
                 parentLongitude = 14.0,
@@ -102,7 +115,8 @@ class PVGISDatabaseTest {
 
         // Act
         pvgisDao.insertAllPVGISMonthlyData(expectedMonthlyData)
-        val actualMonthlyData = pvgisDao.getMonthlyPVGISDataForCoordinates(64.0, 14.0)
+        val actualMonthlyData = pvgisDao.getAllMonthlyPVGISDataForHome(testHomeId.toInt())
+            .filter { it.roofId == testRoofId }
 
         // Assert
         assertEquals(expectedMonthlyData.size, actualMonthlyData.size)
@@ -110,10 +124,10 @@ class PVGISDatabaseTest {
     }
 
     @Test
-    fun getMonthlyPVGISDataFromHomeId() = runBlocking {
+    fun getMonthlyPVGISDataFromRoofId() = runBlocking {
         // Arrange
         val yearlyPVGISData = PVGISDataEntity(
-            homeId = testHomeId,
+            roofId = testRoofId,
             latitude = 64.0,
             longitude = 14.0,
             yearlyProduction = 1900.0
@@ -122,7 +136,7 @@ class PVGISDatabaseTest {
 
         val expectedMonthlyData = listOf(
             PVGISMonthlyDataEntity(
-                homeId = testHomeId,
+                roofId = testRoofId,
                 pvgisDataId = parentId.toInt(),
                 parentLatitude = 64.0,
                 parentLongitude = 14.0,
@@ -130,7 +144,7 @@ class PVGISDatabaseTest {
                 monthlyProduction = 190.0
             ),
             PVGISMonthlyDataEntity(
-                homeId = testHomeId,
+                roofId = testRoofId,
                 pvgisDataId = parentId.toInt(),
                 parentLatitude = 64.0,
                 parentLongitude = 14.0,
@@ -141,7 +155,8 @@ class PVGISDatabaseTest {
         pvgisDao.insertAllPVGISMonthlyData(expectedMonthlyData)
 
         // Act
-        val actualMonthlyData = pvgisDao.getMonthlyPVGISDataFromHomeId(testHomeId.toInt())
+        val actualMonthlyData = pvgisDao.getAllMonthlyPVGISDataForHome(testHomeId.toInt())
+            .filter { it.roofId == testRoofId }
 
         // Assert
         assertEquals(expectedMonthlyData.size, actualMonthlyData.size)
@@ -149,10 +164,10 @@ class PVGISDatabaseTest {
     }
 
     @Test
-    fun deleteHomeCascadesPVGISData() = runBlocking {
+    fun deleteRoofCascadesPVGISData() = runBlocking {
         // Arrange
         val pvgisDataToLink = PVGISDataEntity(
-            homeId = testHomeId,
+            roofId = testRoofId,
             latitude = 64.0,
             longitude = 14.0,
             yearlyProduction = 2000.0
@@ -161,7 +176,7 @@ class PVGISDatabaseTest {
 
         val monthlyDataToLink = listOf(
             PVGISMonthlyDataEntity(
-                homeId = testHomeId,
+                roofId = testRoofId,
                 pvgisDataId = 1, // Denne ID-en vil autogenereres
                 parentLatitude = 64.0,
                 parentLongitude = 14.0,
@@ -169,7 +184,7 @@ class PVGISDatabaseTest {
                 monthlyProduction = 200.0
             ),
             PVGISMonthlyDataEntity(
-                homeId = testHomeId,
+                roofId = testRoofId,
                 pvgisDataId = 1, // Samme referanse
                 parentLatitude = 64.0,
                 parentLongitude = 14.0,
@@ -180,14 +195,15 @@ class PVGISDatabaseTest {
         pvgisDao.insertAllPVGISMonthlyData(monthlyDataToLink)
 
         // Act
-        homeDao.deleteHomeById(testHomeId.toInt())
+        roofDao.deleteRoofSurface(RoofEntity(id = testRoofId.toInt(), homeId = testHomeId.toInt(), roofNumber = 1, roofLength = 10.0, roofWidth = 5.0, roofDirection = "S", roofAngle = 30.0, panels = 10))
 
         // Assert
-        val fetchedHome = homeDao.getHome(64.0, 14.0)
-        val fetchedPVGISData = pvgisDao.getPVGISData(64.0, 14.0)
-        val fetchedMonthlyData = pvgisDao.getMonthlyPVGISDataForCoordinates(64.0, 14.0)
+        val fetchedRoof = roofDao.getRoofSurfaceById(testRoofId.toInt())
+        val fetchedPVGISData = pvgisDao.getPVGISDataForRoof(testRoofId.toInt())
+        val fetchedMonthlyData = pvgisDao.getAllMonthlyPVGISDataForHome(testHomeId.toInt())
+            .filter { it.roofId == testRoofId }
 
-        assertNull(fetchedHome)
+        assertNull(fetchedRoof)
         assertNull(fetchedPVGISData)
         assertEquals(0, fetchedMonthlyData.size)
     }
