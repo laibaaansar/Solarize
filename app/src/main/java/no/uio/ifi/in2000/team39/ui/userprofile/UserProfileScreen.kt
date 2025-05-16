@@ -41,6 +41,8 @@ fun UserProfileScreen(
     var showBubble by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
     var homes by remember { mutableStateOf<List<Home>>(emptyList()) }
+    var showConfirmResetDialog by remember { mutableStateOf(false) }
+
 
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
@@ -204,11 +206,36 @@ fun UserProfileScreen(
                 SettingsPopup(
                     onDismiss= {showSettingsDialog = false},
                     onResetAppData = {
-                        sharedHomeViewModel.clearAllAppData()
-                        showSettingsDialog = false
+                        showConfirmResetDialog = true
+
                     }
                 )
             }
+
+            if (showConfirmResetDialog) {
+                AlertDialog(
+                    onDismissRequest = { showConfirmResetDialog = false },
+                    title = { Text("Slett alle data?") },
+                    text = { Text("Er du sikker på at du vil slette alle lagrede data? Dette kan ikke angres.") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            sharedHomeViewModel.clearAllAppData()
+                            showConfirmResetDialog = false
+                            showSettingsDialog = false
+                        }) {
+                            Text("Slett", color = MaterialTheme.colorScheme.error)
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = {
+                            showConfirmResetDialog = false
+                        }) {
+                            Text("Avbryt")
+                        }
+                    }
+                )
+            }
+
 
         }
 
