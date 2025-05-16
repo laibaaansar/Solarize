@@ -14,14 +14,14 @@ data class BottomNavBarItem(
 fun createBottomNavbarItems(): List<BottomNavBarItem> {
     return listOf(
         BottomNavBarItem(
-            title = "mapScreen",
-            selectedIcon = Icons.Filled.Place,
-            unselectedIcon = Icons.Outlined.Place
-        ),
-        BottomNavBarItem(
             title = "production",
             selectedIcon = Icons.Filled.Home,
             unselectedIcon = Icons.Outlined.Home
+        ),
+        BottomNavBarItem(
+            title = "mapScreen",
+            selectedIcon = Icons.Filled.Place,
+            unselectedIcon = Icons.Outlined.Place
         ),
         BottomNavBarItem(
             title = "userProfile",

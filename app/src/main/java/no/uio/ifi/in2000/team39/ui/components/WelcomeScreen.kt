@@ -53,7 +53,7 @@ fun WelcomeScreen() {
             Text(
                 "Bla til kartet til høyre for å legge til din første bolig.\nKom deretter tilbake hit for å se produksjonsdata.",
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
+                color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center
             )
         }
