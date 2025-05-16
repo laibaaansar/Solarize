@@ -43,9 +43,6 @@ class HomeDatabaseTest {
             address = "Gaustadalleen 21, Oslo",
             latitude = 59.914,
             longitude = 10.752,
-            roofAreal = 40.0,
-            roofAngle = 25.0,
-            roofDirection = "SV",
             priceArea = "Oslo"
         )
         // Act
@@ -63,18 +60,12 @@ class HomeDatabaseTest {
             address = "Blindernveien 1, Oslo",
             latitude = 59.93,
             longitude = 10.74,
-            roofAreal = 50.0,
-            roofAngle = 30.0,
-            roofDirection = "S",
             priceArea = "Oslo"
         )
         val home2 = Home(
             address = "Problemveien 7, Oslo",
             latitude = 59.92,
             longitude = 10.76,
-            roofAreal = 30.0,
-            roofAngle = 15.0,
-            roofDirection = "Ø",
             priceArea = "Oslo"
         )
         // Act
@@ -95,9 +86,6 @@ class HomeDatabaseTest {
             address = "Sognsveien 220, Oslo",
             latitude = 59.95,
             longitude = 10.73,
-            roofAreal = 60.0,
-            roofAngle = 20.0,
-            roofDirection = "NV",
             priceArea = "Oslo"
         )
 
@@ -123,9 +111,6 @@ class HomeDatabaseTest {
             address = "Ullevålsveien 100, Oslo",
             latitude = 59.94,
             longitude = 10.72,
-            roofAreal = 35.0,
-            roofAngle = 40.0,
-            roofDirection = "N",
             priceArea = "Oslo"
         )
         // Act

@@ -13,7 +13,7 @@ class PVGISRepositoryTest {
 
     private val mockDataSource: PVGISDataSource = mockk()
     private val repository = PVGISRepository(mockDataSource)
-    private val testParams = SolarParams(lat = 60.0, lon = 10.0, startyear = 2023, endyear = 2024)
+    private val testParams = SolarParams(lat = 60.0, lon = 10.0)
 
     @Test
     fun getSolarData_shouldReturnCorrectPVGISResponse() = runBlocking {
@@ -39,12 +39,12 @@ class PVGISRepositoryTest {
         val mockRadiationResponse = RadiationResponse(
             RadiationOutputs(
                 listOf(
-                    HourlyData("20230101T00:00+01:00", 100.0),
-                    HourlyData("20230215T12:00+01:00", 300.0),
-                    HourlyData("20230310T18:00+01:00", 250.0),
-                    HourlyData("20240110T05:00+01:00", 150.0),
-                    HourlyData("20240210T05:00+01:00", 150.0),
-                    HourlyData("20240320T18:00+01:00", 250.0)
+                    HourlyData(1, "", 5.0),
+                    HourlyData(2, "", 5.0 ),
+                    HourlyData(3, "", 5.3),
+                    HourlyData(4, "", 3.2 ),
+                    HourlyData(4, "", 3.2),
+                    HourlyData(5, "", 1.0)
                 )
             )
         )

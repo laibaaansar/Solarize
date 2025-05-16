@@ -100,25 +100,52 @@ class FrostRepositoryTest {
                 Observation(sourceId = "test", referenceTime = "2025-01-15T12:00:00.000Z", observations = listOf(Element.AirTemperature(value = 5.0), Element.SnowCoverage(value = 2.0), Element.CloudAreaFraction(value = 30.0)))
             )
         )
-        val radiationList = List(12) { 100.0 }
+        val radiationList = List(12) { listOf(100.0) }
+
+        val weatherData: Map<String, List<Double>> = mapOf(
+            "air_temperature" to List(12) { if (it == 0) 5.0 else 6.0 },
+            "snow_coverage_type" to List(12) { if (it == 0) 2.0 else 0.2 },
+            "cloud_area_fraction" to List(12) { if (it == 0) 30.0 else 2.0 }
+        )
+
         val expectedProduction = mutableListOf<Double>()
+        val daysPerMonth = listOf(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+        val k1 = -0.017237
+        val k2 = -0.040465
+        val k3 = -0.004702
+        val k4 = 0.000149
+        val k5 = 0.000170
+        val k6 = 0.000005
 
-        // Forventet produksjon for januar (med data)
-        val tempEffectJan = 1 + (-0.004) * (5.0 - 25)
-        val adjustedEfficiencyJan = 0.20 * tempEffectJan.coerceAtLeast(0.0)
-        val snowFactorJan = 1 - (2.0 / 10.0)
-        expectedProduction.add(100.0 * 10.0 * adjustedEfficiencyJan * (1 - 0.14) * snowFactorJan.coerceAtLeast(0.0))
-
-        // Forventet produksjon for resten av månedene (med standardverdier)
-        for (i in 1..11) {
-            val tempEffectDefault = 1 + (-0.004) * (6.0 - 25)
-            val adjustedEfficiencyDefault = 0.20 * tempEffectDefault.coerceAtLeast(0.0)
-            val snowFactorDefault = 1 - (0.2 / 10.0)
-            expectedProduction.add(100.0 * 10.0 * adjustedEfficiencyDefault * (1 - 0.14) * snowFactorDefault.coerceAtLeast(0.0))
+        for (i in 0..11) {
+            val hourlyG = radiationList[i].getOrElse(0) { 0.0 }
+            val solarKwh = hourlyG / 1000.0
+            val averageTemperatureForMonth =
+                weatherData["air_temperature"]?.getOrElse(i) { 6.0 } ?: 6.0
+            val temperatureModule = averageTemperatureForMonth + 20.0
+            val temperatureForFormula = temperatureModule - 25.0
+            val lnSolarKwh = kotlin.math.ln(solarKwh.coerceAtLeast(0.001))
+            val effrel = (1.0 +
+                    k1 * lnSolarKwh +
+                    k2 * lnSolarKwh * lnSolarKwh +
+                    k3 * temperatureForFormula +
+                    k4 * temperatureForFormula * lnSolarKwh +
+                    k5 * temperatureForFormula * lnSolarKwh * lnSolarKwh +
+                    k6 * temperatureForFormula * temperatureForFormula).coerceAtLeast(0.0)
+            val averageSnowCoverageForMonth =
+                weatherData["snow_coverage_type"]?.getOrElse(i) { 0.2 } ?: 0.2
+            val snowCoverageImpact = (1 - (averageSnowCoverageForMonth / 4.0)).coerceIn(0.0, 1.0)
+            val averageCloudCoverageForMonth =
+                weatherData["cloud_area_fraction"]?.getOrElse(i) { 2.0 } ?: 2.0
+            val cloudCoverageImpact =
+                (1 - (averageCloudCoverageForMonth / 100.0)).coerceIn(0.0, 1.0)
+            val losses = snowCoverageImpact * cloudCoverageImpact * (1 - 0.20)
+            val monthlyEnergy = solarKwh * 10.0 * effrel * losses * daysPerMonth[i]
+            expectedProduction.add(monthlyEnergy)
         }
 
         // Act
-        val actualProduction = repository.estimateMonthlySolarEnergy("test_station", "2024-01-01", "2025-01-01", 10.0, 0.20, 0.14, radiationList)
+        val actualProduction = repository.estimateMonthlySolarEnergy(peakPower = 10.0, systemLoss = 0.20, radiationData = radiationList, weatherData = weatherData)
 
         // Assert
         for (i in 0..11) {
