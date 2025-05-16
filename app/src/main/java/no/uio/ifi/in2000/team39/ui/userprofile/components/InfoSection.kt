@@ -12,10 +12,10 @@ import androidx.compose.ui.unit.dp
 
 
 @Composable
-fun InfoSection(title: String, emoji: String, items: List<String>) {
+fun InfoSection(title: String, items: List<String>) {
     Column {
         Text(
-            text = "$emoji $title",
+            text = title,
             style = MaterialTheme.typography.titleMedium.copy(
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.outline

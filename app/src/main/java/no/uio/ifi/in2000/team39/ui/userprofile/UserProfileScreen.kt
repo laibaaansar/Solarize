@@ -23,6 +23,7 @@ import no.uio.ifi.in2000.team39.R
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SolarImage
 import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedSun
+import no.uio.ifi.in2000.team39.ui.userprofile.components.QandABox
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SettingsIcon
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SettingsPopup
 
@@ -35,6 +36,7 @@ fun UserProfileScreen(
     val homes by sharedHomeViewModel.homes.collectAsState()
     val selectedHome by sharedHomeViewModel.selectedHome.collectAsState()
     val showInfoPopup by userViewModel.isInfoPopupVisible.collectAsState()
+    val showQandAPopup by userViewModel.isQandAPopupVisible.collectAsState()
     var showBubble by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
 
@@ -152,8 +154,25 @@ fun UserProfileScreen(
                 )
             }
 
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                QandABox(
+                    onClick = { userViewModel.toggleInfoPopup() },
+                    modifier = Modifier
+                        .fillMaxSize()
+                )
+            }
+
+
+
             if (showInfoPopup) {
                 InfoPopup(onDismiss = { userViewModel.toggleInfoPopup() })
+            }
+            if (showQandAPopup) {
+                InfoPopup(onDismiss = { userViewModel.toggleQandAPopup() })
             }
 
 

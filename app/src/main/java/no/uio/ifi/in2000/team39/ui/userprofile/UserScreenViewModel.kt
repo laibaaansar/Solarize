@@ -12,15 +12,24 @@ import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 @HiltViewModel
 class UserScreenViewModel @Inject constructor() : ViewModel() {
 
-        private val _isInfoPopupVisible = MutableStateFlow(false)
-        val isInfoPopupVisible: StateFlow<Boolean> = _isInfoPopupVisible.asStateFlow()
+    private val _isInfoPopupVisible = MutableStateFlow(false)
+    val isInfoPopupVisible: StateFlow<Boolean> = _isInfoPopupVisible.asStateFlow()
 
-        private val _isDropdownOpen = MutableStateFlow(false)
-        val isDropdownOpen: StateFlow<Boolean> = _isDropdownOpen.asStateFlow()
+    private val _isQandAPopupVisible = MutableStateFlow(false)
+    val isQandAPopupVisible: StateFlow<Boolean> = _isQandAPopupVisible.asStateFlow()
 
-        fun toggleInfoPopup() {
-            _isInfoPopupVisible.value = !_isInfoPopupVisible.value
-        }
+
+
+    private val _isDropdownOpen = MutableStateFlow(false)
+    val isDropdownOpen: StateFlow<Boolean> = _isDropdownOpen.asStateFlow()
+
+    fun toggleInfoPopup() {
+        _isInfoPopupVisible.value = !_isInfoPopupVisible.value
+    }
+
+    fun toggleQandAPopup() {
+        _isInfoPopupVisible.value = !_isInfoPopupVisible.value
+    }
 
         fun showDropdown() {
             _isDropdownOpen.value = true
