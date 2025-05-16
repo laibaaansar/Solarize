@@ -15,7 +15,7 @@ import no.uio.ifi.in2000.team39.ui.util.formatNumber
 @Composable
 fun ProfitSummaryCard(
     navController: NavController,
-    savedAmount: Double // hentet fra grafen
+    yearlySavings: Double
 ) {
     Card(
         modifier = Modifier
@@ -39,7 +39,7 @@ fun ProfitSummaryCard(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    "Spar potensielt ${formatNumber (savedAmount.toInt())} kr per år",
+                    "Spar potensielt ${formatNumber (yearlySavings.toInt())} kr per år",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Normal,
                     color = MaterialTheme.colorScheme.primary

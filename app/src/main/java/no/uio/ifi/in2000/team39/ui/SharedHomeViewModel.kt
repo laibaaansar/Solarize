@@ -12,6 +12,7 @@ import no.uio.ifi.in2000.team39.data.settingsForDatabase.DatabaseRepository
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 import no.uio.ifi.in2000.team39.model.databaseEntities.RoofEntity
 import no.uio.ifi.in2000.team39.model.hks.PowerPriceArea
+import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
@@ -103,7 +104,7 @@ class SharedHomeViewModel @Inject constructor(
                         width = width,
                         direction = direction,
                         angle = angle,
-                        year = 2023
+                        year = (LocalDate.now().year - 1)
                     )
                     loadHomes()
                     _addingHomeState.update { AddingHomeUiState.Saved }

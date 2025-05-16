@@ -17,11 +17,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -32,6 +35,7 @@ import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 import no.uio.ifi.in2000.team39.ui.HomeUiState
 import no.uio.ifi.in2000.team39.ui.SharedHomeViewModel
 import no.uio.ifi.in2000.team39.ui.components.HomeSelectorBarDropdown
+import no.uio.ifi.in2000.team39.ui.components.WelcomeScreen
 import no.uio.ifi.in2000.team39.ui.production.components.GraphPreviewCard
 import no.uio.ifi.in2000.team39.ui.production.components.ProgressIndicator
 import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
@@ -55,6 +59,8 @@ fun ProdScreen(
     val homesState by sharedHomeViewModel.homes.collectAsState()
     val selectedDataSource by viewModel.selectedDataSource.collectAsState()
     val investment by viewModel.investment.collectAsState()
+    var homes by remember { mutableStateOf<List<Home>>(emptyList()) }
+    var isHomes by remember { mutableStateOf(false) }
 
     val yearlySavings = monthlyData.sumOf { it.costEquivalent ?: 0.0 }
     val payBackYears =
@@ -67,12 +73,45 @@ fun ProdScreen(
     val month = getMonthValue()
 
 
+
     LaunchedEffect(Unit) {
         sharedHomeViewModel.loadHomes()
     }
 
     LaunchedEffect(selectedHome) {
         selectedHome?.let { viewModel.loadDataForHome(it) } ?: viewModel.resetData()
+    }
+
+    when (homesState) {
+
+        HomeUiState.Loading -> {
+            CircularProgressIndicator()
+        }
+        is HomeUiState.Success -> {
+            homes = (homesState as HomeUiState.Success<List<Home>>).data
+            if (homes.isEmpty()) {
+                isHomes = true
+                Text(
+                    "Ingen boliger er lagt til.",
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        }
+        is HomeUiState.Error -> {
+            val errorMessage = (homesState as HomeUiState.Error).message ?: "Feil ved lasting av boliger"
+            Text(
+                errorMessage,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+        is HomeUiState.Idle -> {
+
+        }
+    }
+
+    if (isHomes) {
+        WelcomeScreen()
+        return
     }
 
     Box(modifier = Modifier
@@ -108,43 +147,17 @@ fun ProdScreen(
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
 
-                when (homesState) {
-                    HomeUiState.Loading -> {
-                        CircularProgressIndicator()
-                    }
-                    is HomeUiState.Success -> {
-                        val homes = (homesState as HomeUiState.Success<List<Home>>).data
-                        if (homes.isEmpty()) {
-                            Text(
-                                "Ingen boliger er lagt til.",
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        } else {
-                            HomeSelectorBarDropdown(
-                                selectedHome = selectedHome,
-                                homes = homes,
-                                onHomeSelected = { sharedHomeViewModel.selectHome(it) },
-                                onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
-                                showSnackBar = {
-                                    coroutineScope.launch {
-                                        snackbarHostState.showSnackbar("Legg til bolig via kartskjermen")
-                                    }
-                                }
-                            )
+                HomeSelectorBarDropdown(
+                    selectedHome = selectedHome,
+                    homes = homes,
+                    onHomeSelected = { sharedHomeViewModel.selectHome(it) },
+                    onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
+                    showSnackBar = {
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar("Legg til bolig via kartskjermen")
                         }
                     }
-                    is HomeUiState.Error -> {
-                        val errorMessage = (homesState as HomeUiState.Error).message ?: "Feil ved lasting av boliger"
-                        Text(
-                            errorMessage,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                    HomeUiState.Idle -> {
-                        // Eventuell initial tilstandsmelding
-                        Text("Laster boliger...")
-                    }
-                }
+                )
 
                 Spacer(modifier = Modifier.height(240.dp))
 
@@ -388,14 +401,15 @@ fun ProdScreen(
                                         onClick = { viewModel.decreaseInvestment() },
                                         enabled = investment > 10000
                                     ) {
-                                        Icon(
-                                            Icons.AutoMirrored.Filled.ArrowBack,
-                                            contentDescription = "Reduser investering"
-                                        )
+                                            Image(
+                                                painter = painterResource(id = R.drawable.remove_icon),
+                                                contentDescription = "Reduser kostnad",
+                                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
+                                            )
                                     }
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Text(
-                                            "Investering",
+                                            "Kostnad for solceller",
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.primary
                                         )
@@ -411,7 +425,8 @@ fun ProdScreen(
                                     ) {
                                         Icon(
                                             Icons.Filled.Add,
-                                            contentDescription = "Øk investering"
+                                            contentDescription = "Øk kostnad",
+                                            tint = MaterialTheme.colorScheme.primary
                                         )
                                     }
                                 }
@@ -438,7 +453,7 @@ fun ProdScreen(
             ) {
                 ProfitSummaryCard(
                     navController = navController,
-                    savedAmount = yearlySavings
+                    yearlySavings = yearlySavings
                 )
 
 

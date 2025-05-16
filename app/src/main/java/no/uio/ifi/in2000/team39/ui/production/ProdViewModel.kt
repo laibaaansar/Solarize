@@ -44,9 +44,6 @@ class ProdscreenViewModel @Inject constructor(
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
-    val sendsBack = MutableStateFlow(false)
-
-
     private val _selectedGraphType = MutableStateFlow(GraphType.COLUMN)
     val selectedGraphType: StateFlow<GraphType> = _selectedGraphType.asStateFlow()
 
@@ -71,9 +68,6 @@ class ProdscreenViewModel @Inject constructor(
         navController.navigate("savingGraphDetails")
     }
 
-    fun toggleSendBack(value: Boolean) {
-        sendsBack.value = value
-    }
     fun setSelectedDataSource(dataSource: DataSource) {
         _selectedDataSource.value = dataSource
         _seasonalData.value = when (dataSource) {

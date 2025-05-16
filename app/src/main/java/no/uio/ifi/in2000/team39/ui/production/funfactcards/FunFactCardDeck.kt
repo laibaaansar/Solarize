@@ -25,12 +25,12 @@ fun FunFactCardDeck(monthlyData: MonthlyData, modifier: Modifier) {
             fact = "Med produsert energi for denne måneden kan du kjøre ca. ${floor(monthlyData.energyProduced / 0.2).toInt()} km med elbil."
         ),
         FunFact(
-            title = "Antall vask med vaskemaskin",
-            fact = "Du har produsert nok energi til ca. ${floor(monthlyData.energyProduced / 0.5).toInt()} vask med vaskemaskinen for denne måneden.",
+            title = "Antall vask",
+            fact = "Du har produsert nok energi til ca. ${floor(monthlyData.energyProduced / 0.5).toInt()} vask med vaskemaskin for denne måneden.",
         ),
         FunFact(
-            title = "Dager med TV-titting",
-            fact = "Du kan se på TV i ca. ${floor(monthlyData.energyProduced / (0.1 *24)).toInt()} dager (24 timer i døgnet) med den produserte energien for denne måneden.",
+            title = "Dager med TV",
+            fact = "Du kan se på TV i ca. ${floor(monthlyData.energyProduced / (0.1 *24)).toInt()} dager med den produserte energien for denne måneden.",
         )
     )
 

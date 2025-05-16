@@ -8,7 +8,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,35 +27,28 @@ fun ProfitabilityScreen(
     viewModel: ProdscreenViewModel = hiltViewModel(),
     navController: NavController
 ) {
-    val yearlySavings by viewModel.monthlyProductionData.collectAsState().let {
-        derivedStateOf { it.value.sumOf { item -> item.costEquivalent ?: 0.0 } }
-    }
+    val monthlyData by viewModel.monthlyProductionData.collectAsState()
+    val investment by viewModel.investment.collectAsState()
 
-    val yearlyProduction by viewModel.monthlyProductionData.collectAsState().let {
-        derivedStateOf { it.value.sumOf { month -> month.energyProduced } }
-    }
+    val yearlySavings = monthlyData.sumOf { it.costEquivalent ?: 0.0 }
+    val yearlyProduction = monthlyData.sumOf { it.energyProduced }
 
-    val sendsBack by viewModel.sendsBack.collectAsState()
+    val enovaSupport = 32500.0
 
-    val installCost = 100_000.0
+    val paybackYearsWithoutSupport =
+        if (yearlySavings != 0.0) investment.toDouble() / yearlySavings else 0.0
+    val paybackYearsWithSupport =
+        if (yearlySavings != 0.0) (investment.toDouble() - enovaSupport) / yearlySavings else 0.0
 
-    // prisøkning, for totalSavings
     val inflationRate = 0.026
-
-    val enovaSupport = if (sendsBack) 27_500.0 else 0.0
-    val paybackYears = if (yearlySavings != 0.0) (installCost - enovaSupport) / yearlySavings else 0.0
-
-    // regner ut hvor mye du sparer i løpet av 30 år med 2.6% inlasjonsrate slik OTOVO gjør
     val totalSavings = (0 until 30).fold(0.0) { acc, year ->
         acc + yearlySavings * Math.pow(1 + inflationRate, year.toDouble())
     }
 
-    var showInfo by remember { mutableStateOf(false) }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = MaterialTheme.colorScheme.tertiary )
+            .background(color = MaterialTheme.colorScheme.tertiary)
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
@@ -89,81 +81,46 @@ fun ProfitabilityScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Toggle med ikon og popup
-        Column(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "Vil du sende strøm tilbake til nettet?",
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = "Hva betyr dette?",
-                    modifier = Modifier
-                        .size(20.dp)
-                        .clickable { showInfo = true },
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Switch(
-                checked = sendsBack,
-                onCheckedChange = { viewModel.toggleSendBack(it) }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                ResultRow(painterResource(id = R.drawable.sun_face), "Forventet årlig produksjon", "${formatNumber(yearlyProduction.toInt())} kWh/år", "Basert på din lokasjon")
-                ResultRow(painterResource(id = R.drawable.money), "Årlig besparelse", "${formatNumber(yearlySavings.toInt())} kr", "Din reduserte strømregning")
-                ResultRow(painterResource(id = R.drawable.home), "Enova-støtte", "${formatNumber(enovaSupport.toInt())} kr", "Statlig støtte du kan søke")
-                ResultRow(painterResource(id = R.drawable.time), "Tilbakebetalingstid", "%.1f år".format(paybackYears), "Når investeringen har betalt seg selv")
-                ResultRow(painterResource(id = R.drawable.pil), "Besparelse over 30 år", "${formatNumber(totalSavings.toInt())} kr", "Forventet levetid for solcelleanlegget")
+                ResultRow(
+                    painterResource(id = R.drawable.sun_face),
+                    "Forventet årlig produksjon",
+                    "${formatNumber(yearlyProduction.toInt())} kWh/år",
+                    "Basert på din lokasjon"
+                )
+                ResultRow(
+                    painterResource(id = R.drawable.money),
+                    "Årlig besparelse",
+                    "${formatNumber(yearlySavings.toInt())} kr",
+                    "Din reduserte strømregning"
+                )
+                ResultRow(
+                    painterResource(id = R.drawable.home),
+                    "Tilbakebetalingstid (uten Enova)",
+                    "%.1f år".format(paybackYearsWithoutSupport),
+                    "Basert på investeringskostnad"
+                )
+                ResultRow(
+                    painterResource(id = R.drawable.home),
+                    "Tilbakebetalingstid (med Enova)",
+                    "%.1f år".format(paybackYearsWithSupport),
+                    "Etter estimert støtte på ${formatNumber(enovaSupport.toInt())} kr"
+                )
+                ResultRow(
+                    painterResource(id = R.drawable.pil),
+                    "Besparelse over 30 år",
+                    "${formatNumber(totalSavings.toInt())} kr",
+                    "Forventet levetid for solcelleanlegget"
+                )
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-
-        // Popup forklaring
-        if (showInfo) {
-            AlertDialog(
-                onDismissRequest = { showInfo = false },
-                title = { Text("Hva betyr det å sende strøm tilbake?", color = MaterialTheme.colorScheme.primary) },
-                text = {
-                    Text(
-                        "Hvis du produserer mer strøm enn du bruker (f.eks. på solrike dager), " +
-                                "kan overskuddet sendes tilbake til strømnettet. \n\n For å gjøre dette må du:\n\n" +
-                                "• Ha et solcelleanlegg koblet til strømnettet\n" +
-                                "• Inngå en plusskunde-avtale med nettselskapet ditt\n" +
-                                "• Ha en digital (AMS) strømmåler\n\n" +
-                                "Da får du betalt for strømmen du deler, og kan få støtte fra Enova (opptil 27 500 kr).",
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                },
-                confirmButton = {
-                    TextButton(onClick = { showInfo = false }) {
-                        Text("Skjønner", color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-            )
-        }
     }
 }
 
@@ -173,7 +130,6 @@ private fun ResultRow(
     title: String,
     value: String,
     subtitle: String,
-    isHighlighted: Boolean = false
 ) {
     Row(
         modifier = Modifier
