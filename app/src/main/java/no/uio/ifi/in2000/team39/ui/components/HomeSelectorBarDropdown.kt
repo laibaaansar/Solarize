@@ -36,8 +36,7 @@ fun HomeSelectorBarDropdown(
             shadowElevation = 8.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
-                .padding(horizontal = 8.dp)
+                .defaultMinSize(minHeight = 56.dp)                .padding(horizontal = 8.dp)
                 .clickable {
                     if (homes.isNotEmpty()) {
                         expanded = true
