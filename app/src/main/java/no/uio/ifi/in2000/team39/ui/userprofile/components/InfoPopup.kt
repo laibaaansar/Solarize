@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -28,15 +29,14 @@ import androidx.compose.material3.HorizontalDivider
 
 @Composable
 fun InfoPopup(onDismiss: () -> Unit) {
+
     Dialog(onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(),
-            shape = RoundedCornerShape(0.dp),
-            tonalElevation = 8.dp,
+                .fillMaxSize(),
+            shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.background
         ) {
             Column(

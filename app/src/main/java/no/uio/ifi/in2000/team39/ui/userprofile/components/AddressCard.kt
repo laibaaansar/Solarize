@@ -3,6 +3,7 @@ package no.uio.ifi.in2000.team39.ui.userprofile.components
 import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,7 +30,8 @@ import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 
 @Composable
 fun AddressCard(home: Home, modifier: Modifier = Modifier) {
-    Box(modifier = modifier) {
+    BoxWithConstraints(modifier = modifier) {
+        val iconSize = maxWidth * 0.35f
         Card(
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier
@@ -63,6 +65,8 @@ fun AddressCard(home: Home, modifier: Modifier = Modifier) {
                     Text("Areal: ${home.roofAreal} m²", color = MaterialTheme.colorScheme.onBackground)
                     Text("Vinkel: ${home.roofAngle}°", color = MaterialTheme.colorScheme.onBackground)
                     Text("Retning: ${home.roofDirection}", color = MaterialTheme.colorScheme.onBackground)
+                    Text("Antall paneler det er plass til på taket ditt: ${home.roofDirection}", color = MaterialTheme.colorScheme.onBackground)
+
                 }
 
                 Spacer(modifier = Modifier.width(16.dp))
@@ -70,8 +74,7 @@ fun AddressCard(home: Home, modifier: Modifier = Modifier) {
                     painter = painterResource(id = R.drawable.logoimage),
                     contentDescription = "Hus bilde",
                     modifier = Modifier
-                        .size(150.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .size(iconSize)
                 )
             }
         }

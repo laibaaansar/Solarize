@@ -63,7 +63,6 @@ fun UserProfileScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(top = 50.dp)
         ) {
-            // 1. Dropdown-seksjon
             Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -86,7 +85,6 @@ fun UserProfileScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
 
-                    // Innstillinger-ikon
                     SettingsIcon(
                         onClick = { showSettingsDialog = true }
                     )
@@ -98,7 +96,7 @@ fun UserProfileScreen(
             ) {
                 SolarImage(
                     modifier = Modifier
-                        .fillMaxWidth()   // 80% av skjermbredden
+                        .fillMaxWidth()
                         .align(Alignment.Center)
                 )
 
@@ -131,17 +129,14 @@ fun UserProfileScreen(
 
             }
 
-            //addresscard
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
                         .padding(horizontal = 16.dp)
                 ) {
                     AddressCard(
                         home = homeToShow,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(250.dp)
                     )
                 }
 
@@ -149,7 +144,6 @@ fun UserProfileScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp)
-                    .height(180.dp)
             ) {
                 InfoBox(
                     onClick = { userViewModel.toggleInfoPopup() },
