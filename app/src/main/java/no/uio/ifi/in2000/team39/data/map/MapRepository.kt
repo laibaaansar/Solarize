@@ -16,6 +16,10 @@ class MapRepository @Inject constructor(
         return mapSearchDataSource.geocodeAddress(address)
     }
 
+    suspend fun reverseGeocode(latitude: Double, longitude: Double): GeocodingResult? {
+        return mapSearchDataSource.reverseGeocode(latitude, longitude)
+    }
+
     fun initializeMapStyle(style: Style, context: Context, mapSettings: MapSettings): MapLayers {
         val (osmLayer, esriLayer) = mapDataSource.setupRasterLayers(style)
         return MapLayers(osmLayer, esriLayer)

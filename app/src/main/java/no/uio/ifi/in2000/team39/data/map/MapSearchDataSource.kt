@@ -27,18 +27,31 @@ class MapSearchDataSource @Inject constructor(private val client: HttpClient) {
             null
         }
     }
+    suspend fun reverseGeocode(latitude: Double, longitude: Double): GeocodingResult? {
+        return try {
+            val response = client.get("https://nominatim.openstreetmap.org/reverse") {
+                parameter("lat", latitude)
+                parameter("lon", longitude)
+                parameter("format", "jsonv2")
+                parameter("addressdetails", 1)
+                header("User-Agent", "team39-mapapp")
+            }
+            response.body<GeocodingResult>()
+        } catch (e: Exception) {
+            null
+        }
+    }
 
     suspend fun getSearchSuggestions(query: String): List<String> {
         return try {
             val response = client.get("https://photon.komoot.io/api/") {
                 parameter("q", query)
-                parameter("limit", 10)  // Øk til 10 for mer variasjon
-                parameter("bbox", "4.0,57.9,31.0,71.5") // Norge
+                parameter("limit", 10)
+                parameter("bbox", "4.0,57.9,31.0,71.5")
             }
 
             val results = response.body<PhotonResponse>()
 
-            // Filtrer treff som kun er i Norge og fjern duplikater
             results.features
                 .filter { feature ->
                     val country = feature.properties.country?.lowercase()
@@ -54,7 +67,7 @@ class MapSearchDataSource @Inject constructor(private val client: HttpClient) {
                     ).joinToString(", ")
                 }
                 .distinct()
-                .sorted() // Sorter for bedre brukeropplevelse
+                .sorted()
 
         } catch (e: Exception) {
             emptyList()

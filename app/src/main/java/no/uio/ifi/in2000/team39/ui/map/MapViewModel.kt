@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team39.ui.map
 
 import android.content.Context
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,6 +18,7 @@ import no.uio.ifi.in2000.team39.data.map.MapRepository
 import no.uio.ifi.in2000.team39.model.map.GeocodingResult
 import no.uio.ifi.in2000.team39.model.map.MapSettings
 import no.uio.ifi.in2000.team39.model.map.SearchState
+import no.uio.ifi.in2000.team39.ui.theme.OrangePrimary
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -25,8 +27,10 @@ import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.Property.ICON_ANCHOR_BOTTOM
 import org.maplibre.android.style.layers.Property.NONE
 import org.maplibre.android.style.layers.Property.VISIBLE
+import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
 import org.maplibre.android.style.layers.PropertyFactory.iconAnchor
+import org.maplibre.android.style.layers.PropertyFactory.iconColor
 import org.maplibre.android.style.layers.PropertyFactory.iconIgnorePlacement
 import org.maplibre.android.style.layers.PropertyFactory.iconImage
 import org.maplibre.android.style.layers.PropertyFactory.iconOffset
@@ -75,11 +79,15 @@ class MapViewModel @Inject constructor(
                 _uiState.update { currentState ->
                     currentState.copy(cameraPosition = cameraPosition, currentZoom = cameraPosition.zoom)
                 }
+                updateMarker()
             }
+
+
 
             setStyle(Style.Builder().fromUri("asset://map/empty.json")) { style ->
                 initializeMap(style, context)
                 initializeMarkerLayer(style, context)
+                updateMarker()
                 _uiState.update { it.copy(isLoading = false) }
             }
         }
@@ -98,7 +106,8 @@ class MapViewModel @Inject constructor(
             iconAllowOverlap(true),
             iconIgnorePlacement(true),
             iconAnchor(ICON_ANCHOR_BOTTOM),
-            iconOffset(arrayOf(0f, -15f))
+            iconColor(OrangePrimary.toArgb()),
+            PropertyFactory.iconSize(2.0f)
         )
 
         style.addSource(markerSource)
@@ -219,6 +228,54 @@ class MapViewModel @Inject constructor(
         moveToLocation(location)
         updateMarker()
     }
+
+    fun reverseGeocode(latitude: Double, longitude: Double) {
+        _uiState.update { it.copy(isLoading = true, searchState = SearchState.Loading) }
+        viewModelScope.launch {
+            try {
+                val result = mapRepository.reverseGeocode(latitude, longitude)
+                if (result != null) {
+                    handleReverseGeocodeSuccess(result, LatLng(latitude, longitude))
+                } else {
+                    _uiState.update {
+                        it.copy(searchState = SearchState.Error("Ingen adresse funnet"), isLoading = false)
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(searchState = SearchState.Error(e.message ?: "Ukjent feil"), isLoading = false)
+                }
+            }
+        }
+    }
+
+    private fun handleReverseGeocodeSuccess(result: GeocodingResult, latLng: LatLng) {
+        val displayName = result.displayName ?: buildString {
+            result.address?.let { addr ->
+                listOfNotNull(
+                    addr.road,
+                    addr.house_number,
+                    addr.postcode,
+                    addr.city ?: addr.town ?: addr.village,
+                    addr.county
+                ).joinTo(this, ", ")
+            }
+        }.ifBlank { "Ukjent sted" }
+
+        _uiState.update {
+            it.copy(
+                coordinates = latLng,
+                address = displayName,
+                geocodingResult = result,
+                fromSearch = false,
+                searchState = SearchState.Success(latLng),
+                isLoading = false
+            )
+        }
+        moveToLocation(latLng)
+        updateMarker()
+    }
+
 
     private fun moveToLocation(latLng: LatLng) {
         val newCameraPosition = CameraPosition.Builder()

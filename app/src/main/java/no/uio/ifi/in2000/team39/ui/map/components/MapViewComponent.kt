@@ -7,13 +7,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import no.uio.ifi.in2000.team39.ui.map.MapViewModel
+import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
 
 
 @Composable
 fun MapViewComponent(
     mapViewModel: MapViewModel,
-    onMapClick: () -> Unit
+    onMapClick: () -> Unit,
+    onMapLongClick: (LatLng) -> Unit
 ) {
     val context = LocalContext.current
 
@@ -24,6 +26,10 @@ fun MapViewComponent(
                 mapViewModel.setMapLibreMap(map, context)
                 map.addOnMapClickListener { _ ->
                     onMapClick()
+                    true
+                }
+                map.addOnMapLongClickListener { latLng ->
+                    onMapLongClick(latLng)
                     true
                 }
             }

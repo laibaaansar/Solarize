@@ -10,6 +10,7 @@ import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.HomeDao
 import no.uio.ifi.in2000.team39.data.settingsForDatabase.dao.PVGISDao
 import no.uio.ifi.in2000.team39.model.databaseEntities.*
 import no.uio.ifi.in2000.team39.model.hks.HKSParams
+import no.uio.ifi.in2000.team39.model.hks.PowerPriceArea
 import no.uio.ifi.in2000.team39.model.pvgis.SolarParams
 import javax.inject.Inject
 
@@ -157,30 +158,40 @@ class DatabaseRepository @Inject constructor(
         }
     }
 
+    private suspend fun fetchAndInsertPowerPrices(year: Int, area: String) {
+        try{
+            val hksParams = HKSParams(year = year.toString(), area = area)
+            val prices = hksRepository.calculateMonthlyAveragePrices(hksParams)
+            val powerPriceAreaEnum = PowerPriceArea.entries.find { it.name == area }
+
+            val monthlyEntities = prices.mapIndexed { index, monthlyProduction ->
+                val mvaRate = powerPriceAreaEnum?.mvaRate ?: 1.25
+                val month = index + 1
+                HKSMonthlyDataEntity(
+                    area = area,
+                    year = year,
+                    month = month,
+                    averagePrice = monthlyProduction * mvaRate
+                )
+            }
+            if (monthlyEntities.isNotEmpty()) {
+                hksDao.insertAllMonthlyData(monthlyEntities)
+            } else {
+                Log.w("DatabaseRepository", "Månedlig Strøm-data manglet for $area")
+            }
+        }
+        catch (e: Exception) {
+            Log.e("DatabaseRepository", "Feil ved henting av strømpriser", e)
+        }
+    }
+
     private suspend fun checkOrFetchPowerPrices(home: Home, year: Int) {
         val powerPriceArea = home.priceArea
         val existingPriceCount = hksDao.getAllMonthlyDataForYear(powerPriceArea, year)
         if (existingPriceCount.count() < 12) {
             Log.i("DatabaseRepository", "Henter strømpriser for $powerPriceArea da data mangler.")
-            val hksParams = HKSParams(year = year.toString(), area = powerPriceArea)
             try {
-               val prices = hksRepository.calculateMonthlyAveragePrices(hksParams)
-                val monthlyEntities = prices.mapIndexed { index, monthlyProduction ->
-                    val month = index + 1
-                    HKSMonthlyDataEntity(
-                        area = powerPriceArea,
-                        year = year,
-                        month = month,
-                        averagePrice = monthlyProduction
-                    )
-                }
-                if (monthlyEntities.isNotEmpty()) {
-                    hksDao.insertAllMonthlyData(monthlyEntities)
-                } else {
-                    Log.w("DatabaseRepository", "Månedlig Strøm-data manglet for $powerPriceArea")
-                }
-
-                Log.i("DatabaseRepository", "Strømpriser for $powerPriceArea hentet og lagret.")
+                fetchAndInsertPowerPrices(year, powerPriceArea)
             } catch (e: Exception) {
                 Log.e("DatabaseRepository", "Feil ved henting av strømpriser", e)
             }
@@ -219,7 +230,23 @@ class DatabaseRepository @Inject constructor(
     // Viktigste for grafene
 
     suspend fun getAllMonthlyHKSData(area: String, year: Int): List<HKSMonthlyDataEntity> {
-        return hksDao.getAllMonthlyDataForYear(area, year)
+        try {
+            val dataForYear = hksDao.getAllMonthlyDataForYear(area, year)
+            if (dataForYear.isNotEmpty()) {
+                return dataForYear
+            } else {
+                try {
+                    fetchAndInsertPowerPrices(year, area)
+                    return hksDao.getAllMonthlyDataForYear(area, year)
+                } catch (ePrevious: Exception) {
+                    Log.e("DatabaseRepository", "Feil ved henting av HKS data for $area i ${year - 1}", ePrevious)
+                    return emptyList()
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("DatabaseRepository", "Feil ved henting av HKS data for $area i $year", e)
+            return emptyList()
+        }
     }
 
     suspend fun getAllMonthlyPVGISDataFromHomeID(homeId: Int): List<PVGISMonthlyDataEntity> {

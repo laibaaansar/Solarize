@@ -3,14 +3,13 @@ package no.uio.ifi.in2000.team39.data.hks
 import android.util.Log
 import no.uio.ifi.in2000.team39.model.hks.HKSParams
 import no.uio.ifi.in2000.team39.model.hks.HKSPriceData
-import java.util.Calendar
 import javax.inject.Inject
 
 class HKSRepository @Inject constructor(
     private val dataSource: HKSDataSource
 ) {
 
-    suspend fun fetchElectricityPrices(params: HKSParams): List<HKSPriceData> {
+    private suspend fun fetchElectricityPrices(params: HKSParams): List<HKSPriceData> {
         return dataSource.fetchElectricityPrices(params)
     }
 
@@ -18,10 +17,8 @@ class HKSRepository @Inject constructor(
         val year = params.year.toInt()
 
         val monthlyPrices = MutableList(12) { mutableListOf<Double>() }
-        val calendar = Calendar.getInstance()
 
         for (month in 1..12) {
-            calendar.set(year, month - 1, 1)
                 val dayParams = HKSParams(
                     year = year.toString(),
                     month = "%02d".format(month),

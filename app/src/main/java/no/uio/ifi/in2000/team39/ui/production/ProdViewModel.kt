@@ -22,6 +22,7 @@ import no.uio.ifi.in2000.team39.ui.production.model.MonthlyPvgisData
 import no.uio.ifi.in2000.team39.ui.production.model.Season
 import no.uio.ifi.in2000.team39.ui.production.model.SeasonalData
 import no.uio.ifi.in2000.team39.ui.production.model.getSeasonForMonth
+import java.time.LocalDate
 
 @HiltViewModel
 class ProdscreenViewModel @Inject constructor(
@@ -96,7 +97,7 @@ class ProdscreenViewModel @Inject constructor(
             try {
                 val pvgisMonthlyDataEntities = databaseRepository.getAllMonthlyPVGISDataFromHomeID(home.id)
                 val frostMonthlyDataEntities = databaseRepository.getAllMonthlyFrostDataFromHomeID(home.id)
-                val hksMonthlyDataEntities = databaseRepository.getAllMonthlyHKSData(home.priceArea, 2023)
+                val hksMonthlyDataEntities = databaseRepository.getAllMonthlyHKSData(home.priceArea, LocalDate.now().year-1)
                 val frostYealyEntity = databaseRepository.getFrostData(home.id)
 
                 val pvgisData = pvgisMonthlyDataEntities.map { pvgisData ->
@@ -104,7 +105,7 @@ class ProdscreenViewModel @Inject constructor(
                     MonthlyPvgisData(
                         month = pvgisData.month,
                         energyProduced = pvgisData.monthlyProduction,
-                        costEquivalent = (pvgisData.monthlyProduction * (avgPriceEntity?.averagePrice ?: 0.0)),
+                        costEquivalent = (pvgisData.monthlyProduction * (avgPriceEntity?.averagePrice ?: 0.0)).coerceAtLeast(0.0),
                         avgPrice = avgPriceEntity?.averagePrice
 
                     )

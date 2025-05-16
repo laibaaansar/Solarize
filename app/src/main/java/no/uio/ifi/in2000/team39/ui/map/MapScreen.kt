@@ -41,6 +41,16 @@ fun MapScreen(
     var showSuggestions by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
+
+    // Oppdater searchQuery når uiState.address endres
+    LaunchedEffect(uiState.address) {
+        uiState.address?.let { newAddress ->
+            searchQuery = newAddress
+        } ?: run {
+            searchQuery = "" // Tilbakestill søkefeltet hvis adressen er null
+        }
+    }
+
     // Snackbar Handling
     val snackbarMessage by mapViewModel.snackbarMessage.collectAsState()
     LaunchedEffect(snackbarMessage) {
@@ -57,13 +67,16 @@ fun MapScreen(
     }
 
     // Main Map and UI
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().background(Color.Transparent)) {
         // Map Component
         MapViewComponent(
             mapViewModel = mapViewModel,
             onMapClick = {
                 keyboardController?.hide()
                 showSuggestions = false
+            },
+            onMapLongClick = { latLng ->
+                mapViewModel.reverseGeocode(latLng.latitude, latLng.longitude)
             }
         )
 
