@@ -102,10 +102,10 @@ fun ProdScreen(
             ) {
             Column(
                 modifier = Modifier
-                    .padding(horizontal = 10.dp),
+                    .padding(horizontal = 10.dp)
+                    .padding(top = 50.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                Spacer(modifier = Modifier.height(32.dp))
 
                 HomeSelectorBarDropdown(
                     selectedHome = selectedHome,
