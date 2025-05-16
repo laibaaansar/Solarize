@@ -19,10 +19,6 @@ class UserScreenViewModel @Inject constructor() : ViewModel() {
     val isQandAPopupVisible: StateFlow<Boolean> = _isQandAPopupVisible.asStateFlow()
 
 
-
-    private val _isDropdownOpen = MutableStateFlow(false)
-    val isDropdownOpen: StateFlow<Boolean> = _isDropdownOpen.asStateFlow()
-
     fun toggleInfoPopup() {
         _isInfoPopupVisible.value = !_isInfoPopupVisible.value
     }
@@ -31,19 +27,4 @@ class UserScreenViewModel @Inject constructor() : ViewModel() {
         _isQandAPopupVisible.value = !_isQandAPopupVisible.value
     }
 
-        fun showDropdown() {
-            _isDropdownOpen.value = true
-        }
-
-        fun hideDropdown() {
-            _isDropdownOpen.value = false
-        }
-
-        fun selectHome(
-            home: Home,
-            onSelected: (Home) -> Unit
-        ) {
-            onSelected(home)
-            hideDropdown()
-        }
     }

@@ -25,6 +25,7 @@ import no.uio.ifi.in2000.team39.ui.HomeUiState
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SolarImage
 import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedSun
 import no.uio.ifi.in2000.team39.ui.userprofile.components.QandABox
+import no.uio.ifi.in2000.team39.ui.userprofile.components.QandAPopup
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SettingsIcon
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SettingsPopup
 
@@ -201,7 +202,7 @@ fun UserProfileScreen(
                 InfoPopup(onDismiss = { userViewModel.toggleInfoPopup() })
             }
             if (showQandAPopup) {
-                InfoPopup(onDismiss = { userViewModel.toggleQandAPopup() })
+                QandAPopup(onDismiss = { userViewModel.toggleQandAPopup() })
             }
 
 

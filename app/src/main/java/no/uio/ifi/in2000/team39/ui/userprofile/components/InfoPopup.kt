@@ -148,16 +148,6 @@ fun InfoPopup(onDismiss: () -> Unit) {
                     color = MaterialTheme.colorScheme.secondary
                 )
 
-                InfoSection(
-                    title = "Hvordan komme i gang?",
-                    items = listOf(
-                        "1. Finn ut om det kan være aktuelt å installere solcellepaneler på din bolig",
-                        "3. Få en befaring eller vurdering av takets egnethet",
-                        "4. Installatøren fester solcellepanelene til taket ditt",
-                        "5. Få det godkjent og søk støtte fra Enova",
-                        "Start å produsere din egen strøm!"
-                    )
-                )
 
                 HorizontalDivider(
                     modifier = Modifier
