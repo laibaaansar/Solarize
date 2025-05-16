@@ -16,9 +16,7 @@ fun AddHouseButton(address: String?, onClick: () -> Unit, modifier: Modifier = M
         modifier = modifier.fillMaxWidth(),
         colors = ButtonDefaults.buttonColors(
             containerColor = if (isValidAddress) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surface.copy(alpha = 0.4f),
-            contentColor = if (isValidAddress) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-            //disabledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f),
-            //disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+         //   contentColor = if (isValidAddress) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
         )
     ) {
         Text("Legg til bolig")

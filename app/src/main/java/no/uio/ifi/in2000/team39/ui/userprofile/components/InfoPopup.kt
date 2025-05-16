@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import no.uio.ifi.in2000.team39.ui.theme.EvenLighter
 import androidx.compose.material3.HorizontalDivider
 
 @Composable
@@ -42,7 +41,7 @@ fun InfoPopup(onDismiss: () -> Unit) {
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
-                    .background(color = EvenLighter)
+                    .background(color = MaterialTheme.colorScheme.background)
                     .padding(20.dp)
             ) {
                 IconButton(
