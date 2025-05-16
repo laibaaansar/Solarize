@@ -1,7 +1,9 @@
 package no.uio.ifi.in2000.team39.ui.map.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,11 +37,16 @@ fun AddressBottomSheet(
     val isBreddeValid = Validator.isPositiveDouble(bredde)
     val isVinkelValid = Validator.isAngleValid(vinkel)
     val isRetningValid = Validator.isDirectionValid(retning)
-    val isAddressValid = !parsedRoad.isNullOrBlank() && !parsedNumber.isNullOrBlank()
+    val isAddressValid = !parsedRoad.isNullOrBlank()
     val isValid = isAddressValid && isLengdeValid && isBreddeValid && isVinkelValid && isRetningValid
 
     val fullAddress = buildString {
-        if (!parsedRoad.isNullOrBlank() && !parsedNumber.isNullOrBlank()) append("$parsedRoad $parsedNumber")
+        if (!parsedRoad.isNullOrBlank()) {
+            append(parsedRoad)
+            if (!parsedNumber.isNullOrBlank()) {
+                append(" $parsedNumber")
+            }
+        }
         address?.let { addr ->
             if (!addr.postcode.isNullOrBlank()) append(", ${addr.postcode}")
             if (!addr.city.isNullOrBlank()) append(", ${addr.city}")
@@ -51,7 +58,8 @@ fun AddressBottomSheet(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text("Legg til bolig", style = MaterialTheme.typography.headlineSmall, color= MaterialTheme.colorScheme.primary)
@@ -66,7 +74,7 @@ fun AddressBottomSheet(
         OutlinedTextField(
             value = lengde,
             onValueChange = {
-                if (Validator.isDigitsOrDot(it)) lengde = Validator.clampDimension(it)
+                if (Validator.isDigitsOrDot(it)) lengde = it
             },
             label = { Text("Taklengde (m)") },
             isError = !isLengdeValid && lengde.isNotBlank(),
@@ -87,7 +95,7 @@ fun AddressBottomSheet(
         OutlinedTextField(
             value = bredde,
             onValueChange = {
-                if (Validator.isDigitsOrDot(it)) bredde = Validator.clampDimension(it)
+                if (Validator.isDigitsOrDot(it)) bredde = it
             },
             label = { Text("Takbredde (m)") },
             isError = !isBreddeValid && bredde.isNotBlank(),
