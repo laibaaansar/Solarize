@@ -14,6 +14,10 @@ import no.uio.ifi.in2000.team39.ui.userprofile.components.InfoBox
 import no.uio.ifi.in2000.team39.ui.userprofile.components.InfoPopup
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
 import androidx.compose.ui.layout.ContentScale
 import no.uio.ifi.in2000.team39.R
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
@@ -49,19 +53,14 @@ fun UserProfileScreen(
         sharedHomeViewModel.loadHomes()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        // 1) Bakgrunnsbildet, fyller hele boksen
-        Image(
-            painter = painterResource(R.drawable.background_userscreen),
-            contentDescription = null,         // dekorativt bilde
-            modifier = Modifier.matchParentSize(),
-            contentScale = ContentScale.Crop   // eller Fit, FillBounds, avhengig av ønsket effekt
-        )
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .background(MaterialTheme.colorScheme.background)) {
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-               // .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState())
                 .padding(top = 50.dp)
         ) {
             // 1. Dropdown-seksjon
