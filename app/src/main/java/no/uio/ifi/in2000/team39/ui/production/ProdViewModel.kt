@@ -9,7 +9,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFact
 import javax.inject.Inject
 import androidx.lifecycle.AndroidViewModel
 import androidx.navigation.NavController
@@ -29,10 +28,6 @@ class ProdscreenViewModel @Inject constructor(
     application: Application,
     private val databaseRepository: DatabaseRepository,
 ) : AndroidViewModel(application) {
-
-
-    private val _funFacts = MutableStateFlow<List<FunFact>>(emptyList())
-    val funFacts: StateFlow<List<FunFact>> = _funFacts
 
     private val _monthlyProductionData = MutableStateFlow<List<MonthlyData>>(emptyList())
     val monthlyProductionData: StateFlow<List<MonthlyData>> = _monthlyProductionData
@@ -197,21 +192,6 @@ class ProdscreenViewModel @Inject constructor(
         _seasonalData.value = emptyList()
     }
 
-    init {
-        loadFunFactFromAssets()
-    }
-
-    private fun loadFunFactFromAssets(): List<FunFact> {
-        val context = getApplication<Application>().applicationContext
-        val json = context.assets.open("funfacts.json")
-            .bufferedReader()
-            .use { it.readText() }
-        val gson = Gson()
-        val type = object : TypeToken<List<FunFact>>() {}.type
-        val funFactsList = gson.fromJson<List<FunFact>>(json, type)
-        _funFacts.value = funFactsList
-        return funFactsList
-    }
 }
 enum class GraphType {
     COLUMN,

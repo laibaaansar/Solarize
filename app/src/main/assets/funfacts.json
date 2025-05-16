@@ -1,14 +1,17 @@
 [
   {
-    "title": "Lade en mobiltelefon",
-    "fact": "Energien kan lade opp til 100 mobiltelefoner fullstendig."
+    "title": "Kilometer kjørt med elbil",
+    "fact": "Med produsert energi for denne måneden kan du kjøre ca. $0$ km med elbil.",
+    "formula": "$energyProduced / 0.2"
   },
   {
-    "title": "Koke vann til kaffe",
-    "fact": "Du kan koke ca. 50 liter vann – det holder til 200 kopper kaffe!"
+    "title": "Antall vask med vaskemaskin",
+    "fact": "Du har produsert nok energi til ca. $0$ vask med vaskemaskinen for denne måneden.",
+    "formula": "$energyProduced / 0.5"
   },
   {
-    "title": "Se på TV",
-    "fact": "Produsert energi kan drive en 50-tommers TV i over 24 timer."
+    "title": "Dager med TV-titting",
+    "fact": "Du kan se på TV i ca. $0$ dager (24 timer i døgnet) med den produserte energien for denne måneden.",
+    "formula": "$energyProduced / 0.2 / 24"
   }
 ]

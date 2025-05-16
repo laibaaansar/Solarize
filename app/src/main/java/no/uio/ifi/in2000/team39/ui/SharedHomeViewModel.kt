@@ -57,7 +57,8 @@ class SharedHomeViewModel @Inject constructor(
 
                 // Automatisk velg siste bolig hvis ingen er valgt
                 if (_selectedHome.value == null && loadedHomes.isNotEmpty()) {
-                    _selectedHome.value = loadedHomes.lastOrNull()
+                    val lastHome = loadedHomes.lastOrNull()
+                    _selectedHome.value = lastHome
                     _selectedHome.value?.let { loadRoofsForHome(it.id) } // Last tak for den første boligen ved oppstart
                 } else if (_selectedHome.value != null) {
                     _selectedHome.value?.let { loadRoofsForHome(it.id) } // Oppdater taklisten hvis en bolig allerede er valgt ved lasting
@@ -101,7 +102,8 @@ class SharedHomeViewModel @Inject constructor(
                         length = length,
                         width = width,
                         direction = direction,
-                        angle = angle
+                        angle = angle,
+                        year = 2023
                     )
                     loadHomes()
                     _addingHomeState.update { AddingHomeUiState.Saved }
@@ -119,6 +121,10 @@ class SharedHomeViewModel @Inject constructor(
                     )
                     loadHomes()
                     _addingHomeState.update { AddingHomeUiState.Saved }
+                    val updatedHomes = homeRepo.getAllHomes()
+                    _homes.update { HomeUiState.Success(updatedHomes) }
+
+                    _selectedHome.value = updatedHomes.last()
                 }
 
             } catch (e: Exception) {
@@ -156,6 +162,7 @@ class SharedHomeViewModel @Inject constructor(
             try {
                 homeRepo.deleteAllData()
                 _homes.value = HomeUiState.Success(emptyList())
+                _roofsForSelectedHome.value = RoofUiState.Success(emptyList())
                 _selectedHome.value = null
             } catch (e: Exception) {
                 _homes.value = HomeUiState.Error("Feil ved sletting av alle data", e)

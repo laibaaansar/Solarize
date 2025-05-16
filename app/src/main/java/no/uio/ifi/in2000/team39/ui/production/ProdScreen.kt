@@ -36,7 +36,6 @@ import no.uio.ifi.in2000.team39.ui.production.components.GraphPreviewCard
 import no.uio.ifi.in2000.team39.ui.production.components.ProgressIndicator
 import no.uio.ifi.in2000.team39.ui.production.components.SmallStatCard
 import no.uio.ifi.in2000.team39.ui.production.components.*
-import no.uio.ifi.in2000.team39.ui.production.funfactcards.FunFactCardDeck
 import no.uio.ifi.in2000.team39.ui.production.model.MonthNames
 import no.uio.ifi.in2000.team39.ui.production.model.MonthlyData
 import no.uio.ifi.in2000.team39.ui.production.savinggraph.SavingGraph
@@ -338,10 +337,12 @@ fun ProdScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                 ) {
-                    FunFactCardDeck(
-                        viewModel = viewModel,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    if(getCurrentMonthMonthlyData(monthlyData) != null) {
+                        FunFactCardDeck(
+                            monthlyData = getCurrentMonthMonthlyData(monthlyData)!!,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
             }
 
@@ -468,6 +469,21 @@ fun getCurrentMonthMonthlySavedData(monthlyData: List<MonthlyData>): String {
     } else {
         "Data ikke tilgjengelig"
     }
+}
+
+fun getCurrentMonthMonthlyData(monthlyData: List<MonthlyData>): MonthlyData? {
+    if (monthlyData.isEmpty()) return null
+    val currentMonthValue = getMonthValue()
+
+    val currentMonthData = monthlyData.find {
+        it.month == currentMonthValue
+    }
+    return if (currentMonthData != null)
+        currentMonthData
+    else
+        null
+
+
 }
 
 fun getCurrentMonthKwhData(monthlyData: List<MonthlyData>): String {

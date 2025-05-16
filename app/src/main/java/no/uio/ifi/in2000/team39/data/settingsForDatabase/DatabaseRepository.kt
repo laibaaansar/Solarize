@@ -28,15 +28,6 @@ class DatabaseRepository @Inject constructor(
     private val hksRepository: HKSRepository
 ) {
 
-    suspend fun saveHome(home: Home) {
-        try {
-            homeDao.insertHome(home)
-            checkOrFetchPowerPrices(home, 2023)
-
-        } catch (e: Exception) {
-            Log.e("DatabaseRepository", "Feil ved lagring av bolig og priser for ${home.latitude}, ${home.longitude}", e)
-        }
-    }
 
     private val panelLength = 1.7
     private val panelWidth = 1.0
@@ -99,7 +90,7 @@ class DatabaseRepository @Inject constructor(
         }
     }
 
-    suspend fun addRoofSurface(homeId: Int, length: Double, width: Double, direction: String, angle: Double) {
+    suspend fun addRoofSurface(homeId: Int, length: Double, width: Double, direction: String, angle: Double, year: Int) {
         val home = homeDao.getHomeById(homeId) ?: return
         val existingSurfaces = roofDao.getAllRoofSurfacesForHome(homeId)
         val nextSurfaceNumber = if (existingSurfaces.size < 4) {
@@ -122,6 +113,7 @@ class DatabaseRepository @Inject constructor(
         )
         val roofId = roofDao.insertRoofSurface(newRoofSurface)
         performApiCallsForRoofSurface(home, newRoofSurface, roofId)
+        checkOrFetchPowerPrices(home, year)
     }
 
 
@@ -139,13 +131,19 @@ class DatabaseRepository @Inject constructor(
         roofId: Long
     ) {
         try {
+            val startTime = System.currentTimeMillis()
             val solarParamsForApi = SolarParams(
                 lat = home.latitude,
                 lon = home.longitude,
                 angle = roofAngle.toInt(),
                 aspect = roofDirection.toIntOrNull() ?: 180
             )
+
+            Log.d("DatabaseRepository", "Kaller PVGIS API med parametere: $solarParamsForApi")
             val pvgisResponse = pvgisRepository.fetchSolarData(solarParamsForApi)
+            val endTimeApi = System.currentTimeMillis()
+            Log.d("DatabaseRepository", "PVGIS API respons mottatt etter ${endTimeApi - startTime} ms")
+
             val outputs = pvgisResponse.outputs
 
             val pvgisYearlyData = PVGISDataEntity(
