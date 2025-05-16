@@ -56,7 +56,7 @@ fun ProfitabilityScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = EvenLighter)
+            .background(color = MaterialTheme.colorScheme.tertiary )
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
@@ -76,7 +76,7 @@ fun ProfitabilityScreen(
         Text(
             "Potensiell besparelse med solceller",
             style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.outline
+            color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(modifier = Modifier.height(4.dp))
@@ -84,7 +84,7 @@ fun ProfitabilityScreen(
         Text(
             "Basert på din plassering og takforhold",
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.outline
+            color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -100,7 +100,7 @@ fun ProfitabilityScreen(
                     "Vil du sende strøm tilbake til nettet?",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.outline
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 Spacer(modifier = Modifier.width(8.dp))
@@ -111,7 +111,7 @@ fun ProfitabilityScreen(
                     modifier = Modifier
                         .size(20.dp)
                         .clickable { showInfo = true },
-                    tint = MaterialTheme.colorScheme.outline
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
 
@@ -128,7 +128,7 @@ fun ProfitabilityScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = White)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 ResultRow(painterResource(id = R.drawable.sun_face), "Forventet årlig produksjon", "${formatNumber(yearlyProduction.toInt())} kWh/år", "Basert på din lokasjon")
@@ -145,7 +145,7 @@ fun ProfitabilityScreen(
         if (showInfo) {
             AlertDialog(
                 onDismissRequest = { showInfo = false },
-                title = { Text("Hva betyr det å sende strøm tilbake?", color = MaterialTheme.colorScheme.outline) },
+                title = { Text("Hva betyr det å sende strøm tilbake?", color = MaterialTheme.colorScheme.primary) },
                 text = {
                     Text(
                         "Hvis du produserer mer strøm enn du bruker (f.eks. på solrike dager), " +
@@ -154,12 +154,12 @@ fun ProfitabilityScreen(
                                 "• Inngå en plusskunde-avtale med nettselskapet ditt\n" +
                                 "• Ha en digital (AMS) strømmåler\n\n" +
                                 "Da får du betalt for strømmen du deler, og kan få støtte fra Enova (opptil 27 500 kr).",
-                        color = MaterialTheme.colorScheme.outline
+                        color = MaterialTheme.colorScheme.primary
                     )
                 },
                 confirmButton = {
                     TextButton(onClick = { showInfo = false }) {
-                        Text("Skjønner", color = MaterialTheme.colorScheme.outline)
+                        Text("Skjønner", color = MaterialTheme.colorScheme.primary)
                     }
                 }
             )
@@ -193,19 +193,18 @@ private fun ResultRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.outline
+                color = MaterialTheme.colorScheme.primary
             )
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.outline
+                color = MaterialTheme.colorScheme.primary
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }

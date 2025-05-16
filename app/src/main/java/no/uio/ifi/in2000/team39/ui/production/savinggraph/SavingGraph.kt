@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team39.ui.production.savinggraph
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -85,7 +86,7 @@ fun ColumnChart(
             rememberColumnCartesianLayer(
                 columnProvider = ColumnCartesianLayer.ColumnProvider.series(
                     rememberLineComponent(
-                        fill = fill(Color(0xffff5500)),
+                        fill = fill(MaterialTheme.colorScheme.onPrimary),
                         thickness = columnThickness,
                         shape = CorneredShape.rounded(5)
                     )
@@ -176,7 +177,7 @@ fun LineChart(
         }
     }
 
-    val lineColor = Color(0xffff5500)
+    val lineColor = MaterialTheme.colorScheme.onPrimary
     CartesianChartHost(
         chart = rememberCartesianChart(
             rememberLineCartesianLayer(
