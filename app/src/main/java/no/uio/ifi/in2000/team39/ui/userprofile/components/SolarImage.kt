@@ -19,20 +19,22 @@ fun SolarImage(modifier: Modifier = Modifier) {
         modifier = modifier
             .graphicsLayer { alpha = 0.99f }
             .drawWithCache {
-                val center = size.center
-                val radius = size.maxDimension / 2f
-
-                val brush = Brush.radialGradient(
-                    0f to Color.Black,
+                val brush = Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.2f to Color.Black,
                     0.8f to Color.Black,
-                    1f to Color.Transparent,
-                    center = center,
-                    radius = radius
+                    1f to Color.Transparent
                 )
-
+                val horizontal = Brush.horizontalGradient(
+                    0f to Color.Transparent,
+                    0.2f to Color.Black,
+                    0.8f to Color.Black,
+                    1f to Color.Transparent
+                )
                 onDrawWithContent {
                     drawContent()
                     drawRect(brush, blendMode = BlendMode.DstIn)
+                    drawRect(horizontal, blendMode = BlendMode.DstIn)
                 }
             }
 

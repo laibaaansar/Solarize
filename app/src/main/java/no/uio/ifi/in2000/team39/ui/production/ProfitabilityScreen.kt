@@ -131,7 +131,7 @@ fun ProfitabilityScreen(
             colors = CardDefaults.cardColors(containerColor = White)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                ResultRow(painterResource(id = R.drawable.sun), "Forventet årlig produksjon", "${formatNumber(yearlyProduction.toInt())} kWh/år", "Basert på din lokasjon")
+                ResultRow(painterResource(id = R.drawable.sun_face), "Forventet årlig produksjon", "${formatNumber(yearlyProduction.toInt())} kWh/år", "Basert på din lokasjon")
                 ResultRow(painterResource(id = R.drawable.money), "Årlig besparelse", "${formatNumber(yearlySavings.toInt())} kr", "Din reduserte strømregning")
                 ResultRow(painterResource(id = R.drawable.home), "Enova-støtte", "${formatNumber(enovaSupport.toInt())} kr", "Statlig støtte du kan søke")
                 ResultRow(painterResource(id = R.drawable.time), "Tilbakebetalingstid", "%.1f år".format(paybackYears), "Når investeringen har betalt seg selv")

@@ -7,43 +7,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.unit.IntOffset
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team39.R
-import kotlin.math.roundToInt
 
 @Composable
-fun AnimatedCat(
+fun AnimatedSun(
     modifier: Modifier = Modifier
 ) {
-    val offsetY = remember { Animatable(300f) } // Starter under skjermen
-    val scale = remember { Animatable(0.8f) }
+    val scale = remember { Animatable(0.4f) }
 
     LaunchedEffect(Unit) {
         launch {
-            offsetY.animateTo(
-                targetValue = 0f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessVeryLow
-                )
-            )
-        }
-        launch {
             scale.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 5000, easing = EaseOutCubic)
+                animationSpec = tween(durationMillis = 10000, easing = EaseOutCubic)
             )
         }
     }
 
     Image(
-        painter = painterResource(id = R.drawable.cat),
+        painter = painterResource(id = R.drawable.sun_face),
         contentDescription = "Cat character",
         contentScale = ContentScale.Fit,
         modifier = modifier
-            .offset { IntOffset(x = 0, y = offsetY.value.roundToInt()) }
             .scale(scale.value)
     )
 }

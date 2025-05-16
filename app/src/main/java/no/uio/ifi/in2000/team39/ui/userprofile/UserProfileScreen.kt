@@ -22,7 +22,7 @@ import androidx.compose.ui.layout.ContentScale
 import no.uio.ifi.in2000.team39.R
 import no.uio.ifi.in2000.team39.model.databaseEntities.Home
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SolarImage
-import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedCat
+import no.uio.ifi.in2000.team39.ui.userprofile.components.AnimatedSun
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SettingsIcon
 import no.uio.ifi.in2000.team39.ui.userprofile.components.SettingsPopup
 
@@ -75,7 +75,7 @@ fun UserProfileScreen(
                         homes = homes,
                         onHomeSelected = {
                             sharedHomeViewModel.selectHome(it)
-                            showBubble = false   // skjuler bobla når et hjem er valgt
+                            showBubble = false   // skjuler bobla når et eller fler hjem er lagret
                         },
                         onDeleteHome = { sharedHomeViewModel.deleteHome(it) },
                         showSnackBar = {
@@ -95,42 +95,40 @@ fun UserProfileScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1.9f)
-                    //.background(UserScreen)
             ) {
                 SolarImage(
                     modifier = Modifier
-                        .fillMaxWidth(0.8f)   // 80% av skjermbredden
-                        .aspectRatio(1.9f)
+                        .fillMaxWidth()   // 80% av skjermbredden
                         .align(Alignment.Center)
                 )
-                // nederst-høyre blokk
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    contentAlignment = Alignment.BottomEnd
+
+                BoxWithConstraints(
+                    modifier = Modifier.fillMaxWidth()
                 ) {
+                    val rowWidth = maxWidth
                     Row(
-                        verticalAlignment   = Alignment.Bottom,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.Bottom
                     ) {
                         if (showBubble) {
                             Image(
-                                painter           = painterResource(R.drawable.speech_bubble),
-                                contentDescription= null,
+                                painter = painterResource(R.drawable.speech_bubble),
+                                contentDescription = null,
                                 modifier = Modifier
-                                    .size(width = 200.dp, height = 120.dp)
-                                    .offset(y = (-50).dp)
-
+                                    .width(rowWidth * 0.6f)
+                                    .aspectRatio(1.6f)
+                                    .offset(y = (-30).dp)
                             )
                         }
-                        AnimatedCat(
+
+                        AnimatedSun(
                             modifier = Modifier
-                                .size(150.dp)
+                                .size(rowWidth * 0.4f)
                         )
                     }
-
                 }
+
             }
 
             //addresscard
