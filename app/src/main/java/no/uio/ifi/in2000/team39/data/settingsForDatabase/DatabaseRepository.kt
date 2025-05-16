@@ -281,4 +281,9 @@ class DatabaseRepository @Inject constructor(
         // Samme som over, sletting håndteres av Room.
         Log.i("DatabaseRepository", "Bolig med ID $homeId slettet.")
     }
+
+    suspend fun deleteAllData() {
+        homeDao.deleteAllHomes()
+    }
 }
+

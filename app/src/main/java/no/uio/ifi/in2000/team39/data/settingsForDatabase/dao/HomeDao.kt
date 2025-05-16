@@ -21,6 +21,9 @@ interface HomeDao {
     @Delete
     suspend fun deleteHome(home: Home)
 
+    @Query("DELETE FROM home_table")
+    suspend fun deleteAllHomes()
+
     @Query("DELETE FROM home_table WHERE id = :homeId")
     suspend fun deleteHomeById(homeId: Int)
 }

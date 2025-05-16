@@ -33,7 +33,6 @@ fun SettingsPopup(
     onSave: () -> Unit,
     onResetAppData: () -> Unit
 ) {
-    var darkModeEnabled by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
     var showHomeSelectorDialog by remember { mutableStateOf(false) }
     Dialog(
@@ -86,13 +85,7 @@ fun SettingsPopup(
                         Text("1.0.0", color = MaterialTheme.colorScheme.onBackground)
                     })
 
-                    // 2) Mørk modus
-                    SettingItem(label = "Mørk modus", content = {
-                        Switch(
-                            checked = darkModeEnabled,
-                            onCheckedChange = { darkModeEnabled = it }
-                        )
-                    })
+
 
                     // 3) Standard bolig
                     SettingItem(label = "Standard bolig", content = {

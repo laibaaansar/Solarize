@@ -206,7 +206,7 @@ fun UserProfileScreen(
                     onDismiss      = { showSettingsDialog = false },
                     onSave         = { showSettingsDialog = false },
                     onResetAppData = {
-                        // f.eks. sharedHomeViewModel.clearAllData()
+                        sharedHomeViewModel.clearAllAppData()
                         showSettingsDialog = false
                     }
                 )

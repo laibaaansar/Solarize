@@ -122,6 +122,18 @@ class SharedHomeViewModel @Inject constructor(
     fun resetState() {
         _addingHomeState.update{ AddingHomeUiState.Idle }
     }
+
+    fun clearAllAppData() {
+        viewModelScope.launch {
+            try {
+                homeRepo.deleteAllData()
+                _homes.value = HomeUiState.Success(emptyList())
+                _selectedHome.value = null
+            } catch (e: Exception) {
+                _homes.value = HomeUiState.Error("Feil ved sletting av alle data", e)
+            }
+        }
+    }
 }
 
 sealed class HomeUiState<out T> {
