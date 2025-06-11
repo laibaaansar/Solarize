@@ -43,36 +43,34 @@ fun AddressBottomSheet(
     var direction by remember { mutableStateOf("") }
 
     val address = geocodingResult?.address
-    val display = geocodingResult?.displayName ?: ""
-    val displayWords = display.split(",").firstOrNull()?.trim()?.split(" ") ?: emptyList()
-
-    val parsedNumber =
-        address?.houseNumber ?: displayWords.lastOrNull { it.any { c -> c.isDigit() } }
-    val parsedRoad =
-        address?.road ?: displayWords.dropLast(1).joinToString(" ").takeIf { it.isNotBlank() }
 
     val isLengthValid = Validator.isPositiveDouble(length)
     val isWidthValid = Validator.isPositiveDouble(width)
     val isAngleValid = Validator.isAngleValid(angle)
     val isDirectionValid = Validator.isDirectionValid(direction)
-    val isAddressValid = !parsedRoad.isNullOrBlank()
-    val isValid =
-        isAddressValid && isLengthValid && isWidthValid && isAngleValid && isDirectionValid
 
     val fullAddress = buildString {
-        if (!parsedRoad.isNullOrBlank()) {
-            append(parsedRoad)
-            if (!parsedNumber.isNullOrBlank()) {
-                append(" $parsedNumber")
-            }
+        val parts = mutableListOf<String>()
+
+        val streetAndNumber = "${address?.road.orEmpty()} ${address?.houseNumber.orEmpty()}".trim()
+        if (streetAndNumber.isNotBlank()) {
+            parts.add(streetAndNumber)
         }
-        address?.let { addr ->
-            if (!addr.postcode.isNullOrBlank()) append(", ${addr.postcode}")
-            if (!addr.city.isNullOrBlank()) append(", ${addr.city}")
-            else if (!addr.town.isNullOrBlank()) append(", ${addr.town}")
-            else if (!addr.village.isNullOrBlank()) append(", ${addr.village}")
+
+        val cityOrTown = address?.city ?: address?.town ?: address?.village
+        if (!cityOrTown.isNullOrBlank()) {
+            parts.add(cityOrTown)
         }
-    }
+
+        if (!address?.county.isNullOrBlank()) {
+            parts.add(address?.county!!)
+        }
+
+        append(parts.joinToString(", "))
+    }.ifBlank { "Ukjent sted" }
+
+    val isAddressValid = fullAddress.isNotBlank() && fullAddress != "Ukjent sted"
+    val isValid = isAddressValid && isLengthValid && isWidthValid && isAngleValid && isDirectionValid
 
     Column(
         modifier = modifier

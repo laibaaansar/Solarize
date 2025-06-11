@@ -81,8 +81,8 @@ class DatabaseRepository @Inject constructor(
             roofAngle = angle,
             panels = maxPanels
         )
-        roofDao.insertRoofSurface(newRoofSurface)
-        performApiCallsForRoofSurface(newHome, newRoofSurface, homeId)
+        val roofId = roofDao.insertRoofSurface(newRoofSurface)
+        performApiCallsForRoofSurface(newHome, newRoofSurface, roofId)
         return homeId
     }
 

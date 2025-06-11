@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team39.model.map
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -13,6 +14,7 @@ data class GeocodingResult(
 @Serializable
 data class AddressDetails(
     val road: String? = null,
+    @SerialName("house_number")
     val houseNumber: String? = null,
     val postcode: String? = null,
     val city: String? = null,

@@ -38,7 +38,7 @@ fun MonthlyDetailCard(data: MonthlyData) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
 
-            Text(MonthNames.getName(data.month - 1), color = MaterialTheme.colorScheme.primary)
+            Text(MonthNames.getName(data.month), color = MaterialTheme.colorScheme.primary)
 
             Column(horizontalAlignment = Alignment.End) {
                 Text(
